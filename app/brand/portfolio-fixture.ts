@@ -7,6 +7,11 @@ const validatedSpecimenPortfolio = createPortfolio({
     domain: "vukio.dev",
     headline:
       "Ingeniería de sistemas, Rust, Kubernetes, Linux e infraestructura autoalojada.",
+    bio: "Estudiante de Ingeniería Informática enfocado en aplicaciones multiplataforma y herramientas en Rust, autoalojamiento bare-metal con Kubernetes y desarrollo cloud-native.",
+    location: "Córdoba, España",
+    cvUrl: "/darioMartinezKostyukCV.pdf",
+    portraitSrc: "/dario-asl.jpg",
+    portraitAlt: "Retrato de Darío Martínez Kostyuk",
   },
   technologies: [
     { id: "rust", name: "Rust" },
@@ -20,6 +25,28 @@ const validatedSpecimenPortfolio = createPortfolio({
   trajectory: {
     milestones: [
       {
+        id: "salmorejotech",
+        title: "Infraestructura y organización técnica",
+        organization: "SalmorejoTech",
+        category: "community",
+        startDate: "2023-02",
+        endDate: "ongoing",
+        summary:
+          "Operación de plataforma web y soporte técnico para el congreso tecnológico anual en Córdoba.",
+        featured: true,
+      },
+      {
+        id: "aula-software-libre",
+        title: "Coordinación de infraestructura y talleres",
+        organization: "Aula de Software Libre · UCO",
+        category: "community",
+        startDate: "2022-10",
+        endDate: "ongoing",
+        summary:
+          "Administración de servicios libres universitarios y formación práctica en Linux y contenedores.",
+        featured: true,
+      },
+      {
         id: "uco-ingenieria-informatica",
         title: "Grado en Ingeniería Informática",
         organization: "Universidad de Córdoba (UCO)",
@@ -28,24 +55,7 @@ const validatedSpecimenPortfolio = createPortfolio({
         endDate: "2025-06",
         summary:
           "Especialización en arquitectura de computadores, redes y sistemas operativos POSIX.",
-      },
-      {
-        id: "aula-software-libre",
-        title: "Coordinación de infraestructura y talleres",
-        organization: "Aula de Software Libre · UCO",
-        category: "community",
-        startDate: "2022-10",
-        summary:
-          "Administración de servicios libres universitarios y formación práctica en Linux y contenedores.",
-      },
-      {
-        id: "salmorejotech",
-        title: "Infraestructura y organización técnica",
-        organization: "SalmorejoTech",
-        category: "community",
-        startDate: "2023-02",
-        summary:
-          "Operación de plataforma web y soporte técnico para el congreso tecnológico anual en Córdoba.",
+        featured: true,
       },
       {
         id: "sistemas-linux-experiencia",
@@ -56,47 +66,77 @@ const validatedSpecimenPortfolio = createPortfolio({
         endDate: "2025-05",
         summary:
           "Automatización declarativa de servidores Linux, políticas de red e instrumentación de servicios en contenedores.",
+        featured: true,
       },
     ],
   },
-  specialties: [
+  activities: [
     {
-      id: "systems-rust",
-      title: "Programación de sistemas en Rust",
-      thesis:
-        "Diseño de herramientas CLI, operadores y demonios sin recolector de basura, priorizando seguridad de memoria, binarios estáticos y diagnóstico directo sobre el kernel.",
-      technologyIds: ["rust", "linux", "ebpf"],
+      id: "talleres-linux-autoalojamiento",
+      title: "Talleres prácticos de Linux y autoalojamiento",
+      role: "Coordinador",
+      organization: "Aula de Software Libre · UCO",
+      startDate: "2023-09",
+      endDate: "ongoing",
+      summary:
+        "Diseño e impartición de talleres prácticos sobre administración de Linux, contenedores y servicios libres autoalojados para la comunidad universitaria.",
+      imageSrc: "/dario-asl.jpg",
+      imageAlt:
+        "Darío Martínez Kostyuk en las sesiones del Aula de Software Libre",
+      url: "https://www.uco.es/aulasoftwarelibre",
+      milestoneId: "aula-software-libre",
+      technologyIds: ["linux", "kubernetes", "talos-linux"],
+      featured: true,
     },
     {
-      id: "cloud-native-gitops",
-      title: "Orquestación Kubernetes y GitOps",
-      thesis:
-        "Operación declarativa de clústeres reproducibles donde todo el estado deseado reside en Git y converge continuamente sin intervenciones manuales.",
-      technologyIds: ["kubernetes", "fluxcd", "cilium"],
+      id: "salmorejotech-2026",
+      title: "SalmorejoTech 2026",
+      role: "Coordinador general",
+      organization: "SalmorejoTech",
+      startDate: "2026",
+      summary:
+        "Dirección integral de la edición anual del congreso tecnológico en Córdoba, liderazgo de equipos de trabajo y planificación estratégica del evento.",
+      url: "https://salmorejo.tech/2026",
+      technologyIds: [],
+      featured: true,
     },
     {
-      id: "immutable-linux-networking",
-      title: "Linux inmutable y redes con eBPF",
-      thesis:
-        "Endurecimiento de nodos mediante sistemas operativos atómicos sin acceso SSH imperativo, observabilidad a nivel de socket y políticas de red verificables.",
-      technologyIds: ["talos-linux", "linux", "ebpf", "cilium"],
-    },
-    {
-      id: "self-hosted-infrastructure",
-      title: "Infraestructura bare-metal autoalojada",
-      thesis:
-        "Soberanía operativa sobre hardware propio, gestión energética responsable, almacenamiento resiliente y servicios expuestos con criterios de producción.",
-      technologyIds: ["talos-linux", "kubernetes", "fluxcd"],
+      id: "jornadas-observabilidad-ebpf",
+      title: "Jornadas técnicas de contenedores y redes en Linux",
+      role: "Ponente y organizador",
+      organization: "Aula de Software Libre · UCO",
+      startDate: "2024-09",
+      endDate: "2025-06",
+      summary:
+        "Ciclo de sesiones técnicas sobre aislamiento en espacio de usuario, políticas de red verificables con eBPF y despliegue declarativo.",
+      milestoneId: "aula-software-libre",
+      technologyIds: ["linux", "ebpf", "cilium"],
+      featured: true,
     },
   ],
   projects: [
+    {
+      id: "k8s-lease-warden",
+      title: "k8s-lease-warden — Operador de concesiones",
+      summary:
+        "Controlador experimental en Rust para vigilar renovación de leases críticos y drenaje ordenado en nodos domésticos con energía acotada.",
+      status: "wip",
+      startDate: "2026",
+      endDate: "ongoing",
+      technologyIds: ["rust", "kubernetes"],
+      links: {
+        repositoryUrl: "https://github.com/000Volk000/k8s-lease-warden",
+      },
+      featured: true,
+    },
     {
       id: "vukio-homelab",
       title: "Clúster Kubernetes bare-metal",
       summary:
         "Clúster declarativo autoalojado sobre nodos Talos Linux inmutables, red eBPF con Cilium y reconciliación continua mediante FluxCD sin acceso SSH imperativo.",
       status: "self-hosted",
-      period: "2024 — presente",
+      startDate: "2024",
+      endDate: "ongoing",
       technologyIds: ["kubernetes", "talos-linux", "cilium", "fluxcd"],
       milestoneId: "aula-software-libre",
       links: {
@@ -109,6 +149,7 @@ const validatedSpecimenPortfolio = createPortfolio({
         caption:
           "Diagrama opcional sobre fondo claro con mezcla multiplicativa en modo claro y radio interior concéntrico (28px − 20px = 8px).",
       },
+      featured: true,
     },
     {
       id: "ferrum-ctl",
@@ -116,12 +157,13 @@ const validatedSpecimenPortfolio = createPortfolio({
       summary:
         "Herramienta de línea de comandos escrita en Rust sin dependencias de tiempo de ejecución para auditar presión de memoria PSI, cgroups v2 y latencia de sockets.",
       status: "open-source",
-      period: "2025",
+      startDate: "2025",
       technologyIds: ["rust", "linux", "ebpf"],
       links: {
         repositoryUrl: "https://github.com/000Volk000/ferrum-ctl",
         documentationUrl: "https://docs.rs/ferrum-ctl",
       },
+      featured: true,
     },
     {
       id: "salmorejotech-infra",
@@ -129,25 +171,14 @@ const validatedSpecimenPortfolio = createPortfolio({
       summary:
         "Despliegue reproducible y observabilidad ligera para soportar picos de tráfico durante la apertura de entradas y publicación de agenda.",
       status: "production",
-      period: "2024",
+      startDate: "2024",
       technologyIds: ["kubernetes", "linux", "rust"],
       milestoneId: "salmorejotech",
       links: {
         repositoryUrl: "https://github.com/SalmorejoTech/plataforma",
         deploymentUrl: "https://salmorejotech.com",
       },
-    },
-    {
-      id: "k8s-lease-warden",
-      title: "k8s-lease-warden — Operador de concesiones",
-      summary:
-        "Controlador experimental en Rust para vigilar renovación de leases críticos y drenaje ordenado en nodos domésticos con energía acotada.",
-      status: "wip",
-      period: "2026 — en curso",
-      technologyIds: ["rust", "kubernetes"],
-      links: {
-        repositoryUrl: "https://github.com/000Volk000/k8s-lease-warden",
-      },
+      featured: true,
     },
     {
       id: "netlab-linux",
@@ -155,12 +186,14 @@ const validatedSpecimenPortfolio = createPortfolio({
       summary:
         "Conjunto inicial de guiones de red y laboratorios POSIX empleado antes de migrar los entornos docentes hacia imágenes inmutables y contenedores.",
       status: "archived",
-      period: "2022 — 2023",
+      startDate: "2022",
+      endDate: "2023",
       technologyIds: ["linux"],
       milestoneId: "uco-ingenieria-informatica",
       links: {
         repositoryUrl: "https://github.com/000Volk000/netlab-linux",
       },
+      featured: false,
     },
   ],
 });

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { ActivityCard } from "@/app/_components/activity-card";
 import { Badge } from "@/components/ui/badge";
 import { BrandMark, BrandMonogram } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { Navbar } from "@/components/ui/navbar";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Surface, SurfaceInset } from "@/components/ui/surface";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { formatPeriod } from "@/domain/portfolio";
 import {
   ArrowUpRightIcon,
   ClusterTopologyDiagram,
@@ -82,8 +84,8 @@ export default function BrandSpecimenPage() {
             >
               <SurfaceInset className="overflow-hidden border border-border-strong">
                 <Image
-                  src="/dario-asl.jpg"
-                  alt="Retrato de Darío Martínez Kostyuk"
+                  src={BRAND_SPECIMEN_PORTFOLIO.vukio.portraitSrc}
+                  alt={BRAND_SPECIMEN_PORTFOLIO.vukio.portraitAlt}
                   width={192}
                   height={192}
                   preload
@@ -604,7 +606,7 @@ export default function BrandSpecimenPage() {
                         {PROJECT_STATUS_LABELS[project.status]}
                       </Badge>
                       <span className="font-mono text-xs text-muted">
-                        {project.period}
+                        {formatPeriod(project.startDate, project.endDate)}
                       </span>
                     </div>
 
@@ -681,15 +683,18 @@ export default function BrandSpecimenPage() {
           className="flex flex-col gap-8"
         >
           <SectionHeader
-            eyebrow="06 · Modelo de dominio · Progresión cronológica"
+            eyebrow="06 · Modelo de dominio · Cronología inversa"
             title="Trayectoria académica, comunitaria y profesional"
             headingId="trajectory-specimen-heading"
-            description="Secuencia cronológica de Hitos clasificados en formación académica, comunidad y experiencia profesional con atribución explícita de organización e intervalos temporales en Red Hat Mono."
+            description="Secuencia en orden cronológico inverso de Hitos activos y cerrados clasificados en formación académica, comunidad y experiencia profesional con atribución explícita de organización e intervalos temporales en Red Hat Mono."
           />
 
           <div className="flex flex-col gap-4">
             {BRAND_SPECIMEN_PORTFOLIO.trajectory.milestones.map((milestone) => {
-              const periodLabel = `${milestone.startDate} — ${milestone.endDate ?? "presente"}`;
+              const periodLabel = formatPeriod(
+                milestone.startDate,
+                milestone.endDate,
+              );
               return (
                 <Surface
                   key={milestone.id}
@@ -733,54 +738,30 @@ export default function BrandSpecimenPage() {
         </section>
 
         <section
-          id="especialidades"
-          aria-labelledby="specialties-specimen-heading"
+          id="actividades"
+          aria-labelledby="activities-specimen-heading"
           className="flex flex-col gap-8"
         >
           <SectionHeader
-            eyebrow="07 · Modelo de dominio · Pilares de ingeniería"
-            title="Especialidades técnicas y criterio operativo"
-            headingId="specialties-specimen-heading"
-            description="Entre tres y cuatro pilares de ingeniería con tesis técnica explícita que agrupan Tecnologías concretas, sin barras de porcentaje, estrellas ni autoevaluaciones numéricas."
+            eyebrow="07 · Modelo de dominio · Cadencia alterna 16:10"
+            title="Actividades, charlas e iniciativas comunitarias"
+            headingId="activities-specimen-heading"
+            description="Ediciones de eventos, charlas y talleres en orden cronológico inverso sobre tarjetas concéntricas (28px − 16px = 12px) que alternan fotografía o marco de reserva botánico v_ a izquierda y derecha en escritorio y apilan medios arriba en móvil, con Tecnologías opcionales y cero barras de porcentaje."
           />
 
-          <div className="grid gap-5 md:grid-cols-2">
-            {BRAND_SPECIMEN_PORTFOLIO.specialties.map((specialty, index) => (
-              <Surface
-                key={specialty.id}
-                as="article"
-                elevation={1}
-                radius={28}
-                padding={20}
-                className="flex flex-col justify-between gap-5"
-              >
-                <div className="flex flex-col gap-2.5">
-                  <span className="font-mono text-xs font-medium text-accent">
-                    Pilar 0{index + 1}
-                  </span>
-                  <h3
-                    className="font-sans font-bold tracking-tight text-foreground"
-                    style={{ fontSize: "var(--text-h3)", lineHeight: 1.25 }}
-                  >
-                    {specialty.title}
-                  </h3>
-                  <p
-                    className="text-sm text-foreground-secondary"
-                    style={{ lineHeight: 1.6 }}
-                  >
-                    {specialty.thesis}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5 border-t border-border-subtle pt-3.5">
-                  {specialty.technologyIds.map((techId) => {
-                    const tech = technologyById.get(techId);
-                    return (
-                      <Badge key={techId}>{tech ? tech.name : techId}</Badge>
-                    );
-                  })}
-                </div>
-              </Surface>
+          <div className="flex flex-col gap-5">
+            {BRAND_SPECIMEN_PORTFOLIO.activities.map((activity, index) => (
+              <ActivityCard
+                key={activity.id}
+                activity={activity}
+                index={index}
+                technologyById={technologyById}
+                linkedMilestone={
+                  activity.milestoneId
+                    ? milestoneById.get(activity.milestoneId)
+                    : undefined
+                }
+              />
             ))}
           </div>
         </section>

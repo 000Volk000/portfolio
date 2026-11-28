@@ -155,7 +155,7 @@ export const TYPOGRAPHY_SCALE = [
 export const SPECIMEN_NAV_ITEMS = [
   { label: "Proyectos", href: "#proyectos" },
   { label: "Trayectoria", href: "#trayectoria" },
-  { label: "Especialidades", href: "#especialidades" },
+  { label: "Actividades", href: "#actividades" },
 ] as const;
 
 export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {

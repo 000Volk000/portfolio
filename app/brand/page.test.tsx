@@ -218,8 +218,12 @@ describe("/brand living specimen (Seam 1)", () => {
       scoped.getByRole("link", { name: "Trayectoria" }).getAttribute("href"),
     ).toBe("#trayectoria");
     expect(
-      scoped.getByRole("link", { name: "Especialidades" }).getAttribute("href"),
-    ).toBe("#especialidades");
+      scoped.getByRole("link", { name: "Actividades" }).getAttribute("href"),
+    ).toBe("#actividades");
+    expect(
+      scoped.queryByRole("link", { name: /Especialidades/i }),
+    ).toBeNull();
+    expect(container.querySelector("#especialidades")).toBeNull();
 
     expect(
       scoped.getByRole("button", { name: /Alternar modo oscuro/i }),
@@ -392,7 +396,7 @@ describe("/brand living specimen (Seam 1)", () => {
     expect(cliScoped.queryByRole("img")).toBeNull();
   });
 
-  test("renders the Spanish #trayectoria specimen section with academic, community, and experience Milestones, date ranges, and organization attribution", () => {
+  test("renders the Spanish #trayectoria specimen section in reverse-chronological order with academic, community, and experience Milestones, date ranges, and organization attribution", () => {
     render(<BrandSpecimenPage />);
 
     const trajectorySection = screen.getByRole("region", {
@@ -412,6 +416,13 @@ describe("/brand living specimen (Seam 1)", () => {
       0,
     );
 
+    const milestoneArticles = scoped.getAllByRole("article");
+    expect(milestoneArticles.length).toBeGreaterThanOrEqual(4);
+    expect(milestoneArticles[0]?.textContent).toMatch(/2023-02\s*—\s*presente/);
+    expect(milestoneArticles[1]?.textContent).toMatch(/2022-10\s*—\s*presente/);
+    expect(milestoneArticles[2]?.textContent).toMatch(/2021-09\s*—\s*2025-06/);
+    expect(milestoneArticles[3]?.textContent).toMatch(/2024-06\s*—\s*2025-05/);
+
     const ucoMilestone = scoped
       .getByRole("heading", { name: /Grado en Ingeniería Informática/i })
       .closest("article");
@@ -425,44 +436,92 @@ describe("/brand living specimen (Seam 1)", () => {
 
     expect(scoped.getByText(/Aula de Software Libre · UCO/i)).toBeDefined();
     expect(scoped.getByText(/SalmorejoTech/i)).toBeDefined();
-    expect(scoped.getByText(/2022-10\s*—\s*presente/i)).toBeDefined();
   });
 
-  test("renders the Spanish #especialidades specimen section with 3 to 4 Specialty pillars, grouped Technologies, and zero numeric ratings, stars, or skill percentage bars across /brand", () => {
+  test("renders the Spanish #actividades specimen section with concentric 28px - 16px = 12px alternating Activity cards, photographed and botanical v_ reserve frames, and zero numeric ratings, stars, or skill percentage bars across /brand", () => {
     const { container } = render(<BrandSpecimenPage />);
 
-    const specialtiesSection = screen.getByRole("region", {
-      name: /Especialidades/i,
+    expect(screen.queryByRole("region", { name: /Especialidades/i })).toBeNull();
+
+    const activitiesSection = screen.getByRole("region", {
+      name: /Actividades/i,
     });
-    expect(specialtiesSection.getAttribute("id")).toBe("especialidades");
-    expect(specialtiesSection.textContent).toContain("Tecnologías");
-    expect(specialtiesSection.textContent).not.toMatch(/\bTechnologies\b/);
+    expect(activitiesSection.getAttribute("id")).toBe("actividades");
+    expect(activitiesSection.textContent).toContain("Tecnologías");
+    expect(activitiesSection.textContent).toContain("28px − 16px = 12px");
+    expect(activitiesSection.textContent).not.toMatch(
+      /\bTechnologies\b|\bSpecialty\b|\bSpecialties\b|\bEspecialidades\b/,
+    );
 
-    const scoped = within(specialtiesSection);
-    const pillars = scoped.getAllByRole("article");
-    expect(pillars.length).toBeGreaterThanOrEqual(3);
-    expect(pillars.length).toBeLessThanOrEqual(4);
+    const scoped = within(activitiesSection);
+    const cards = scoped.getAllByRole("article");
+    expect(cards.length).toBeGreaterThanOrEqual(2);
 
-    const rustPillar = scoped
-      .getByRole("heading", { name: /Programación de sistemas en Rust/i })
+    for (const [index, card] of cards.entries()) {
+      expect(card.style.getPropertyValue("--surface-radius")).toBe("28px");
+      expect(card.style.getPropertyValue("--surface-padding")).toBe("16px");
+      expect(card.style.getPropertyValue("--surface-inner-radius")).toBe("12px");
+
+      const expectedSide = index % 2 === 0 ? "left" : "right";
+      expect(card.getAttribute("data-media-side")).toBe(expectedSide);
+
+      const mediaFrame = card.querySelector(".surface-inner");
+      const heading = within(card).getByRole("heading", { level: 3 });
+      expect(mediaFrame).not.toBeNull();
+      expect(
+        Boolean(
+          mediaFrame!.compareDocumentPosition(heading) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      ).toBe(true);
+    }
+
+    const photographedCard = scoped
+      .getByRole("heading", {
+        name: /Talleres prácticos de Linux y autoalojamiento/i,
+      })
       .closest("article");
-    expect(rustPillar).not.toBeNull();
+    expect(photographedCard).not.toBeNull();
+    expect(photographedCard!.getAttribute("data-media-side")).toBe("left");
+    const activityPhoto = within(photographedCard!).getByRole("img", {
+      name: /Aula de Software Libre/i,
+    });
+    expect(activityPhoto.getAttribute("src")).toContain("dario-asl.jpg");
     expect(
-      within(rustPillar!).getByText(/seguridad de memoria/i),
+      within(photographedCard!).getByText(/2023-09\s*—\s*presente/),
     ).toBeDefined();
-    expect(within(rustPillar!).getByText("Rust")).toBeDefined();
-    expect(within(rustPillar!).getByText("eBPF")).toBeDefined();
+    expect(within(photographedCard!).getByText("Kubernetes")).toBeDefined();
+    expect(
+      within(photographedCard!)
+        .getByRole("link", { name: /Ver actividad/i })
+        .getAttribute("href"),
+    ).toBe("https://www.uco.es/aulasoftwarelibre");
 
+    const reserveCard = scoped
+      .getByRole("heading", { name: /SalmorejoTech 2026/i })
+      .closest("article");
+    expect(reserveCard).not.toBeNull();
+    expect(reserveCard!.getAttribute("data-media-side")).toBe("right");
+    expect(reserveCard!.querySelectorAll("img")).toHaveLength(0);
+    const reserveInset = reserveCard!.querySelector(".surface-inner");
+    expect(reserveInset).not.toBeNull();
+    expect(reserveInset!.querySelector("svg")).not.toBeNull();
+    expect(reserveInset!.textContent).toContain("v_");
+    expect(reserveInset!.textContent).toContain("2026");
+    expect(reserveInset!.textContent).not.toContain("presente");
+    expect(reserveInset!.textContent).toContain("Coordinador general");
+    expect(reserveInset!.textContent).toContain("SalmorejoTech");
     expect(
-      scoped.getByRole("heading", {
-        name: /Orquestación Kubernetes y GitOps/i,
-      }),
-    ).toBeDefined();
-    expect(
-      scoped.getByRole("heading", {
-        name: /Linux inmutable y redes con eBPF/i,
-      }),
-    ).toBeDefined();
+      within(reserveCard!)
+        .getByRole("link", { name: /Ver actividad/i })
+        .getAttribute("href"),
+    ).toBe("https://salmorejo.tech/2026");
+
+    for (const activityLink of scoped.getAllByRole("link")) {
+      expect(activityLink.getAttribute("href") ?? "").not.toContain(
+        "linktree.vukio.dev",
+      );
+    }
 
     expect(
       container.querySelectorAll(
