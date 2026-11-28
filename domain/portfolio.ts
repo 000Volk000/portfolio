@@ -147,6 +147,33 @@ function clonePortfolio(input: PortfolioInput): Portfolio {
   };
 }
 
+const ISO_PERIOD_PATTERN =
+  /^(\d{4})(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?)?$/;
+
+function daysInMonth(year: number, month: number): number {
+  if (month === 2) {
+    const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+    return isLeap ? 29 : 28;
+  }
+  return month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31;
+}
+
+function parseMilestoneDateBound(
+  raw: string,
+  bound: "start" | "end",
+): number | null {
+  const match = ISO_PERIOD_PATTERN.exec(raw.trim());
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = match[2] ? Number(match[2]) : bound === "start" ? 1 : 12;
+  const maxDay = daysInMonth(year, month);
+  const day = match[3] ? Number(match[3]) : bound === "start" ? 1 : maxDay;
+  if (day > maxDay) return null;
+
+  return year * 10000 + month * 100 + day;
+}
+
 function validateDirectProjectUrl(
   projectId: string,
   linkLabel: string,
@@ -207,8 +234,34 @@ export function createPortfolio(
       errors.push("Every Milestone requires a non-empty id and title.");
       continue;
     }
+    if (!milestone.organization.trim()) {
+      errors.push(
+        `Milestone "${milestone.id}" requires a non-empty organization.`,
+      );
+    }
+    if (!milestone.summary.trim()) {
+      errors.push(`Milestone "${milestone.id}" requires a non-empty summary.`);
+    }
     if (!MILESTONE_CATEGORIES.includes(milestone.category)) {
       errors.push(`Milestone "${milestone.id}" has invalid category "${milestone.category}".`);
+    }
+    const startBound = parseMilestoneDateBound(milestone.startDate, "start");
+    if (startBound === null) {
+      errors.push(
+        `Milestone "${milestone.id}" requires a valid ISO startDate (YYYY, YYYY-MM, or YYYY-MM-DD).`,
+      );
+    }
+    if (milestone.endDate !== undefined) {
+      const endBound = parseMilestoneDateBound(milestone.endDate, "end");
+      if (endBound === null) {
+        errors.push(
+          `Milestone "${milestone.id}" endDate must be a non-empty ISO date (YYYY, YYYY-MM, or YYYY-MM-DD).`,
+        );
+      } else if (startBound !== null && endBound < startBound) {
+        errors.push(
+          `Milestone "${milestone.id}" has incoherent period: endDate "${milestone.endDate}" precedes startDate "${milestone.startDate}".`,
+        );
+      }
     }
     if (milestoneIds.has(milestone.id)) {
       errors.push(`Duplicate Milestone id "${milestone.id}".`);

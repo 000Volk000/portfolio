@@ -171,4 +171,114 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
 
     expect(malformedUrlResult.ok).toBe(false);
   });
+
+  test("enforces Trajectory Milestone categories, required organization, and coherent non-empty start/end periods", () => {
+    const validAllCategoriesResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      trajectory: {
+        milestones: [
+          {
+            id: "uco-cs",
+            title: "Grado en Ingeniería Informática",
+            organization: "Universidad de Córdoba (UCO)",
+            category: "academic",
+            startDate: "2021-09",
+            endDate: "2025-06",
+            summary: "Arquitectura de computadores y sistemas operativos.",
+          },
+          {
+            id: "aula-software-libre",
+            title: "Coordinación de infraestructura y talleres",
+            organization: "Aula de Software Libre · UCO",
+            category: "community",
+            startDate: "2023-09",
+            summary: "Despliegue declarativo de servicios libres.",
+          },
+          {
+            id: "systems-engineer",
+            title: "Ingeniería de sistemas e infraestructura",
+            organization: "Laboratorio de Sistemas",
+            category: "experience",
+            startDate: "2025-07",
+            endDate: "2025-07",
+            summary: "Automatización de nodos Linux inmutables y redes eBPF.",
+          },
+        ],
+      },
+    });
+
+    expect(validAllCategoriesResult.ok).toBe(true);
+
+    const missingOrganizationResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      trajectory: {
+        milestones: [
+          {
+            ...VALID_PORTFOLIO_INPUT.trajectory.milestones[0]!,
+            organization: "   ",
+          },
+        ],
+      },
+    });
+
+    expect(missingOrganizationResult.ok).toBe(false);
+    if (!missingOrganizationResult.ok) {
+      expect(
+        missingOrganizationResult.errors.some((err) =>
+          err.includes("aula-software-libre") && err.includes("organization"),
+        ),
+      ).toBe(true);
+    }
+
+    const emptyStartDateResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      trajectory: {
+        milestones: [
+          {
+            ...VALID_PORTFOLIO_INPUT.trajectory.milestones[0]!,
+            startDate: "",
+          },
+        ],
+      },
+    });
+
+    expect(emptyStartDateResult.ok).toBe(false);
+
+    const emptyEndDateResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      trajectory: {
+        milestones: [
+          {
+            ...VALID_PORTFOLIO_INPUT.trajectory.milestones[0]!,
+            startDate: "2023-09",
+            endDate: "   ",
+          },
+        ],
+      },
+    });
+
+    expect(emptyEndDateResult.ok).toBe(false);
+
+    const invertedPeriodResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      trajectory: {
+        milestones: [
+          {
+            ...VALID_PORTFOLIO_INPUT.trajectory.milestones[0]!,
+            startDate: "2025-06",
+            endDate: "2021-09",
+          },
+        ],
+      },
+    });
+
+    expect(invertedPeriodResult.ok).toBe(false);
+    if (!invertedPeriodResult.ok) {
+      expect(
+        invertedPeriodResult.errors.some((err) =>
+          err.includes("aula-software-libre"),
+        ),
+      ).toBe(true);
+    }
+  });
 });
