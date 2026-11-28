@@ -50,21 +50,21 @@ Derived perceptually from the foundational greens of `linktree.vukio.dev` (`oklc
 | `--fg-muted` | `oklch(0.48 0.038 157)` | `oklch(0.7 0.024 157)` | Timestamps, secondary metadata, captions |
 | `--accent` | `oklch(0.45 0.092 157.1)` | `oklch(0.72 0.12 157.1)` | `.dev` suffix, eyebrow indices, accent text |
 | `--accent-strong` | `oklch(0.344 0.066 157.2)` | `oklch(0.72 0.12 157.1)` | Resting fill of `primary-radial` CTA |
-| `--accent-radial` | `oklch(0.556 0.109 157.1)` | `oklch(0.8 0.125 157.1)` | Expanding circular center-fill on primary CTA |
+| `--accent-radial` | `oklch(0.495 0.112 157.1)` | `oklch(0.8 0.125 157.1)` | Expanding circular center-fill on primary CTA (≥ 4.5:1 AA against `--on-accent`) |
 | `--accent-soft` | `oklch(0.556 0.109 157.1 / 0.11)` | `oklch(0.72 0.12 157.1 / 0.14)` | Translucent accent tint for pills and hovers |
-| `--on-accent` | `oklch(0.985 0.006 157)` | `oklch(0.155 0.028 157)` | Accessible foreground over `--accent-strong` |
+| `--on-accent` | `oklch(0.985 0.006 157)` | `oklch(0.155 0.028 157)` | Accessible foreground over `--accent-strong` and `--accent-radial` |
 
 ### Color & Elevation Rules
 
 - **Dark-mode elevation without shadows**: Communicate hierarchy in dark mode strictly via progressively lighter surfaces (`L = 0.145 -> 0.185 -> 0.225 -> 0.265`), never drop shadows.
 - **Alpha-channel borders**: Every border token (`--border-subtle`, `--border-default`, `--border-strong`, `--ring-focus`) uses `oklch(... / alpha)` rather than opaque hex or solid colors so edges blend cleanly across nested surfaces and glass.
 - **OKLCH gradient interpolation**: Always interpolate gradients explicitly `in oklch` (e.g., `linear-gradient(135deg in oklch, ...)` or Tailwind's `/oklch` modifier) to prevent muddy grey midpoints.
-- **Monochrome + semantic statuses only**: Interactive controls and `Technology` pills remain monochrome within `hue ≈ 157°`. Only operational statuses introduce semantic tokens:
-  - `live` (`--status-live-*`): `self-hosted`, `open-source`, `production`
-  - `wip` (`--status-wip-*`): `wip`
-  - `archived` (`--status-archived-*`): `archived`
+- **Monochrome + semantic statuses only**: Interactive controls and `Technologies` remain monochrome within `hue ≈ 157°` (`Badge` tones `mono` and `emerald`). Only operational tones introduce semantic status tokens:
+  - `live` (`--status-live-*`): mapped from `self-hosted`, `open-source`, `production`
+  - `wip` (`--status-wip-*`): mapped from `wip`
+  - `archived` (`--status-archived-*`): mapped from `archived`
   Third-party brand-colored social buttons are forbidden.
-- **Theme persistence**: `app/layout.tsx` sets `document.documentElement.dataset.theme` before first paint when `localStorage["theme"]` holds `"light"` or `"dark"`, falling back to OS `prefers-color-scheme`. `@custom-variant dark` in `app/globals.css` keeps Tailwind `dark:*` utilities synchronized with both `[data-theme]` and OS preference.
+- **Theme persistence**: `app/layout.tsx` sets `document.documentElement.dataset.theme` before first paint when `localStorage["theme"]` holds `"light"` or `"dark"`, falling back to OS `prefers-color-scheme`. `@custom-variant dark` in `app/globals.css` keeps both root dark tokens (`@variant dark`) and Tailwind `dark:*` utilities synchronized without duplicating token declarations.
 
 ---
 
@@ -72,10 +72,10 @@ Derived perceptually from the foundational greens of `linktree.vukio.dev` (`oklc
 
 - **Font families** (loaded via `next/font/google` in `app/layout.tsx`):
   - `Red Hat Display` (`--font-sans`): Display titles, section headings, navigation links, buttons, and technical prose.
-  - `Red Hat Mono` (`--font-mono`): `.dev` wordmark suffix, `Technology` badges, `Milestone` date ranges, operational status slugs, and numbered section eyebrows.
+  - `Red Hat Mono` (`--font-mono`): `.dev` wordmark suffix, `Technologies`, `Milestone` date ranges, operational status slugs, and numbered section eyebrows.
 - **Fluid `clamp()` scale**:
   - `--text-display`: `clamp(2.25rem, 1.65rem + 2.6vw, 3.75rem)` (`line-height: 1.08`)
-  - `--text-h1`: `clamp(1.875rem, 1.45rem + 1.8vw, 2.875rem)`
+  - `--text-h1`: `clamp(1.875rem, 1.45rem + 1.8vw, 2.875rem)` (`line-height: 1.14`)
   - `--text-h2`: `clamp(1.45rem, 1.2rem + 1.05vw, 2.05rem)` (`line-height: 1.2`)
   - `--text-h3`: `clamp(1.15rem, 1.05rem + 0.45vw, 1.375rem)` (`line-height: 1.25`)
   - `--text-body-lg`: `clamp(1.05rem, 0.98rem + 0.28vw, 1.2rem)` (`line-height: 1.6`)
@@ -84,7 +84,7 @@ Derived perceptually from the foundational greens of `linktree.vukio.dev` (`oklc
 - **Optical SVG stroke calibration**: Match every icon's `stroke-width` to the adjacent text weight:
   - Regular (`400`) copy and hero ambient linework: `1.5`
   - Semibold (`600`) buttons, links, and `ThemeToggle` icons: `1.75`–`2` (`1.85` standard)
-  - Bold (`700`) headings and `BrandMonogram` strokes: `2.25`
+  - Bold (`700`) headings, `BrandMonogram`, and `renderBrandIconSvg()` strokes: `2.25`
 
 ---
 
@@ -96,8 +96,8 @@ Derived perceptually from the foundational greens of `linktree.vukio.dev` (`oklc
   - Standalone interactive controls (`Button`, `Badge`, `ThemeToggle`, desktop `Navbar`) use full pills (`rounded-full` / `9999px`).
 - **Dynamic viewport height**: Full-height layouts and shells use `100dvh` (`min-h-dvh` / `h-dvh`), never `100vh`.
 - **Screenshot-free `Project` cards & optional diagrams**:
-  - `Project` surfaces must look complete through typography, operational `Badge`, `Milestone` origin context, `Technology` pills, and direct resource links without requiring screenshots.
-  - When an optional light-background architecture diagram or product visual is embedded inside `SurfaceInset`, apply `mix-blend-multiply dark:mix-blend-normal` so white diagram backgrounds disappear into light mist surfaces while remaining legible in dark mode.
+  - `Project` surfaces must look complete through typography, operational `Badge`, `Milestone` origin context, `Technologies`, and direct `Button` resource links without requiring screenshots.
+  - When an optional light-background architecture diagram or product visual is embedded inside `SurfaceInset`, pair `fill-white dark:fill-surface-2` (and dual-mode SVG fills/strokes) with `mix-blend-multiply dark:mix-blend-normal` so white diagram backgrounds disappear into light mist surfaces while rendering cleanly on obsidian-pine surfaces in dark mode.
 - **Horizontal carousels**: Fade overflow strip edges using `.carousel-fade` (`mask: linear-gradient(90deg, transparent, black 15% 85%, transparent)`).
 
 ---
@@ -105,7 +105,7 @@ Derived perceptually from the foundational greens of `linktree.vukio.dev` (`oklc
 ## 5. Motion, Accessibility & Linktree CTA Contract
 
 - **Interactive curve & press feedback**: Use `--ease-brand: cubic-bezier(0.23, 1, 0.32, 1)` with `active:scale-[0.97]` on interactive controls, neutralized via `motion-reduce:transition-none motion-reduce:active:scale-100`.
-- **Blurred icon swaps**: When `ThemeToggle` transitions between sun and moon icons, the outgoing icon fades to `opacity: 0` with `filter: blur(4px)` while the incoming icon sharpens to `blur(0px)`.
+- **Blurred icon swaps**: `ThemeToggle` drives sun and moon icon visibility via CSS rules (`.theme-toggle-sun`, `.theme-toggle-moon` keyed off `@variant dark`) so dark-mode loads never flash a sun icon before hydration, fading the outgoing icon to `opacity: 0` with `filter: blur(4px)` while the incoming icon sharpens to `blur(0px)`.
 - **Hero-confined ambient geometry**: `HeroAtmosphere` renders subtle botanical geometric SVGs at `opacity <= 0.08` strictly inside the hero container. Reading sections (`Proyectos`, `Trayectoria`, `Especialidades`) sit on an uncluttered static canvas, and `HeroAtmosphere` unmounts/hides completely under `prefers-reduced-motion: reduce`.
 - **Exclusive radial CTA & channel delegation ([ADR 0001](./adr/0001-delegate-channels-to-linktree.md))**:
   - The expanding circular center-fill hover (`Button` `variant="primary-radial"`) is reserved exclusively for the primary `Navbar` CTA (`Redes y contacto ↗`) linking to `https://linktree.vukio.dev`.
@@ -119,9 +119,9 @@ Derived perceptually from the foundational greens of `linktree.vukio.dev` (`oklc
 
 Enforced statically via `no-restricted-imports` in `eslint.config.mjs`:
 
-1. **`domain/portfolio.ts` (Pure Domain)**: Framework-free, styling-free TypeScript exposing immutable domain types and `createPortfolio()`. Validates `Vukio` identity, `Technology` catalog uniqueness, `Trajectory` `Milestones` (`academic`, `community`, `experience`, required organization/summary, coherent ISO `YYYY` / `YYYY-MM` / `YYYY-MM-DD` periods), 3–4 `Specialty` pillars with technical theses referencing valid `Technologies`, and `Project` referential integrity plus direct HTTP(S) resource links.
-2. **`components/ui/*` (Domain-Agnostic Brand Primitives)**: `BrandMark`, `Navbar`, `ThemeToggle`, `Surface`, `Button`, `Badge`, `SectionHeader`, and `HeroAtmosphere` accept generic props and CSS tokens with zero imports from `@/domain`.
-3. **`app/*` (Composition & Routing)**: Wires fonts, theme initialization, metadata, `app/icon.tsx`, `/brand` (`app/brand/page.tsx` + `app/brand/portfolio-fixture.ts`), and production routes.
+1. **`domain/portfolio.ts` (Pure Domain)**: Framework-free, styling-free TypeScript exposing immutable domain types (`TechnologyId`, `MilestoneId`, `SpecialtyId`, `ProjectId`, `IsoYearMonth`) and `createPortfolio()`. Validates `Vukio` identity (`fullName`, `alias`, `domain`, `headline`), `Technology` catalog uniqueness, chronological `Trajectory` `Milestones` (`academic`, `community`, `experience`, required organization/summary, non-decreasing coherent ISO `YYYY` / `YYYY-MM` / `YYYY-MM-DD` periods), 3–4 `Specialty` pillars with technical theses referencing valid `Technologies`, and `Project` required copy (`summary`, `period`, optional `diagram.alt`/`caption`), referential integrity, and direct HTTP(S) resource links.
+2. **`components/ui/*` (Domain-Agnostic Brand Primitives)**: `BrandMark`, `Navbar`, `ThemeToggle`, `Surface`, `Button`, `Badge` (`mono`, `emerald`, `live`, `wip`, `archived`), `SectionHeader`, and `HeroAtmosphere` accept generic props and CSS tokens with zero imports from `@/domain`.
+3. **`app/*` (Composition & Routing)**: Wires fonts, theme initialization, metadata, `app/icon.tsx`, `/brand` (`app/brand/page.tsx`, `app/brand/specimen-catalog.ts`, `app/brand/cluster-topology-diagram.tsx`, `app/brand/portfolio-fixture.ts`), and production routes.
 
 ### Forbidden Patterns
 
