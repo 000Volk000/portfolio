@@ -4,15 +4,21 @@ import { describe, expect, test, vi } from "vitest";
 import BrandSpecimenPage from "./page";
 
 describe("/brand living specimen (Seam 1)", () => {
-  test("presents Darío Martínez Kostyuk and the vukio.dev signature in Spanish without Linktree V-tree graphics", () => {
+  test("presents Darío Martínez Kostyuk, his portrait photo, and the vukio.dev signature in Spanish without Linktree V-tree graphics", () => {
     const { container } = render(<BrandSpecimenPage />);
 
-    expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: /Darío Martínez Kostyuk/i,
-      }),
-    ).toBeDefined();
+    const heading = screen.getByRole("heading", {
+      level: 1,
+      name: /Darío Martínez Kostyuk/i,
+    });
+    expect(heading).toBeDefined();
+
+    const heroHeader = heading.closest("header");
+    expect(heroHeader).not.toBeNull();
+    const portrait = within(heroHeader!).getByRole("img", {
+      name: /Retrato de Darío Martínez Kostyuk/i,
+    });
+    expect(portrait.getAttribute("src")).toContain("dario-asl.jpg");
 
     const main = screen.getByRole("main");
     expect(main.textContent).toContain("vukio.dev");
@@ -70,6 +76,11 @@ describe("/brand living specimen (Seam 1)", () => {
     expect(
       geometryScoped.getByText(/Tira horizontal con desvanecimiento lateral/i),
     ).toBeDefined();
+    const marqueeTrack = geometrySection.querySelector(".carousel-track");
+    expect(marqueeTrack).not.toBeNull();
+    expect(
+      marqueeTrack!.querySelectorAll("[aria-hidden='true']").length,
+    ).toBeGreaterThan(0);
 
     const typographySection = screen.getByRole("region", {
       name: /Escala tipográfica fluida/i,
@@ -228,18 +239,11 @@ describe("/brand living specimen (Seam 1)", () => {
     }
   });
 
-  test("confines low-opacity (<= 0.08) hero botanical geometry to the hero region and disables it under prefers-reduced-motion", () => {
+  test("confines Linktree-inspired falling botanical cubes to the hero region and disables them under prefers-reduced-motion", () => {
     const originalMatchMedia = window.matchMedia;
 
-    const getLowOpacitySvgs = (root: Element) =>
-      Array.from(
-        root.querySelectorAll<SVGElement>("svg[aria-hidden='true']"),
-      ).filter((svg) => {
-        const raw = svg.getAttribute("opacity") ?? svg.style.opacity;
-        if (!raw) return false;
-        const value = Number(raw);
-        return !Number.isNaN(value) && value > 0 && value <= 0.08;
-      });
+    const getFallingCubes = (root: Element) =>
+      Array.from(root.querySelectorAll<HTMLElement>(".hero-cube"));
 
     try {
       window.matchMedia = vi.fn().mockImplementation((query: string) => ({
@@ -259,11 +263,11 @@ describe("/brand living specimen (Seam 1)", () => {
         .closest("header");
       expect(heroHeader).not.toBeNull();
 
-      const heroAmbientShapes = getLowOpacitySvgs(heroHeader!);
-      expect(heroAmbientShapes.length).toBeGreaterThanOrEqual(2);
+      const heroCubes = getFallingCubes(heroHeader!);
+      expect(heroCubes.length).toBeGreaterThanOrEqual(10);
 
       for (const section of screen.getAllByRole("region")) {
-        expect(getLowOpacitySvgs(section)).toHaveLength(0);
+        expect(getFallingCubes(section)).toHaveLength(0);
       }
 
       normalMount.unmount();
@@ -284,7 +288,7 @@ describe("/brand living specimen (Seam 1)", () => {
         .getByRole("heading", { level: 1, name: /Darío Martínez Kostyuk/i })
         .closest("header");
       expect(reducedHeroHeader).not.toBeNull();
-      expect(getLowOpacitySvgs(reducedHeroHeader!)).toHaveLength(0);
+      expect(getFallingCubes(reducedHeroHeader!)).toHaveLength(0);
     } finally {
       window.matchMedia = originalMatchMedia;
     }

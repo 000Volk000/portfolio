@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { BrandMark, BrandMonogram } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -61,7 +62,7 @@ export default function BrandSpecimenPage() {
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-6 py-12 sm:px-10 sm:py-16">
         <header
           aria-labelledby="brand-identity-heading"
-          className="relative isolate flex flex-col gap-8 overflow-hidden rounded-[36px] border border-border-subtle bg-surface-1 p-5"
+          className="relative isolate flex flex-col gap-8 overflow-hidden rounded-[36px] border border-border-subtle bg-surface-1 p-6 sm:p-8"
         >
           <HeroAtmosphere />
 
@@ -72,24 +73,45 @@ export default function BrandSpecimenPage() {
             </span>
           </div>
 
-          <div className="relative z-10 flex flex-col gap-4">
-            <h1
-              id="brand-identity-heading"
-              className="font-sans font-bold tracking-tight text-foreground"
-              style={{ fontSize: "var(--text-display)", lineHeight: 1.08 }}
+          <div className="relative z-10 flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+            <Surface
+              elevation={2}
+              radius={32}
+              padding={8}
+              className="shrink-0 border-border-strong bg-accent-soft"
             >
-              Darío Martínez Kostyuk
-            </h1>
-            <p
-              className="max-w-3xl text-foreground-secondary"
-              style={{ fontSize: "var(--text-body-lg)", lineHeight: 1.6 }}
-            >
-              Identidad profesional principal respaldada por el alias técnico{" "}
-              <strong className="font-semibold text-foreground">Vukio</strong>{" "}
-              (<span className="font-mono text-accent">vukio.dev</span>) para
-              ingeniería de sistemas, Rust, Kubernetes, Linux e infraestructura
-              autoalojada.
-            </p>
+              <SurfaceInset className="overflow-hidden border border-border-default">
+                <Image
+                  src="/dario-asl.jpg"
+                  alt="Retrato de Darío Martínez Kostyuk"
+                  width={192}
+                  height={192}
+                  preload
+                  sizes="(max-width: 640px) 144px, 176px"
+                  className="block size-36 object-cover sm:size-44"
+                />
+              </SurfaceInset>
+            </Surface>
+
+            <div className="flex flex-1 flex-col gap-4">
+              <h1
+                id="brand-identity-heading"
+                className="font-sans font-bold tracking-tight text-foreground"
+                style={{ fontSize: "var(--text-display)", lineHeight: 1.08 }}
+              >
+                Darío Martínez Kostyuk
+              </h1>
+              <p
+                className="max-w-3xl text-foreground-secondary"
+                style={{ fontSize: "var(--text-body-lg)", lineHeight: 1.6 }}
+              >
+                Identidad profesional principal respaldada por el alias técnico{" "}
+                <strong className="font-semibold text-foreground">Vukio</strong>{" "}
+                (<span className="font-mono text-accent">vukio.dev</span>) para
+                ingeniería de sistemas, Rust, Kubernetes, Linux e infraestructura
+                autoalojada.
+              </p>
+            </div>
           </div>
 
           <Surface
@@ -280,12 +302,40 @@ export default function BrandSpecimenPage() {
                 mask: linear-gradient(90deg, transparent, …)
               </code>
             </div>
-            <div className="carousel-fade flex items-center gap-2 overflow-x-auto px-6 py-1">
-              {BRAND_SPECIMEN_PORTFOLIO.technologies.map((tech) => (
-                <Badge key={tech.id} className="shrink-0">
-                  {tech.name}
-                </Badge>
-              ))}
+            <div className="carousel-fade overflow-hidden py-1">
+              <div className="carousel-track flex w-max items-center">
+                <div className="flex shrink-0 items-center gap-2.5 pr-2.5">
+                  {BRAND_SPECIMEN_PORTFOLIO.technologies.map((tech) => (
+                    <Badge key={tech.id} className="shrink-0">
+                      {tech.name}
+                    </Badge>
+                  ))}
+                  {BRAND_SPECIMEN_PORTFOLIO.technologies.map((tech) => (
+                    <Badge
+                      key={`${tech.id}-repeat`}
+                      aria-hidden="true"
+                      className="shrink-0"
+                    >
+                      {tech.name}
+                    </Badge>
+                  ))}
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="flex shrink-0 items-center gap-2.5 pr-2.5"
+                >
+                  {BRAND_SPECIMEN_PORTFOLIO.technologies.map((tech) => (
+                    <Badge key={`${tech.id}-clone-a`} className="shrink-0">
+                      {tech.name}
+                    </Badge>
+                  ))}
+                  {BRAND_SPECIMEN_PORTFOLIO.technologies.map((tech) => (
+                    <Badge key={`${tech.id}-clone-b`} className="shrink-0">
+                      {tech.name}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
             </div>
           </Surface>
         </section>
