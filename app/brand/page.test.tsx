@@ -239,11 +239,11 @@ describe("/brand living specimen (Seam 1)", () => {
     }
   });
 
-  test("confines the interactive botanical MicroSlats background strictly to the hero region and disables it under prefers-reduced-motion", () => {
+  test("renders Linktree-derived falling botanical cubes inside the hero card and disables them under prefers-reduced-motion", () => {
     const originalMatchMedia = window.matchMedia;
 
-    const getMicroSlatsFields = (root: Element) =>
-      Array.from(root.querySelectorAll<HTMLElement>(".micro-slats"));
+    const getFallingCubes = (root: Element) =>
+      Array.from(root.querySelectorAll<HTMLElement>(".hero-cube"));
 
     try {
       window.matchMedia = vi.fn().mockImplementation((query: string) => ({
@@ -263,11 +263,11 @@ describe("/brand living specimen (Seam 1)", () => {
         .closest("header");
       expect(heroHeader).not.toBeNull();
 
-      const heroSlats = getMicroSlatsFields(heroHeader!);
-      expect(heroSlats).toHaveLength(1);
+      const heroCubes = getFallingCubes(heroHeader!);
+      expect(heroCubes.length).toBeGreaterThanOrEqual(10);
 
       for (const section of screen.getAllByRole("region")) {
-        expect(getMicroSlatsFields(section)).toHaveLength(0);
+        expect(getFallingCubes(section)).toHaveLength(0);
       }
 
       normalMount.unmount();
@@ -288,7 +288,7 @@ describe("/brand living specimen (Seam 1)", () => {
         .getByRole("heading", { level: 1, name: /Darío Martínez Kostyuk/i })
         .closest("header");
       expect(reducedHeroHeader).not.toBeNull();
-      expect(getMicroSlatsFields(reducedHeroHeader!)).toHaveLength(0);
+      expect(getFallingCubes(reducedHeroHeader!)).toHaveLength(0);
     } finally {
       window.matchMedia = originalMatchMedia;
     }

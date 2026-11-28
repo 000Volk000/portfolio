@@ -47,7 +47,7 @@ export default function BrandSpecimenPage() {
   );
 
   return (
-    <div className="min-h-dvh bg-canvas text-foreground">
+    <div className="min-h-dvh text-foreground">
       <div className="sticky top-0 z-40 mx-auto w-full max-w-5xl px-6 pt-4 sm:px-10 sm:pt-6">
         <Navbar
           items={SPECIMEN_NAV_ITEMS}

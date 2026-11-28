@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Red_Hat_Display, Red_Hat_Mono } from "next/font/google";
+import { AmbientBackdrop } from "@/components/ui/ambient-backdrop";
 import "./globals.css";
 
 const redHatDisplay = Red_Hat_Display({
@@ -50,8 +51,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-dvh flex flex-col bg-canvas text-foreground font-sans">
-        {children}
+      <body className="relative min-h-dvh flex flex-col bg-canvas text-foreground font-sans">
+        <AmbientBackdrop />
+        <div className="relative z-10 flex min-h-dvh flex-1 flex-col">
+          {children}
+        </div>
       </body>
     </html>
   );
