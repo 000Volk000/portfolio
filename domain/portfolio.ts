@@ -127,6 +127,124 @@ function deepFreeze<T extends object>(value: T): T {
   return Object.freeze(value);
 }
 
+const ISO_PERIOD_PATTERN =
+  /^(\d{4})(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?)?$/;
+
+function daysInMonth(year: number, month: number): number {
+  if (month === 2) {
+    const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+    return isLeap ? 29 : 28;
+  }
+  return month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31;
+}
+
+function parseDateBound(
+  raw: IsoYearMonth,
+  bound: "start" | "end",
+): number | null {
+  const match = ISO_PERIOD_PATTERN.exec(raw.trim());
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = match[2] ? Number(match[2]) : bound === "start" ? 1 : 12;
+  const maxDay = daysInMonth(year, month);
+  const day = match[3] ? Number(match[3]) : bound === "start" ? 1 : maxDay;
+  if (day > maxDay) return null;
+
+  return year * 10000 + month * 100 + day;
+}
+
+interface ParsedPeriod {
+  readonly id: string;
+  readonly isOngoing: boolean;
+  readonly startBound: number;
+  readonly effectiveEndBound: number;
+}
+
+function compareReverseChronology(a: ParsedPeriod, b: ParsedPeriod): number {
+  if (a.isOngoing && !b.isOngoing) return -1;
+  if (!a.isOngoing && b.isOngoing) return 1;
+  if (a.isOngoing && b.isOngoing) return b.startBound - a.startBound;
+
+  const endDiff = b.effectiveEndBound - a.effectiveEndBound;
+  return endDiff !== 0 ? endDiff : b.startBound - a.startBound;
+}
+
+function validatePeriodAndOrder(
+  collectionLabel: string,
+  entityLabel: string,
+  id: string,
+  startDate: IsoYearMonth,
+  endDate: PeriodEnd | undefined,
+  previous: ParsedPeriod | null,
+  errors: string[],
+): ParsedPeriod | null {
+  const startBound = parseDateBound(startDate, "start");
+  if (startBound === null) {
+    errors.push(
+      `${entityLabel} "${id}" requires a valid ISO startDate (YYYY, YYYY-MM, or YYYY-MM-DD).`,
+    );
+  }
+
+  let isOngoing = false;
+  let effectiveEndBound = 0;
+  let endValid = false;
+
+  if (endDate === undefined) {
+    effectiveEndBound =
+      startBound !== null ? (parseDateBound(startDate, "end") ?? 0) : 0;
+    endValid = true;
+  } else if (endDate === "ongoing") {
+    isOngoing = true;
+    effectiveEndBound = Number.POSITIVE_INFINITY;
+    endValid = true;
+  } else {
+    const endBound = parseDateBound(endDate, "end");
+    if (endBound === null) {
+      errors.push(
+        `${entityLabel} "${id}" endDate must be "ongoing" or a valid ISO date (YYYY, YYYY-MM, or YYYY-MM-DD).`,
+      );
+    } else if (startBound !== null && endBound < startBound) {
+      errors.push(
+        `${entityLabel} "${id}" has incoherent period: endDate "${endDate}" precedes startDate "${startDate}".`,
+      );
+    } else {
+      effectiveEndBound = endBound;
+      endValid = true;
+    }
+  }
+
+  if (startBound === null || !endValid) {
+    return previous;
+  }
+
+  const current: ParsedPeriod = {
+    id,
+    isOngoing,
+    startBound,
+    effectiveEndBound,
+  };
+
+  if (previous !== null && compareReverseChronology(previous, current) > 0) {
+    errors.push(
+      `${collectionLabel} must be ordered in reverse-chronological order ("ongoing" first by startDate descending, then by endDate ?? startDate descending): "${current.id}" cannot follow "${previous.id}".`,
+    );
+    return previous;
+  }
+
+  return current;
+}
+
+export function formatPeriod(
+  startDate: IsoYearMonth,
+  endDate?: PeriodEnd,
+): string {
+  const start = startDate.trim();
+  if (endDate === undefined) return start;
+  if (endDate === "ongoing") return `${start} — presente`;
+  return `${start} — ${endDate.trim()}`;
+}
+
 function isLinktreeHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
   return (
@@ -231,6 +349,7 @@ export function createPortfolio(input: Portfolio): PortfolioValidationResult {
   }
 
   const milestoneIds = new Set<MilestoneId>();
+  let previousMilestonePeriod: ParsedPeriod | null = null;
   for (const milestone of input.trajectory.milestones) {
     if (!milestone.id.trim() || !milestone.title.trim()) {
       errors.push("Every Milestone requires a non-empty id and title.");
@@ -249,6 +368,20 @@ export function createPortfolio(input: Portfolio): PortfolioValidationResult {
         `Milestone "${milestone.id}" has invalid category "${milestone.category}".`,
       );
     }
+    if (typeof milestone.featured !== "boolean") {
+      errors.push(
+        `Milestone "${milestone.id}" requires a boolean featured flag.`,
+      );
+    }
+    previousMilestonePeriod = validatePeriodAndOrder(
+      "Trajectory Milestones",
+      "Milestone",
+      milestone.id,
+      milestone.startDate,
+      milestone.endDate,
+      previousMilestonePeriod,
+      errors,
+    );
     if (milestoneIds.has(milestone.id)) {
       errors.push(`Duplicate Milestone id "${milestone.id}".`);
     }
@@ -256,6 +389,7 @@ export function createPortfolio(input: Portfolio): PortfolioValidationResult {
   }
 
   const activityIds = new Set<ActivityId>();
+  let previousActivityPeriod: ParsedPeriod | null = null;
   for (const activity of input.activities) {
     if (!activity.id.trim() || !activity.title.trim()) {
       errors.push("Every Activity requires a non-empty id and title.");
@@ -279,6 +413,15 @@ export function createPortfolio(input: Portfolio): PortfolioValidationResult {
         errors.push(`Duplicate Activity id "${activity.id}".`);
       }
       activityIds.add(activity.id);
+      previousActivityPeriod = validatePeriodAndOrder(
+        "Portfolio Activities",
+        "Activity",
+        activity.id,
+        activity.startDate,
+        activity.endDate,
+        previousActivityPeriod,
+        errors,
+      );
     }
 
     if (activity.imageSrc !== undefined) {
@@ -325,6 +468,7 @@ export function createPortfolio(input: Portfolio): PortfolioValidationResult {
   }
 
   const projectIds = new Set<ProjectId>();
+  let previousProjectPeriod: ParsedPeriod | null = null;
   for (const project of input.projects) {
     if (!project.id.trim() || !project.title.trim()) {
       errors.push("Every Project requires a non-empty id and title.");
@@ -337,6 +481,11 @@ export function createPortfolio(input: Portfolio): PortfolioValidationResult {
         `Project "${project.id}" has invalid status "${project.status}".`,
       );
     }
+    if (typeof project.featured !== "boolean") {
+      errors.push(
+        `Project "${project.id}" requires a boolean featured flag.`,
+      );
+    }
     if (
       project.diagram !== undefined &&
       (!project.diagram.alt.trim() || !project.diagram.caption.trim())
@@ -345,10 +494,21 @@ export function createPortfolio(input: Portfolio): PortfolioValidationResult {
         `Project "${project.id}" diagram requires non-empty alt and caption.`,
       );
     }
-    if (projectIds.has(project.id)) {
-      errors.push(`Duplicate Project id "${project.id}".`);
+    if (project.id.trim()) {
+      if (projectIds.has(project.id)) {
+        errors.push(`Duplicate Project id "${project.id}".`);
+      }
+      projectIds.add(project.id);
+      previousProjectPeriod = validatePeriodAndOrder(
+        "Portfolio Projects",
+        "Project",
+        project.id,
+        project.startDate,
+        project.endDate,
+        previousProjectPeriod,
+        errors,
+      );
     }
-    projectIds.add(project.id);
 
     if (project.technologyIds.length === 0) {
       errors.push(

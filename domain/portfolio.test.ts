@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import * as portfolioModule from "./portfolio";
-import { createPortfolio, type Portfolio } from "./portfolio";
+import { createPortfolio, formatPeriod, type Portfolio } from "./portfolio";
 
 const VALID_PORTFOLIO_INPUT: Portfolio = {
   vukio: {
@@ -503,5 +503,205 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
         ),
       ).toBe(true);
     }
+  });
+
+  test("formats Spanish display periods for single-point dates, ongoing spans, and closed ISO ranges", () => {
+    expect(formatPeriod("2026")).toBe("2026");
+    expect(formatPeriod("2023-09", "ongoing")).toBe("2023-09 — presente");
+    expect(formatPeriod("2024-09", "2025-06")).toBe("2024-09 — 2025-06");
+  });
+
+  test("enforces Milestone categories, required organization, coherent calendar bounds, and reverse-chronological ordering across Projects, Activities, and Trajectory Milestones", () => {
+    const validReverseChronology = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      trajectory: {
+        milestones: [
+          {
+            id: "systems-lab-ongoing",
+            title: "Investigación en sistemas distribuidos",
+            organization: "Laboratorio de Sistemas",
+            category: "experience",
+            startDate: "2024-09",
+            endDate: "ongoing",
+            summary: "Operación de nodos bare-metal.",
+            featured: true,
+          },
+          {
+            id: "aula-software-libre",
+            title: "Coordinación de infraestructura y talleres",
+            organization: "Aula de Software Libre · UCO",
+            category: "community",
+            startDate: "2023-09",
+            endDate: "ongoing",
+            summary: "Despliegue declarativo de servicios libres.",
+            featured: true,
+          },
+          {
+            id: "summer-sprint",
+            title: "Estancia técnica intensiva",
+            organization: "Centro de Cálculo",
+            category: "experience",
+            startDate: "2025-06-01",
+            endDate: "2025-06-30",
+            summary: "Automatización de redes en Linux.",
+            featured: false,
+          },
+          {
+            id: "uco-cs",
+            title: "Grado en Ingeniería Informática",
+            organization: "Universidad de Córdoba (UCO)",
+            category: "academic",
+            startDate: "2021-09",
+            endDate: "2025-06",
+            summary: "Arquitectura de computadores y sistemas operativos.",
+            featured: true,
+          },
+          {
+            id: "leap-workshop-stage",
+            title: "Seminario de invierno",
+            organization: "UCO",
+            category: "academic",
+            startDate: "2024-02-29",
+            summary: "Jornada intensiva en año bisiesto.",
+            featured: false,
+          },
+        ],
+      },
+    });
+    expect(validReverseChronology.ok).toBe(true);
+
+    const missingOrganizationResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      trajectory: {
+        milestones: [
+          {
+            ...VALID_PORTFOLIO_INPUT.trajectory.milestones[0]!,
+            organization: "   ",
+          },
+        ],
+      },
+    });
+    expect(missingOrganizationResult.ok).toBe(false);
+
+    for (const badDate of ["", "   ", "2025-02-29", "2025-04-31", "2024 — presente"]) {
+      expect(
+        createPortfolio({
+          ...VALID_PORTFOLIO_INPUT,
+          projects: [
+            {
+              ...VALID_PORTFOLIO_INPUT.projects[0]!,
+              startDate: badDate,
+            },
+          ],
+        }).ok,
+      ).toBe(false);
+
+      expect(
+        createPortfolio({
+          ...VALID_PORTFOLIO_INPUT,
+          activities: [
+            {
+              ...VALID_PORTFOLIO_INPUT.activities[0]!,
+              endDate: badDate,
+            },
+          ],
+        }).ok,
+      ).toBe(false);
+    }
+
+    expect(
+      createPortfolio({
+        ...VALID_PORTFOLIO_INPUT,
+        trajectory: {
+          milestones: [
+            {
+              ...VALID_PORTFOLIO_INPUT.trajectory.milestones[0]!,
+              startDate: "2025-06",
+              endDate: "2021-09",
+            },
+          ],
+        },
+      }).ok,
+    ).toBe(false);
+
+    expect(
+      createPortfolio({
+        ...VALID_PORTFOLIO_INPUT,
+        projects: [
+          VALID_PORTFOLIO_INPUT.projects[1]!,
+          VALID_PORTFOLIO_INPUT.projects[0]!,
+        ],
+      }).ok,
+    ).toBe(false);
+
+    expect(
+      createPortfolio({
+        ...VALID_PORTFOLIO_INPUT,
+        activities: [
+          VALID_PORTFOLIO_INPUT.activities[1]!,
+          VALID_PORTFOLIO_INPUT.activities[0]!,
+        ],
+      }).ok,
+    ).toBe(false);
+
+    expect(
+      createPortfolio({
+        ...VALID_PORTFOLIO_INPUT,
+        trajectory: {
+          milestones: [
+            {
+              id: "older-ongoing",
+              title: "Rol comunitario anterior",
+              organization: "Aula de Software Libre · UCO",
+              category: "community",
+              startDate: "2022-10",
+              endDate: "ongoing",
+              summary: "Coordinación inicial.",
+              featured: true,
+            },
+            {
+              id: "aula-software-libre",
+              title: "Rol comunitario más reciente",
+              organization: "Aula de Software Libre · UCO",
+              category: "community",
+              startDate: "2024-01",
+              endDate: "ongoing",
+              summary: "Coordinación general.",
+              featured: true,
+            },
+          ],
+        },
+      }).ok,
+    ).toBe(false);
+
+    expect(
+      createPortfolio({
+        ...VALID_PORTFOLIO_INPUT,
+        trajectory: {
+          milestones: [
+            {
+              id: "aula-software-libre",
+              title: "Etapa cerrada antigua",
+              organization: "UCO",
+              category: "academic",
+              startDate: "2021-09",
+              endDate: "2025-06",
+              summary: "Etapa de cuatro cursos.",
+              featured: true,
+            },
+            {
+              id: "same-end-newer-start",
+              title: "Etapa cerrada más reciente",
+              organization: "Laboratorio",
+              category: "experience",
+              startDate: "2025-06",
+              endDate: "2025-06",
+              summary: "Estancia de cierre coincidente.",
+              featured: true,
+            },
+          ],
+        },
+      }).ok,
+    ).toBe(false);
   });
 });
