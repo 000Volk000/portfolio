@@ -34,7 +34,36 @@ const VALID_PORTFOLIO_INPUT: Portfolio = {
       },
     ],
   },
-  activities: [],
+  activities: [
+    {
+      id: "talleres-asl",
+      title: "Talleres prácticos de Linux y autoalojamiento",
+      role: "Coordinador",
+      organization: "Aula de Software Libre · UCO",
+      startDate: "2023-09",
+      endDate: "ongoing",
+      summary:
+        "Organización de sesiones formativas sobre Linux, contenedores y servicios libres.",
+      imageSrc: "/dario-asl.jpg",
+      imageAlt: "Darío Martínez Kostyuk en el Aula de Software Libre",
+      url: "https://www.uco.es/aulasoftwarelibre",
+      milestoneId: "aula-software-libre",
+      technologyIds: ["kubernetes", "talos-linux"],
+      featured: true,
+    },
+    {
+      id: "salmorejotech-2026",
+      title: "SalmorejoTech 2026",
+      role: "Coordinador general",
+      organization: "SalmorejoTech",
+      startDate: "2026",
+      summary:
+        "Dirección general, planificación estratégica y coordinación de equipos del congreso.",
+      url: "https://salmorejo.tech/2026",
+      technologyIds: [],
+      featured: false,
+    },
+  ],
   projects: [
     {
       id: "vukio-homelab",
@@ -306,5 +335,173 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
       ],
     });
     expect(emptyDiagramCaptionResult.ok).toBe(false);
+  });
+
+  test("validates Activity required fields, paired imageSrc + imageAlt, direct non-Linktree url, and optional Milestone and Technology references", () => {
+    const validResult = createPortfolio(VALID_PORTFOLIO_INPUT);
+    expect(validResult.ok).toBe(true);
+    if (validResult.ok) {
+      expect(validResult.portfolio.activities).toHaveLength(2);
+      expect(Object.isFrozen(validResult.portfolio.activities)).toBe(true);
+      expect(Object.isFrozen(validResult.portfolio.activities[0])).toBe(true);
+      expect(
+        Object.isFrozen(validResult.portfolio.activities[0]?.technologyIds),
+      ).toBe(true);
+      expect(validResult.portfolio.activities[1]?.technologyIds).toEqual([]);
+      expect(validResult.portfolio.activities[1]?.imageSrc).toBeUndefined();
+    }
+
+    for (const field of [
+      "id",
+      "title",
+      "role",
+      "organization",
+      "summary",
+    ] as const) {
+      const blankFieldResult = createPortfolio({
+        ...VALID_PORTFOLIO_INPUT,
+        activities: [
+          {
+            ...VALID_PORTFOLIO_INPUT.activities[0]!,
+            [field]: "   ",
+          },
+        ],
+      });
+      expect(blankFieldResult.ok).toBe(false);
+    }
+
+    const duplicateActivityResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      activities: [
+        VALID_PORTFOLIO_INPUT.activities[0]!,
+        {
+          ...VALID_PORTFOLIO_INPUT.activities[1]!,
+          id: "talleres-asl",
+        },
+      ],
+    });
+    expect(duplicateActivityResult.ok).toBe(false);
+
+    const missingAltResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      activities: [
+        {
+          ...VALID_PORTFOLIO_INPUT.activities[0]!,
+          imageSrc: "/dario-asl.jpg",
+          imageAlt: undefined,
+        },
+      ],
+    });
+    expect(missingAltResult.ok).toBe(false);
+
+    const blankAltResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      activities: [
+        {
+          ...VALID_PORTFOLIO_INPUT.activities[0]!,
+          imageSrc: "/dario-asl.jpg",
+          imageAlt: "   ",
+        },
+      ],
+    });
+    expect(blankAltResult.ok).toBe(false);
+
+    const orphanAltResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      activities: [
+        {
+          ...VALID_PORTFOLIO_INPUT.activities[1]!,
+          imageSrc: undefined,
+          imageAlt: "Texto alternativo sin imagen",
+        },
+      ],
+    });
+    expect(orphanAltResult.ok).toBe(false);
+
+    const emptyOrphanAltResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      activities: [
+        {
+          ...VALID_PORTFOLIO_INPUT.activities[1]!,
+          imageSrc: undefined,
+          imageAlt: "",
+        },
+      ],
+    });
+    expect(emptyOrphanAltResult.ok).toBe(false);
+
+    for (const invalidImageSrc of [
+      "   ",
+      "dario-asl.jpg",
+      "//evil.example/photo.jpg",
+      "https://linktree.vukio.dev/photo.jpg",
+    ]) {
+      const invalidImageResult = createPortfolio({
+        ...VALID_PORTFOLIO_INPUT,
+        activities: [
+          {
+            ...VALID_PORTFOLIO_INPUT.activities[0]!,
+            imageSrc: invalidImageSrc,
+            imageAlt: "Descripción válida",
+          },
+        ],
+      });
+      expect(invalidImageResult.ok).toBe(false);
+    }
+
+    for (const invalidUrl of [
+      "",
+      "javascript:alert(1)",
+      "https://linktree.vukio.dev/salmorejo",
+      "https://linktr.ee/salmorejo",
+    ]) {
+      const invalidUrlResult = createPortfolio({
+        ...VALID_PORTFOLIO_INPUT,
+        activities: [
+          {
+            ...VALID_PORTFOLIO_INPUT.activities[0]!,
+            url: invalidUrl,
+          },
+        ],
+      });
+      expect(invalidUrlResult.ok).toBe(false);
+    }
+
+    const danglingMilestoneResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      activities: [
+        {
+          ...VALID_PORTFOLIO_INPUT.activities[0]!,
+          milestoneId: "unknown-milestone",
+        },
+      ],
+    });
+    expect(danglingMilestoneResult.ok).toBe(false);
+    if (!danglingMilestoneResult.ok) {
+      expect(
+        danglingMilestoneResult.errors.some(
+          (err) =>
+            err.includes("talleres-asl") && err.includes("unknown-milestone"),
+        ),
+      ).toBe(true);
+    }
+
+    const danglingTechResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      activities: [
+        {
+          ...VALID_PORTFOLIO_INPUT.activities[0]!,
+          technologyIds: ["rust", "ansible"],
+        },
+      ],
+    });
+    expect(danglingTechResult.ok).toBe(false);
+    if (!danglingTechResult.ok) {
+      expect(
+        danglingTechResult.errors.some(
+          (err) => err.includes("talleres-asl") && err.includes("ansible"),
+        ),
+      ).toBe(true);
+    }
   });
 });

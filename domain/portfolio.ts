@@ -255,6 +255,75 @@ export function createPortfolio(input: Portfolio): PortfolioValidationResult {
     milestoneIds.add(milestone.id);
   }
 
+  const activityIds = new Set<ActivityId>();
+  for (const activity of input.activities) {
+    if (!activity.id.trim() || !activity.title.trim()) {
+      errors.push("Every Activity requires a non-empty id and title.");
+    }
+    if (!activity.role.trim()) {
+      errors.push(`Activity "${activity.id}" requires a non-empty role.`);
+    }
+    if (!activity.organization.trim()) {
+      errors.push(
+        `Activity "${activity.id}" requires a non-empty organization.`,
+      );
+    }
+    if (!activity.summary.trim()) {
+      errors.push(`Activity "${activity.id}" requires a non-empty summary.`);
+    }
+    if (typeof activity.featured !== "boolean") {
+      errors.push(`Activity "${activity.id}" requires a boolean featured flag.`);
+    }
+    if (activity.id.trim()) {
+      if (activityIds.has(activity.id)) {
+        errors.push(`Duplicate Activity id "${activity.id}".`);
+      }
+      activityIds.add(activity.id);
+    }
+
+    if (activity.imageSrc !== undefined) {
+      validateAssetOrDirectUrl(
+        `Activity "${activity.id}"`,
+        "imageSrc",
+        activity.imageSrc,
+        errors,
+      );
+      if (activity.imageAlt === undefined || !activity.imageAlt.trim()) {
+        errors.push(
+          `Activity "${activity.id}" requires a non-empty imageAlt when imageSrc is provided.`,
+        );
+      }
+    } else if (activity.imageAlt !== undefined) {
+      errors.push(
+        `Activity "${activity.id}" cannot define imageAlt without imageSrc.`,
+      );
+    }
+
+    validateDirectHttpUrl(
+      `Activity "${activity.id}"`,
+      "url",
+      activity.url,
+      errors,
+    );
+
+    if (
+      activity.milestoneId !== undefined &&
+      !milestoneIds.has(activity.milestoneId)
+    ) {
+      errors.push(
+        `Activity "${activity.id}" references unknown Milestone "${activity.milestoneId}".`,
+      );
+    }
+
+    for (const techId of activity.technologyIds) {
+      if (!technologyIds.has(techId)) {
+        errors.push(
+          `Activity "${activity.id}" references unknown Technology "${techId}".`,
+        );
+      }
+    }
+  }
+
   const projectIds = new Set<ProjectId>();
   for (const project of input.projects) {
     if (!project.id.trim() || !project.title.trim()) {
