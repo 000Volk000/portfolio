@@ -309,6 +309,102 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
         ),
       ).toBe(true);
     }
+
+    const unsortedTrajectoryResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      trajectory: {
+        milestones: [
+          {
+            id: "later-role",
+            title: "Ingeniería de sistemas",
+            organization: "Laboratorio de Sistemas",
+            category: "experience",
+            startDate: "2024-06",
+            endDate: "2025-05",
+            summary: "Automatización de servidores Linux.",
+          },
+          {
+            id: "aula-software-libre",
+            title: "Coordinación de infraestructura y talleres",
+            organization: "Aula de Software Libre · UCO",
+            category: "community",
+            startDate: "2022-10",
+            summary: "Despliegue declarativo de servicios libres.",
+          },
+        ],
+      },
+    });
+
+    expect(unsortedTrajectoryResult.ok).toBe(false);
+    if (!unsortedTrajectoryResult.ok) {
+      expect(
+        unsortedTrajectoryResult.errors.some(
+          (err) =>
+            err.includes("aula-software-libre") && err.includes("later-role"),
+        ),
+      ).toBe(true);
+    }
+  });
+
+  test("rejects empty required strings on Vukio headline, Project summary/period, and optional Project diagram", () => {
+    const emptyHeadlineResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      vukio: {
+        ...VALID_PORTFOLIO_INPUT.vukio,
+        headline: "   ",
+      },
+    });
+    expect(emptyHeadlineResult.ok).toBe(false);
+
+    const emptyProjectSummaryResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      projects: [
+        {
+          ...VALID_PORTFOLIO_INPUT.projects[0]!,
+          summary: "  ",
+        },
+      ],
+    });
+    expect(emptyProjectSummaryResult.ok).toBe(false);
+
+    const emptyProjectPeriodResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      projects: [
+        {
+          ...VALID_PORTFOLIO_INPUT.projects[0]!,
+          period: "",
+        },
+      ],
+    });
+    expect(emptyProjectPeriodResult.ok).toBe(false);
+
+    const emptyDiagramAltResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      projects: [
+        {
+          ...VALID_PORTFOLIO_INPUT.projects[0]!,
+          diagram: {
+            alt: "   ",
+            caption: "Topología válida.",
+          },
+        },
+      ],
+    });
+    expect(emptyDiagramAltResult.ok).toBe(false);
+
+    const emptyDiagramCaptionResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      projects: [
+        {
+          ...VALID_PORTFOLIO_INPUT.projects[0]!,
+          diagram: {
+            alt: "Diagrama de red",
+            caption: "",
+          },
+        },
+      ],
+    });
+    expect(emptyDiagramCaptionResult.ok).toBe(false);
   });
 
   test("enforces 3 to 4 Specialty pillars with technical theses referencing valid Technologies", () => {

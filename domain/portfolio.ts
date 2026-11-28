@@ -233,8 +233,15 @@ export function createPortfolio(
 ): PortfolioValidationResult {
   const errors: string[] = [];
 
-  if (!input.vukio.fullName.trim() || !input.vukio.alias.trim() || !input.vukio.domain.trim()) {
-    errors.push("Vukio identity requires non-empty fullName, alias, and domain.");
+  if (
+    !input.vukio.fullName.trim() ||
+    !input.vukio.alias.trim() ||
+    !input.vukio.domain.trim() ||
+    !input.vukio.headline.trim()
+  ) {
+    errors.push(
+      "Vukio identity requires non-empty fullName, alias, domain, and headline.",
+    );
   }
 
   const technologyIds = new Set<string>();
@@ -250,6 +257,11 @@ export function createPortfolio(
   }
 
   const milestoneIds = new Set<string>();
+  let previousMilestone: {
+    id: string;
+    startDate: string;
+    startBound: number;
+  } | null = null;
   for (const milestone of input.trajectory.milestones) {
     if (!milestone.id.trim() || !milestone.title.trim()) {
       errors.push("Every Milestone requires a non-empty id and title.");
@@ -271,6 +283,19 @@ export function createPortfolio(
       errors.push(
         `Milestone "${milestone.id}" requires a valid ISO startDate (YYYY, YYYY-MM, or YYYY-MM-DD).`,
       );
+    } else if (
+      previousMilestone !== null &&
+      startBound < previousMilestone.startBound
+    ) {
+      errors.push(
+        `Trajectory Milestones must be ordered chronologically by startDate: "${milestone.id}" ("${milestone.startDate}") precedes "${previousMilestone.id}" ("${previousMilestone.startDate}").`,
+      );
+    } else {
+      previousMilestone = {
+        id: milestone.id,
+        startDate: milestone.startDate,
+        startBound,
+      };
     }
     if (milestone.endDate !== undefined) {
       const endBound = parseMilestoneDateBound(milestone.endDate, "end");
@@ -334,8 +359,22 @@ export function createPortfolio(
     if (!project.id.trim() || !project.title.trim()) {
       errors.push("Every Project requires a non-empty id and title.");
     }
+    if (!project.summary.trim()) {
+      errors.push(`Project "${project.id}" requires a non-empty summary.`);
+    }
+    if (!project.period.trim()) {
+      errors.push(`Project "${project.id}" requires a non-empty period.`);
+    }
     if (!PROJECT_STATUSES.includes(project.status)) {
       errors.push(`Project "${project.id}" has invalid status "${project.status}".`);
+    }
+    if (
+      project.diagram !== undefined &&
+      (!project.diagram.alt.trim() || !project.diagram.caption.trim())
+    ) {
+      errors.push(
+        `Project "${project.id}" diagram requires non-empty alt and caption.`,
+      );
     }
     if (projectIds.has(project.id)) {
       errors.push(`Duplicate Project id "${project.id}".`);
