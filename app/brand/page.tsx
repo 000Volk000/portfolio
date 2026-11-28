@@ -78,9 +78,9 @@ export default function BrandSpecimenPage() {
               elevation={2}
               radius={32}
               padding={8}
-              className="shrink-0 border-border-strong bg-accent-soft"
+              className="shrink-0 border-2 border-border-strong"
             >
-              <SurfaceInset className="overflow-hidden border border-border-default">
+              <SurfaceInset className="overflow-hidden border border-border-strong">
                 <Image
                   src="/dario-asl.jpg"
                   alt="Retrato de Darío Martínez Kostyuk"

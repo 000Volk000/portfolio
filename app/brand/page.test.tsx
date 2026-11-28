@@ -1,6 +1,10 @@
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
 import { renderToStaticMarkup } from "react-dom/server";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
+import nextConfig from "../../next.config";
 import BrandSpecimenPage from "./page";
 
 describe("/brand living specimen (Seam 1)", () => {
@@ -471,5 +475,41 @@ describe("/brand living specimen (Seam 1)", () => {
     expect(mainText).not.toMatch(
       /\b\d+(?:\.\d+)?\s*%|\b\d+\s*\/\s*(?:5|10|100)\b/,
     );
+  });
+
+  test("compiles app/globals.css through @tailwindcss/turbopack with dual-mode theme rules, borders, and dev cache poison guard", async () => {
+    expect(nextConfig.experimental?.turbopackFileSystemCacheForDev).toBe(false);
+
+    const requireCjs = createRequire(import.meta.url);
+    const tailwindTurbopackLoader = requireCjs("@tailwindcss/turbopack") as (
+      this: unknown,
+      source: string,
+    ) => void;
+
+    const globalsPath = path.resolve(process.cwd(), "app/globals.css");
+    const source = fs.readFileSync(globalsPath, "utf8");
+
+    const compiledCss = await new Promise<string>((resolve, reject) => {
+      const loaderContext = {
+        getOptions: () => ({}),
+        resource: globalsPath,
+        resourcePath: globalsPath,
+        rootContext: process.cwd(),
+        addDependency: () => {},
+        addContextDependency: () => {},
+        async: () => (err: Error | null, result?: string) => {
+          if (err) reject(err);
+          else resolve(result ?? "");
+        },
+      };
+      tailwindTurbopackLoader.call(loaderContext, source);
+    });
+
+    expect(compiledCss).toContain("--border-strong:");
+    expect(compiledCss).toContain("data-theme");
+    expect(compiledCss).toContain(".surface-inner");
+    expect(compiledCss).toContain(".hero-cube");
+    expect(compiledCss).toContain(".ambient-backdrop");
+    expect(compiledCss).not.toContain("font-family: Arial");
   });
 });
