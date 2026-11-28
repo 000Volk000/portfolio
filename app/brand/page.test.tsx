@@ -85,4 +85,96 @@ describe("/brand living specimen (Seam 1)", () => {
     expect(typeScoped.getByText(/Titular de portada/i)).toBeDefined();
     expect(typeScoped.getByText(/Metadatos monoespaciados/i)).toBeDefined();
   });
+
+  test("renders the Spanish #proyectos specimen section with screenshot-free Project cards, operational statuses, Technology labels, and optional Milestone context", () => {
+    render(<BrandSpecimenPage />);
+
+    const projectsSection = screen.getByRole("region", {
+      name: /Proyectos/i,
+    });
+    expect(projectsSection.getAttribute("id")).toBe("proyectos");
+
+    const scoped = within(projectsSection);
+
+    for (const statusSlug of [
+      "self-hosted",
+      "open-source",
+      "production",
+      "wip",
+      "archived",
+    ]) {
+      expect(scoped.getAllByText(new RegExp(statusSlug, "i")).length).toBeGreaterThan(0);
+    }
+
+    const homelabCard = scoped
+      .getByRole("heading", { name: /Clúster Kubernetes bare-metal/i })
+      .closest("article");
+    expect(homelabCard).not.toBeNull();
+    const homelabScoped = within(homelabCard!);
+    expect(homelabScoped.getByText("Kubernetes")).toBeDefined();
+    expect(homelabScoped.getByText("Talos Linux")).toBeDefined();
+    expect(homelabScoped.getByText(/Aula de Software Libre/i)).toBeDefined();
+
+    const cliCard = scoped
+      .getByRole("heading", { name: /ferrum-ctl/i })
+      .closest("article");
+    expect(cliCard).not.toBeNull();
+    const cliScoped = within(cliCard!);
+    expect(cliScoped.getByText("Rust")).toBeDefined();
+    expect(cliScoped.queryByText(/Origen:/i)).toBeNull();
+    expect(cliCard!.querySelectorAll("img")).toHaveLength(0);
+  });
+
+  test("links Project repositories, documentation, and live deployments directly without Linktree and renders the optional concentric multiply-blended diagram slot", () => {
+    render(<BrandSpecimenPage />);
+
+    const projectsSection = screen.getByRole("region", {
+      name: /Proyectos/i,
+    });
+    const scoped = within(projectsSection);
+
+    const homelabCard = scoped
+      .getByRole("heading", { name: /Clúster Kubernetes bare-metal/i })
+      .closest("article")!;
+    const homelabScoped = within(homelabCard);
+
+    const repoLink = homelabScoped.getByRole("link", { name: /Repositorio/i });
+    const docsLink = homelabScoped.getByRole("link", { name: /Documentación/i });
+    const deployLink = homelabScoped.getByRole("link", { name: /Despliegue/i });
+
+    expect(repoLink.getAttribute("href")).toBe(
+      "https://github.com/000Volk000/vukio-homelab",
+    );
+    expect(docsLink.getAttribute("href")).toBe(
+      "https://docs.vukio.dev/homelab",
+    );
+    expect(deployLink.getAttribute("href")).toBe("https://status.vukio.dev");
+
+    for (const projectLink of scoped.getAllByRole("link")) {
+      expect(projectLink.getAttribute("href") ?? "").not.toContain(
+        "linktree.vukio.dev",
+      );
+    }
+
+    const cliCard = scoped
+      .getByRole("heading", { name: /ferrum-ctl/i })
+      .closest("article")!;
+    const cliScoped = within(cliCard);
+    expect(
+      cliScoped.getByRole("link", { name: /Documentación/i }).getAttribute("href"),
+    ).toBe("https://docs.rs/ferrum-ctl");
+    expect(cliScoped.queryByRole("link", { name: /Despliegue/i })).toBeNull();
+
+    const diagramVisual = homelabScoped.getByRole("img", {
+      name: /Topología de red del clúster bare-metal/i,
+    });
+    expect(diagramVisual.classList.contains("mix-blend-multiply")).toBe(true);
+    expect(
+      homelabCard
+        .getAttribute("style")
+        ?.includes("--surface-inner-radius: 8px"),
+    ).toBe(true);
+    expect(diagramVisual.closest(".surface-inner")).not.toBeNull();
+    expect(cliScoped.queryByRole("img")).toBeNull();
+  });
 });
