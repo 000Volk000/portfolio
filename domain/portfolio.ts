@@ -16,6 +16,9 @@ export const MILESTONE_CATEGORIES = [
 
 export type MilestoneCategory = (typeof MILESTONE_CATEGORIES)[number];
 
+export const MIN_SPECIALTY_COUNT = 3;
+export const MAX_SPECIALTY_COUNT = 4;
+
 /**
  * Primary professional identity and technical alias (`vukio.dev`).
  * Personal social/contact channels are intentionally omitted (ADR 0001).
@@ -46,6 +49,17 @@ export interface Trajectory {
   readonly milestones: readonly Milestone[];
 }
 
+/**
+ * Core engineering pillar grouping related Technologies with a technical thesis.
+ * Arbitrary numeric ratings or skill percentage bars are excluded (GLOSSARY).
+ */
+export interface Specialty {
+  readonly id: string;
+  readonly title: string;
+  readonly thesis: string;
+  readonly technologyIds: readonly string[];
+}
+
 export interface ProjectLinks {
   readonly repositoryUrl?: string;
   readonly documentationUrl?: string;
@@ -73,6 +87,7 @@ export interface Portfolio {
   readonly vukio: Vukio;
   readonly technologies: readonly Technology[];
   readonly trajectory: Trajectory;
+  readonly specialties: readonly Specialty[];
   readonly projects: readonly Project[];
 }
 
@@ -114,6 +129,12 @@ function clonePortfolio(input: PortfolioInput): Portfolio {
         summary: milestone.summary,
       })),
     },
+    specialties: input.specialties.map((specialty) => ({
+      id: specialty.id,
+      title: specialty.title,
+      thesis: specialty.thesis,
+      technologyIds: [...specialty.technologyIds],
+    })),
     projects: input.projects.map((project) => ({
       id: project.id,
       title: project.title,
@@ -267,6 +288,45 @@ export function createPortfolio(
       errors.push(`Duplicate Milestone id "${milestone.id}".`);
     }
     milestoneIds.add(milestone.id);
+  }
+
+  if (
+    input.specialties.length < MIN_SPECIALTY_COUNT ||
+    input.specialties.length > MAX_SPECIALTY_COUNT
+  ) {
+    errors.push(
+      `Portfolio must define between ${MIN_SPECIALTY_COUNT} and ${MAX_SPECIALTY_COUNT} Specialties (received ${input.specialties.length}).`,
+    );
+  }
+
+  const specialtyIds = new Set<string>();
+  for (const specialty of input.specialties) {
+    if (!specialty.id.trim() || !specialty.title.trim()) {
+      errors.push("Every Specialty requires a non-empty id and title.");
+      continue;
+    }
+    if (!specialty.thesis.trim()) {
+      errors.push(
+        `Specialty "${specialty.id}" requires a non-empty technical thesis.`,
+      );
+    }
+    if (specialtyIds.has(specialty.id)) {
+      errors.push(`Duplicate Specialty id "${specialty.id}".`);
+    }
+    specialtyIds.add(specialty.id);
+
+    if (specialty.technologyIds.length === 0) {
+      errors.push(
+        `Specialty "${specialty.id}" must reference at least one Technology.`,
+      );
+    }
+    for (const techId of specialty.technologyIds) {
+      if (!technologyIds.has(techId)) {
+        errors.push(
+          `Specialty "${specialty.id}" references unknown Technology "${techId}".`,
+        );
+      }
+    }
   }
 
   const projectIds = new Set<string>();

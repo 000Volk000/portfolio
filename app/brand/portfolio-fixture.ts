@@ -49,6 +49,36 @@ const validatedSpecimenPortfolio = createPortfolio({
       },
     ],
   },
+  specialties: [
+    {
+      id: "systems-rust",
+      title: "Programación de sistemas en Rust",
+      thesis:
+        "Diseño de herramientas CLI, operadores y demonios sin recolector de basura, priorizando seguridad de memoria, binarios estáticos y diagnóstico directo sobre el kernel.",
+      technologyIds: ["rust", "linux", "ebpf"],
+    },
+    {
+      id: "cloud-native-gitops",
+      title: "Orquestación Kubernetes y GitOps",
+      thesis:
+        "Operación declarativa de clústeres reproducibles donde todo el estado deseado reside en Git y converge continuamente sin intervenciones manuales.",
+      technologyIds: ["kubernetes", "fluxcd", "cilium"],
+    },
+    {
+      id: "immutable-linux-networking",
+      title: "Linux inmutable y redes con eBPF",
+      thesis:
+        "Endurecimiento de nodos mediante sistemas operativos atómicos sin acceso SSH imperativo, observabilidad a nivel de socket y políticas de red verificables.",
+      technologyIds: ["talos-linux", "linux", "ebpf", "cilium"],
+    },
+    {
+      id: "self-hosted-infrastructure",
+      title: "Infraestructura bare-metal autoalojada",
+      thesis:
+        "Soberanía operativa sobre hardware propio, gestión energética responsable, almacenamiento resiliente y servicios expuestos con criterios de producción.",
+      technologyIds: ["talos-linux", "kubernetes", "fluxcd"],
+    },
+  ],
   projects: [
     {
       id: "vukio-homelab",

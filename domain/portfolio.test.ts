@@ -1,5 +1,33 @@
 import { describe, expect, test } from "vitest";
-import { createPortfolio, type PortfolioInput } from "./portfolio";
+import {
+  createPortfolio,
+  type PortfolioInput,
+  type Specialty,
+} from "./portfolio";
+
+const VALID_SPECIALTIES: readonly Specialty[] = [
+  {
+    id: "systems-programming",
+    title: "Sistemas y herramientas en Rust",
+    thesis:
+      "Binarios deterministas sin recolector de basura, seguridad de memoria y diagnóstico de bajo nivel.",
+    technologyIds: ["rust"],
+  },
+  {
+    id: "cloud-native-infra",
+    title: "Infraestructura cloud-native declarativa",
+    thesis:
+      "Orquestación reproducible sobre Kubernetes gestionada íntegramente mediante control de versiones.",
+    technologyIds: ["kubernetes", "talos-linux"],
+  },
+  {
+    id: "self-hosted-linux",
+    title: "Linux inmutable y autoalojamiento",
+    thesis:
+      "Operación de nodos bare-metal con superficie de ataque mínima y configuración declarativa.",
+    technologyIds: ["talos-linux"],
+  },
+];
 
 const VALID_PORTFOLIO_INPUT: PortfolioInput = {
   vukio: {
@@ -25,6 +53,7 @@ const VALID_PORTFOLIO_INPUT: PortfolioInput = {
       },
     ],
   },
+  specialties: VALID_SPECIALTIES,
   projects: [
     {
       id: "vukio-homelab",
@@ -280,5 +309,107 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
         ),
       ).toBe(true);
     }
+  });
+
+  test("enforces 3 to 4 Specialty pillars with technical theses referencing valid Technologies", () => {
+    const fourPillarsResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      specialties: [
+        ...VALID_SPECIALTIES,
+        {
+          id: "observability-networking",
+          title: "Redes y observabilidad de clúster",
+          thesis: "Trazabilidad de servicios y políticas de red verificables.",
+          technologyIds: ["kubernetes", "rust"],
+        },
+      ],
+    });
+
+    expect(fourPillarsResult.ok).toBe(true);
+    if (fourPillarsResult.ok) {
+      expect(fourPillarsResult.portfolio.specialties).toHaveLength(4);
+      expect(Object.isFrozen(fourPillarsResult.portfolio.specialties)).toBe(true);
+      expect(Object.isFrozen(fourPillarsResult.portfolio.specialties[0])).toBe(
+        true,
+      );
+      expect(
+        Object.isFrozen(
+          fourPillarsResult.portfolio.specialties[0]?.technologyIds,
+        ),
+      ).toBe(true);
+    }
+
+    const tooFewPillarsResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      specialties: VALID_SPECIALTIES.slice(0, 2),
+    });
+    expect(tooFewPillarsResult.ok).toBe(false);
+
+    const tooManyPillarsResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      specialties: [
+        ...VALID_SPECIALTIES,
+        {
+          id: "pillar-4",
+          title: "Pilar cuatro",
+          thesis: "Tesis técnica cuatro.",
+          technologyIds: ["rust"],
+        },
+        {
+          id: "pillar-5",
+          title: "Pilar cinco",
+          thesis: "Tesis técnica cinco.",
+          technologyIds: ["kubernetes"],
+        },
+      ],
+    });
+    expect(tooManyPillarsResult.ok).toBe(false);
+
+    const missingThesisResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      specialties: [
+        {
+          ...VALID_SPECIALTIES[0]!,
+          thesis: "   ",
+        },
+        VALID_SPECIALTIES[1]!,
+        VALID_SPECIALTIES[2]!,
+      ],
+    });
+    expect(missingThesisResult.ok).toBe(false);
+
+    const danglingTechSpecialtyResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      specialties: [
+        {
+          ...VALID_SPECIALTIES[0]!,
+          technologyIds: ["rust", "ansible"],
+        },
+        VALID_SPECIALTIES[1]!,
+        VALID_SPECIALTIES[2]!,
+      ],
+    });
+    expect(danglingTechSpecialtyResult.ok).toBe(false);
+    if (!danglingTechSpecialtyResult.ok) {
+      expect(
+        danglingTechSpecialtyResult.errors.some(
+          (err) =>
+            err.includes("systems-programming") && err.includes("ansible"),
+        ),
+      ).toBe(true);
+    }
+
+    const emptyTechSpecialtyResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      specialties: [
+        {
+          ...VALID_SPECIALTIES[0]!,
+          technologyIds: [],
+        },
+        VALID_SPECIALTIES[1]!,
+        VALID_SPECIALTIES[2]!,
+      ],
+    });
+    expect(emptyTechSpecialtyResult.ok).toBe(false);
   });
 });
