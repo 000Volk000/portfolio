@@ -98,7 +98,8 @@ Derived perceptually from the foundational greens of `linktree.vukio.dev` (`oklc
 - **Screenshot-free `Project` cards & optional diagrams**:
   - `Project` surfaces must look complete through typography, operational `Badge`, `Milestone` origin context, `Technologies`, and direct `Button` resource links without requiring screenshots.
   - When an optional light-background architecture diagram or product visual is embedded inside `SurfaceInset`, pair `fill-white dark:fill-surface-2` (and dual-mode SVG fills/strokes) with `mix-blend-multiply dark:mix-blend-normal` so white diagram backgrounds disappear into light mist surfaces while rendering cleanly on obsidian-pine surfaces in dark mode.
-- **Horizontal carousels**: Fade overflow strip edges using `.carousel-fade` (`mask: linear-gradient(90deg, transparent, black 15% 85%, transparent)`).
+- **Horizontal carousels**: Fade overflow marquee edges using `.carousel-fade` (`mask: linear-gradient(90deg, transparent, black 15% 85%, transparent)`) paired with `.carousel-track` continuous horizontal motion (pausing on hover/focus and disabling under `prefers-reduced-motion: reduce`).
+- **Hero portrait framing**: Frame Darío Martínez Kostyuk's square Linktree portrait (`public/dario-asl.jpg`) inside concentric `Surface` + `SurfaceInset` geometry (`32px - 8px = 24px`) with alpha-channel botanical borders.
 
 ---
 
@@ -106,7 +107,7 @@ Derived perceptually from the foundational greens of `linktree.vukio.dev` (`oklc
 
 - **Interactive curve & press feedback**: Use `--ease-brand: cubic-bezier(0.23, 1, 0.32, 1)` with `active:scale-[0.97]` on interactive controls, neutralized via `motion-reduce:transition-none motion-reduce:active:scale-100`.
 - **Blurred icon swaps**: `ThemeToggle` drives sun and moon icon visibility via CSS rules (`.theme-toggle-sun`, `.theme-toggle-moon` keyed off `@variant dark`) so dark-mode loads never flash a sun icon before hydration, fading the outgoing icon to `opacity: 0` with `filter: blur(4px)` while the incoming icon sharpens to `blur(0px)`.
-- **Hero-confined ambient geometry**: `HeroAtmosphere` renders subtle botanical geometric SVGs at `opacity <= 0.08` strictly inside the hero container. Reading sections (`Proyectos`, `Trayectoria`, `Especialidades`) sit on an uncluttered static canvas, and `HeroAtmosphere` unmounts/hides completely under `prefers-reduced-motion: reduce`.
+- **Hero-confined falling cubes**: `HeroAtmosphere` adapts `linktree.vukio.dev`'s signature falling squares (`.hero-cube`, `--hero-cube-fill`, `--hero-cube-border` in `oklch(... / alpha)`), rotating and softening into rounded forms as they descend strictly inside the hero container. Reading sections (`Proyectos`, `Trayectoria`, `Especialidades`) sit on an uncluttered static canvas, and `HeroAtmosphere` unmounts/hides completely under `prefers-reduced-motion: reduce`.
 - **Exclusive radial CTA & channel delegation ([ADR 0001](./adr/0001-delegate-channels-to-linktree.md))**:
   - The expanding circular center-fill hover (`Button` `variant="primary-radial"`) is reserved exclusively for the primary `Navbar` CTA (`Redes y contacto ↗`) linking to `https://linktree.vukio.dev`.
   - Personal social profiles and contact links (LinkedIn, personal GitHub profile, X, Bluesky, `mailto:`) are excluded from `Portfolio` and UI components.
