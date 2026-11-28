@@ -1,59 +1,47 @@
 "use client";
 
-import { type ComponentPropsWithoutRef, useSyncExternalStore } from "react";
-import { MicroSlats } from "./micro-slats";
-import { useResolvedTheme } from "./theme-toggle";
+import { type ComponentPropsWithoutRef } from "react";
+import { useReducedMotion } from "./ambient-backdrop";
 
-function subscribeReducedMotion(callback: () => void): () => void {
-  if (
-    typeof window === "undefined" ||
-    typeof window.matchMedia !== "function"
-  ) {
-    return () => {};
-  }
-
-  const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (typeof mediaQuery.addEventListener === "function") {
-    mediaQuery.addEventListener("change", callback);
-    return () => mediaQuery.removeEventListener("change", callback);
-  }
-  return () => {};
-}
-
-function getReducedMotionSnapshot(): boolean {
-  if (
-    typeof window === "undefined" ||
-    typeof window.matchMedia !== "function"
-  ) {
-    return false;
-  }
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function getServerReducedMotionSnapshot(): boolean {
-  return false;
+interface HeroCubeSpec {
+  readonly left: string;
+  readonly size: number;
+  readonly duration: string;
+  readonly delay: string;
 }
 
 /**
- * Interactive botanical `<MicroSlats />` wave & fluid background scoped strictly to the hero region.
- * Adapts dual-mode `oklch()` (`hue ≈ 157°`) pill slats to light and dark surfaces and disables under `prefers-reduced-motion: reduce`.
+ * Staggered falling cube specifications adapted from `000Volk000/linktree` (`.circles li`),
+ * using negative delays so cubes are already mid-fall across the hero card on initial paint.
+ */
+const HERO_CUBES: readonly HeroCubeSpec[] = [
+  { left: "6%", size: 76, duration: "15s", delay: "-9s" },
+  { left: "14%", size: 22, duration: "12s", delay: "-3s" },
+  { left: "22%", size: 54, duration: "19s", delay: "-14s" },
+  { left: "31%", size: 18, duration: "24s", delay: "-6s" },
+  { left: "38%", size: 112, duration: "21s", delay: "-16s" },
+  { left: "46%", size: 36, duration: "17s", delay: "-4s" },
+  { left: "54%", size: 28, duration: "22s", delay: "-11s" },
+  { left: "63%", size: 64, duration: "16s", delay: "-1s" },
+  { left: "71%", size: 20, duration: "14s", delay: "-8s" },
+  { left: "78%", size: 96, duration: "20s", delay: "-13s" },
+  { left: "86%", size: 44, duration: "18s", delay: "-5s" },
+  { left: "92%", size: 26, duration: "25s", delay: "-19s" },
+];
+
+/**
+ * Decorative Linktree-derived falling botanical cubes scoped strictly inside the hero identity card.
+ * Uses dual-mode `oklch()` alpha tokens and disables completely under `prefers-reduced-motion: reduce`.
  */
 export function HeroAtmosphere({
   className = "",
   ...props
 }: ComponentPropsWithoutRef<"div">) {
-  const prefersReducedMotion = useSyncExternalStore(
-    subscribeReducedMotion,
-    getReducedMotionSnapshot,
-    getServerReducedMotionSnapshot,
-  );
-  const theme = useResolvedTheme();
+  const prefersReducedMotion = useReducedMotion();
 
   if (prefersReducedMotion) {
     return null;
   }
-
-  const isDark = theme === "dark";
 
   return (
     <div
@@ -61,35 +49,21 @@ export function HeroAtmosphere({
       className={`hero-atmosphere pointer-events-none absolute inset-0 select-none overflow-hidden motion-reduce:hidden ${className}`.trim()}
       {...props}
     >
-      <MicroSlats
-        preset="swell"
-        color={
-          isDark
-            ? "oklch(0.42 0.088 157.2 / 0.56)"
-            : "oklch(0.72 0.095 157.1 / 0.42)"
-        }
-        glintColor={
-          isDark
-            ? "oklch(0.82 0.115 157.1 / 0.78)"
-            : "oklch(0.42 0.098 157.1 / 0.68)"
-        }
-        backgroundColor="transparent"
-        slatWidth={9}
-        slatHeight={24}
-        gap={4}
-        roundness={0.85}
-        interactive
-        cursorStrength={1.15}
-        cursorSize={46}
-        swirl={0.35}
-        trail={1.4}
-        lean={0.22}
-        intro
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-radial-[at_32%_50%]/oklch from-surface-1/78 via-surface-1/35 to-transparent"
-      />
+      <ul aria-hidden="true" className="relative h-full w-full">
+        {HERO_CUBES.map((cube) => (
+          <li
+            key={`${cube.left}-${cube.size}`}
+            className="hero-cube"
+            style={{
+              left: cube.left,
+              width: `${cube.size}px`,
+              height: `${cube.size}px`,
+              animationDuration: cube.duration,
+              animationDelay: cube.delay,
+            }}
+          />
+        ))}
+      </ul>
     </div>
   );
 }
