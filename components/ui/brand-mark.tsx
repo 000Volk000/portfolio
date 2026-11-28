@@ -29,7 +29,7 @@ export interface BrandMarkProps extends ComponentPropsWithoutRef<"span"> {
 }
 
 export function BrandMonogram({
-  className = "",
+  className = "size-8",
   ...props
 }: ComponentPropsWithoutRef<"svg">) {
   return (
@@ -37,7 +37,7 @@ export function BrandMonogram({
       viewBox="0 0 32 32"
       fill="none"
       aria-hidden="true"
-      className={`size-8 shrink-0 ${className}`.trim()}
+      className={`shrink-0 ${className}`.trim()}
       {...props}
     >
       <rect
