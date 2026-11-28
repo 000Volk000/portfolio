@@ -244,6 +244,17 @@ body {
   overflow: hidden;
 }
 
+.ambient-backdrop {
+  mask: linear-gradient(
+    90deg in oklch,
+    oklch(0 0 0 / 1) 0%,
+    oklch(0 0 0 / 0.24) 26%,
+    oklch(0 0 0 / 0.12) 50%,
+    oklch(0 0 0 / 0.24) 74%,
+    oklch(0 0 0 / 1) 100%
+  );
+}
+
 @keyframes hero-cube-fall {
   0% {
     transform: translate3d(0, 0, 0) rotate(0deg);
