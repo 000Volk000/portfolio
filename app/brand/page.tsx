@@ -62,7 +62,7 @@ export default function BrandSpecimenPage() {
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-6 py-12 sm:px-10 sm:py-16">
         <header
           aria-labelledby="brand-identity-heading"
-          className="relative isolate flex flex-col gap-8 overflow-hidden rounded-[36px] border border-border-subtle bg-surface-1 p-6 sm:p-8"
+          className="relative isolate flex min-h-[360px] flex-col justify-between gap-8 overflow-hidden rounded-[36px] border border-border-subtle bg-surface-1 p-6 sm:p-8"
         >
           <HeroAtmosphere />
 
@@ -118,7 +118,7 @@ export default function BrandSpecimenPage() {
             elevation={2}
             radius={16}
             padding={12}
-            className="relative z-10"
+            className="relative z-10 bg-surface-2/80 backdrop-blur-md"
           >
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
