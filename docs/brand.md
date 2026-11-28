@@ -1,6 +1,6 @@
 # Brand Design System (`vukio.dev`)
 
-Normative visual, verbal, motion, and architectural specification for Darío Martínez Kostyuk's engineering **Portfolio** (`https://vukio.dev`), verified against the living specimen at `/brand` and aligned with [`GLOSSARY.md`](../GLOSSARY.md), [ADR 0001](./adr/0001-delegate-channels-to-linktree.md), and [ADR 0002](./adr/0002-decouple-brand-ui-from-domain.md).
+Normative visual, verbal, motion, and architectural specification for Darío Martínez Kostyuk's engineering **Portfolio** (`https://vukio.dev`), verified against the living specimen at `/brand` and aligned with [`GLOSSARY.md`](../GLOSSARY.md), [ADR 0001](./adr/0001-delegate-channels-to-linktree.md), [ADR 0002](./adr/0002-decouple-brand-ui-from-domain.md), and [ADR 0003](./adr/0003-git-tracked-csv-content-source.md).
 
 ---
 
@@ -9,7 +9,7 @@ Normative visual, verbal, motion, and architectural specification for Darío Mar
 - **Primary identity**: Lead with **Darío Martínez Kostyuk** as the primary professional name, backed by **Vukio** (`vukio.dev`) as the technical alias and short signature.
 - **Language boundary**:
   - **Visitor-facing UI (`es`)**: All copy, headings, status descriptions, accessible `aria-label` strings, and document metadata (`<html lang="es">`, Open Graph `es_ES`) are written in clear, technical Spanish.
-  - **Code & Ubiquitous Language (`en`)**: All TypeScript types, identifiers, CSS custom properties, and domain terms (`Portfolio`, `Vukio`, `Project`, `ProjectStatus`, `Trajectory`, `Milestone`, `MilestoneCategory`, `Specialty`, `Technology`) use the English vocabulary defined in `GLOSSARY.md`.
+  - **Code & Ubiquitous Language (`en`)**: All TypeScript types, identifiers, CSS custom properties, and domain terms (`Portfolio`, `Vukio`, `Project`, `ProjectStatus`, `Activity`, `Trajectory`, `Milestone`, `MilestoneCategory`, `Technology`) use the English vocabulary defined in `GLOSSARY.md`.
 - **Interim brand mark & replacement seam**:
   - The Linktree V-tree symbol belongs exclusively to `linktree.vukio.dev` and must never appear in `vukio.dev`.
   - `components/ui/brand-mark.tsx` is the single seam for the interim typographic wordmark (`BrandMark`: `vukio` in bold `Red Hat Display` + `.dev` in semibold `Red Hat Mono` accent green) and browser monogram (`BrandMonogram` and `renderBrandIconSvg()`, consumed by `app/icon.tsx`). Replacing the interim `v_` mark with a future custom developer SVG requires editing only `components/ui/brand-mark.tsx`.
@@ -72,7 +72,7 @@ Derived perceptually from the foundational greens of `linktree.vukio.dev` (`oklc
 
 - **Font families** (loaded via `next/font/google` in `app/layout.tsx`):
   - `Red Hat Display` (`--font-sans`): Display titles, section headings, navigation links, buttons, and technical prose.
-  - `Red Hat Mono` (`--font-mono`): `.dev` wordmark suffix, `Technologies`, `Milestone` date ranges, operational status slugs, and numbered section eyebrows.
+  - `Red Hat Mono` (`--font-mono`): `.dev` wordmark suffix, `Technologies`, unified `Project` / `Activity` / `Milestone` period ranges, operational status slugs, and numbered section eyebrows.
 - **Fluid `clamp()` scale**:
   - `--text-display`: `clamp(2.25rem, 1.65rem + 2.6vw, 3.75rem)` (`line-height: 1.08`)
   - `--text-h1`: `clamp(1.875rem, 1.45rem + 1.8vw, 2.875rem)` (`line-height: 1.14`)
@@ -92,9 +92,16 @@ Derived perceptually from the foundational greens of `linktree.vukio.dev` (`oklc
 
 - **Nested corner math (`r_inner = r_outer - padding`)**:
   - `Surface` (`components/ui/surface.tsx`) computes `--surface-inner-radius: max(0px, radius - padding)` from its `radius` (default `28px`) and `padding` (default `20px`).
-  - Nested blocks use `SurfaceInset` (`.surface-inner`), automatically inheriting concentric inner corners (`28px - 20px = 8px`, `32px - 16px = 16px`, `16px - 12px = 4px`).
+  - Nested blocks use `SurfaceInset` (`.surface-inner`), automatically inheriting concentric inner corners (`28px - 20px = 8px`, `28px - 16px = 12px`, `32px - 16px = 16px`, `32px - 8px = 24px`, `16px - 12px = 4px`).
   - Standalone interactive controls (`Button`, `Badge`, `ThemeToggle`, desktop `Navbar`) use full pills (`rounded-full` / `9999px`).
 - **Dynamic viewport height**: Full-height layouts and shells use `100dvh` (`min-h-dvh` / `h-dvh`), never `100vh`.
+- **Alternating `Activity` cards & botanical reserve frame**:
+  - `Activities` render as a vertical stack of concentric `Surface` cards (`radius = 28`, `padding = 16` -> `r_inner = 12px` via `SurfaceInset`).
+  - On `md` viewports and wider, each visible card lays out as a two-column split (~45% `16:10` media frame, ~55% copy and metadata) alternating strictly by visible card index (`0, 2, ...` place media on the left and copy on the right; `1, 3, ...` place copy on the left and media on the right). On narrower viewports, media always stacks above copy.
+  - When `imageSrc` + `imageAlt` are provided, render a responsive `16:10` photograph inside `SurfaceInset` with an alpha border; when `imageSrc` is omitted, render a `16:10` botanical reserve frame inside `SurfaceInset` featuring `BrandMonogram` (`v_`), the formatted date, and the `role` · `organization` caption so the alternating visual cadence never collapses.
+- **Reverse chronology & `featured` archive disclosure**:
+  - `Projects`, `Activities`, and `Trajectory` `Milestones` use unified ISO `startDate` (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`) and optional `endDate` (omitted for single-point dates, `"ongoing"` rendered as `"{startDate} — presente"`, or a closing ISO date `>= startDate`), ordered from active/most-recent to oldest (`"ongoing"` entries first by `startDate` descending, followed by remaining entries by `endDate ?? startDate` descending).
+  - Production sections display `featured: true` items by default and expose an inline secondary disclosure button (`type="button"`, `aria-expanded`, `"Ver todo ({total})"` toggling to `"Mostrar destacados"`) when `featured: false` entries exist, recomputing visible `Activity` indices so left/right alternation stays continuous.
 - **Screenshot-free `Project` cards & optional diagrams**:
   - `Project` surfaces must look complete through typography, operational `Badge`, `Milestone` origin context, `Technologies`, and direct `Button` resource links without requiring screenshots.
   - When an optional light-background architecture diagram or product visual is embedded inside `SurfaceInset`, pair `fill-white dark:fill-surface-2` (and dual-mode SVG fills/strokes) with `mix-blend-multiply dark:mix-blend-normal` so white diagram backgrounds disappear into light mist surfaces while rendering cleanly on obsidian-pine surfaces in dark mode.
@@ -114,7 +121,7 @@ Derived perceptually from the foundational greens of `linktree.vukio.dev` (`oklc
 - **Exclusive radial CTA & channel delegation ([ADR 0001](./adr/0001-delegate-channels-to-linktree.md))**:
   - The expanding circular center-fill hover (`Button` `variant="primary-radial"`) is reserved exclusively for the primary `Navbar` CTA (`Redes y contacto ↗`) linking to `https://linktree.vukio.dev`.
   - Personal social profiles and contact links (LinkedIn, personal GitHub profile, X, Bluesky, `mailto:`) are excluded from `Portfolio` and UI components.
-  - Resource URLs belonging to a specific `Project` (`repositoryUrl`, `documentationUrl`, `deploymentUrl`) link directly to that resource and are rejected by `createPortfolio` if routed through `linktree.vukio.dev` or `linktr.ee`.
+  - Resource URLs belonging to `Vukio` (`cvUrl`), an `Activity` (`url`), or a specific `Project` (`repositoryUrl`, `documentationUrl`, `deploymentUrl`) link directly to that resource and are rejected by `createPortfolio` if routed through `linktree.vukio.dev` or `linktr.ee`.
 - **Keyboard & landmark semantics**: Every interactive control exposes a high-contrast `:focus-visible` outline (`--ring-focus`), explicit `type="button"` on non-submit buttons, `aria-pressed` on `ThemeToggle`, and named landmarks (`<nav>`, `<main>`, `<header>`, `<section aria-labelledby>`).
 
 ---
@@ -123,13 +130,13 @@ Derived perceptually from the foundational greens of `linktree.vukio.dev` (`oklc
 
 Enforced statically via `no-restricted-imports` in `eslint.config.mjs`:
 
-1. **`domain/portfolio.ts` (Pure Domain)**: Framework-free, styling-free TypeScript exposing immutable domain types (`TechnologyId`, `MilestoneId`, `SpecialtyId`, `ProjectId`, `IsoYearMonth`) and `createPortfolio()`. Validates `Vukio` identity (`fullName`, `alias`, `domain`, `headline`), `Technology` catalog uniqueness, chronological `Trajectory` `Milestones` (`academic`, `community`, `experience`, required organization/summary, non-decreasing coherent ISO `YYYY` / `YYYY-MM` / `YYYY-MM-DD` periods), 3–4 `Specialty` pillars with technical theses referencing valid `Technologies`, and `Project` required copy (`summary`, `period`, optional `diagram.alt`/`caption`), referential integrity, and direct HTTP(S) resource links.
+1. **`domain/portfolio.ts` (Pure Domain)**: Framework-free, styling-free TypeScript exposing immutable domain types (`TechnologyId`, `MilestoneId`, `ActivityId`, `ProjectId`, `IsoYearMonth`, `PeriodEnd`), `formatPeriod()`, and `createPortfolio()`. Validates `Vukio` identity and curriculum metadata (`fullName`, `alias`, `domain`, `headline`, `bio`, `location`, `cvUrl`, `portraitSrc`, `portraitAlt`), `Technology` catalog uniqueness, reverse-chronological `Trajectory` `Milestones` (`academic`, `community`, `experience`), `Activities` (required `role`, `organization`, `summary`, optional paired `imageSrc` + `imageAlt`, optional direct `url`, optional `milestoneId`, and zero or more `Technologies`), and `Projects` (required `summary`, at least one `Technology`, optional `diagram.alt`/`caption`, optional `milestoneId`, and direct HTTP(S) resource links), plus boolean `featured` curation flags.
 2. **`components/ui/*` (Domain-Agnostic Brand Primitives)**: `BrandMark`, `Navbar`, `ThemeToggle`, `Surface`, `Button`, `Badge` (`mono`, `emerald`, `live`, `wip`, `archived`), `SectionHeader`, `MicroSlats`, `AmbientBackdrop`, and `HeroAtmosphere` accept generic props and CSS tokens with zero imports from `@/domain`.
-3. **`app/*` (Composition & Routing)**: Wires fonts, theme initialization, metadata, `app/icon.tsx`, `/brand` (`app/brand/page.tsx`, `app/brand/specimen-catalog.ts`, `app/brand/cluster-topology-diagram.tsx`, `app/brand/portfolio-fixture.ts`), and production routes.
+3. **`app/*` (Composition & Routing)**: Wires fonts, theme initialization, metadata, `app/icon.tsx`, shared domain-aware presentation (`app/_components/activity-card.tsx`), `/brand` (`app/brand/page.tsx`, `app/brand/specimen-catalog.ts`, `app/brand/cluster-topology-diagram.tsx`, `app/brand/portfolio-fixture.ts`), and production routes.
 
 ### Forbidden Patterns
 
-- Skill percentage bars (`<progress>`, `role="progressbar"`, `85%`), star ratings, or numeric self-scores on `Specialty` or `Technology` items.
+- Skill percentage bars (`<progress>`, `role="progressbar"`, `85%`), star ratings, or numeric self-scores on `Technology`, `Activity`, or `Project` items.
 - Duplicating personal social links or `mailto:` addresses anywhere outside `https://linktree.vukio.dev`.
 - Importing React, Next.js, CSS, or UI modules inside `domain/`, or importing `domain/` inside `components/ui/`.
 - Using `hsl()` palettes, solid opaque border colors, `100vh` full-height containers, or dark-mode drop shadows.
