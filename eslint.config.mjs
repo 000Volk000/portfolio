@@ -13,6 +13,73 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
   ]),
+  {
+    files: ["domain/**/*.{ts,tsx,mts,js,mjs}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            { name: "react", message: "Domain must stay framework-free (ADR 0002)." },
+            { name: "react-dom", message: "Domain must stay framework-free (ADR 0002)." },
+            { name: "next", message: "Domain must stay framework-free (ADR 0002)." },
+            { name: "tailwindcss", message: "Domain must stay styling-free (ADR 0002)." },
+          ],
+          patterns: [
+            {
+              group: [
+                "react/*",
+                "react-dom/*",
+                "next/*",
+                "tailwindcss/*",
+                "*.css",
+                "@/components",
+                "@/components/*",
+                "@/components/**",
+                "@/app",
+                "@/app/*",
+                "@/app/**",
+                "../components/*",
+                "../../components/*",
+                "../app/*",
+                "../../app/*",
+                "**/components/**",
+                "**/app/**",
+              ],
+              message:
+                "Domain must not import React, Next.js, CSS, UI components, or app routes (ADR 0002).",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["components/ui/**/*.{ts,tsx,mts,js,mjs}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@/domain",
+                "@/domain/*",
+                "@/domain/**",
+                "../domain",
+                "../domain/*",
+                "../../domain",
+                "../../domain/*",
+                "**/domain",
+                "**/domain/**",
+              ],
+              message: "Brand UI primitives must stay domain-agnostic (ADR 0002).",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);
 
 export default eslintConfig;
