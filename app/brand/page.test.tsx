@@ -1,5 +1,5 @@
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, test, vi } from "vitest";
 import BrandSpecimenPage from "./page";
 
 describe("/brand living specimen (Seam 1)", () => {
@@ -111,5 +111,61 @@ describe("/brand living specimen (Seam 1)", () => {
     expect(strokeWidths).toContain(1.5);
     expect(strokeWidths).toContain(1.85);
     expect(strokeWidths).toContain(2.25);
+  });
+
+  test("defaults theme toggle to system prefers-color-scheme, swaps icons with blur(4px), and persists across reloads", () => {
+    const originalMatchMedia = window.matchMedia;
+    window.localStorage.clear();
+    delete document.documentElement.dataset.theme;
+
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === "(prefers-color-scheme: dark)",
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      const firstMount = render(<BrandSpecimenPage />);
+      const toggle = screen.getAllByRole("button", {
+        name: /Alternar modo oscuro/i,
+      })[0];
+
+      expect(toggle.getAttribute("aria-pressed")).toBe("true");
+
+      const iconsBefore = Array.from(toggle.querySelectorAll("svg"));
+      expect(iconsBefore).toHaveLength(2);
+      expect(
+        iconsBefore.some((svg) => svg.style.filter === "blur(4px)"),
+      ).toBe(true);
+      expect(
+        iconsBefore.some((svg) => svg.style.filter === "blur(0px)"),
+      ).toBe(true);
+
+      fireEvent.click(toggle);
+
+      expect(toggle.getAttribute("aria-pressed")).toBe("false");
+      expect(document.documentElement.dataset.theme).toBe("light");
+      expect(window.localStorage.getItem("theme")).toBe("light");
+
+      firstMount.unmount();
+      delete document.documentElement.dataset.theme;
+
+      render(<BrandSpecimenPage />);
+      const reloadedToggle = screen.getAllByRole("button", {
+        name: /Alternar modo oscuro/i,
+      })[0];
+
+      expect(reloadedToggle.getAttribute("aria-pressed")).toBe("false");
+      expect(document.documentElement.dataset.theme).toBe("light");
+    } finally {
+      window.matchMedia = originalMatchMedia;
+      window.localStorage.clear();
+      delete document.documentElement.dataset.theme;
+    }
   });
 });

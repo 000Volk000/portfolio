@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BrandMark, BrandMonogram } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Surface, SurfaceInset } from "@/components/ui/surface";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export const metadata: Metadata = {
   title: "Espécimen de Marca",
@@ -471,6 +472,17 @@ export default function BrandSpecimenPage() {
                 <Button variant="secondary">Acción secundaria</Button>
                 <Button variant="ghost">Acción fantasma</Button>
               </div>
+              <SurfaceInset className="flex items-center justify-between gap-3 border border-border-subtle bg-surface-2 px-3.5 py-2.5">
+                <div className="flex flex-col gap-0.5">
+                  <span className="font-sans text-xs font-semibold text-foreground">
+                    Conmutador de tema persistente
+                  </span>
+                  <span className="font-mono text-[11px] text-muted">
+                    prefers-color-scheme · filter: blur(4px)
+                  </span>
+                </div>
+                <ThemeToggle />
+              </SurfaceInset>
             </Surface>
 
             <Surface
