@@ -3,23 +3,28 @@ import type { ComponentPropsWithoutRef } from "react";
 export const BRAND_ICON_SIZE = { width: 32, height: 32 } as const;
 export const BRAND_ICON_CONTENT_TYPE = "image/svg+xml" as const;
 
+const MONOGRAM = {
+  viewBox: "0 0 32 32",
+  tileFill: "oklch(0.344 0.066 157.2)",
+  frameStroke: "oklch(1 0 0 / 0.16)",
+  vPath: "M7.5 11.25L12 21.25L16.5 11.25",
+  vStroke: "oklch(0.975 0.008 157)",
+  underscorePath: "M18.5 21.25H24.5",
+  underscoreStroke: "oklch(0.76 0.13 157.1)",
+  strokeWidth: 2.25,
+} as const;
+
 /**
  * Single seam for the interim `v_` browser monogram SVG.
  * Replace geometry here when the final personal developer SVG mark arrives.
  */
 export function renderBrandIconSvg(): string {
   return [
-    '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">',
-    "  <style>",
-    "    .tile { fill: #133d2b; fill: oklch(0.344 0.066 157.2); }",
-    "    .frame { stroke: rgb(255 255 255 / 0.16); }",
-    "    .glyph-v { stroke: #f4faf7; stroke: oklch(0.975 0.008 157); }",
-    "    .glyph-underscore { stroke: #52d195; stroke: oklch(0.76 0.13 157.1); }",
-    "  </style>",
-    '  <rect class="tile" width="32" height="32" rx="8" />',
-    '  <rect class="frame" x="0.5" y="0.5" width="31" height="31" rx="7.5" />',
-    '  <path class="glyph-v" d="M7.5 11.25L12 21.25L16.5 11.25" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />',
-    '  <path class="glyph-underscore" d="M18.5 21.25H24.5" stroke-width="2.5" stroke-linecap="round" />',
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${BRAND_ICON_SIZE.width}" height="${BRAND_ICON_SIZE.height}" viewBox="${MONOGRAM.viewBox}" fill="none">`,
+    `  <rect width="32" height="32" rx="8" fill="${MONOGRAM.tileFill}" />`,
+    `  <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" stroke="${MONOGRAM.frameStroke}" />`,
+    `  <path d="${MONOGRAM.vPath}" stroke="${MONOGRAM.vStroke}" stroke-width="${MONOGRAM.strokeWidth}" stroke-linecap="round" stroke-linejoin="round" />`,
+    `  <path d="${MONOGRAM.underscorePath}" stroke="${MONOGRAM.underscoreStroke}" stroke-width="${MONOGRAM.strokeWidth}" stroke-linecap="round" />`,
     "</svg>",
   ].join("\n");
 }
@@ -34,7 +39,7 @@ export function BrandMonogram({
 }: ComponentPropsWithoutRef<"svg">) {
   return (
     <svg
-      viewBox="0 0 32 32"
+      viewBox={MONOGRAM.viewBox}
       fill="none"
       aria-hidden="true"
       className={`shrink-0 ${className}`.trim()}
@@ -44,7 +49,7 @@ export function BrandMonogram({
         width="32"
         height="32"
         rx="8"
-        style={{ fill: "oklch(0.344 0.066 157.2)" }}
+        style={{ fill: MONOGRAM.tileFill }}
       />
       <rect
         x="0.5"
@@ -52,19 +57,19 @@ export function BrandMonogram({
         width="31"
         height="31"
         rx="7.5"
-        style={{ stroke: "oklch(1 0 0 / 0.16)" }}
+        style={{ stroke: MONOGRAM.frameStroke }}
       />
       <path
-        d="M7.5 11.25L12 21.25L16.5 11.25"
-        style={{ stroke: "oklch(0.975 0.008 157)" }}
-        strokeWidth={2.25}
+        d={MONOGRAM.vPath}
+        style={{ stroke: MONOGRAM.vStroke }}
+        strokeWidth={MONOGRAM.strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M18.5 21.25H24.5"
-        style={{ stroke: "oklch(0.76 0.13 157.1)" }}
-        strokeWidth={2.25}
+        d={MONOGRAM.underscorePath}
+        style={{ stroke: MONOGRAM.underscoreStroke }}
+        strokeWidth={MONOGRAM.strokeWidth}
         strokeLinecap="round"
       />
     </svg>
