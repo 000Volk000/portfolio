@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Badge, type BadgeTone } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import { BrandMark, BrandMonogram } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
 import { HeroAtmosphere } from "@/components/ui/hero-atmosphere";
@@ -7,8 +7,23 @@ import { Navbar } from "@/components/ui/navbar";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Surface, SurfaceInset } from "@/components/ui/surface";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import type { MilestoneCategory, ProjectStatus } from "@/domain/portfolio";
+import {
+  ArrowUpRightIcon,
+  ClusterTopologyDiagram,
+} from "./cluster-topology-diagram";
 import { BRAND_SPECIMEN_PORTFOLIO } from "./portfolio-fixture";
+import {
+  BADGE_STATUS_SPECIMENS,
+  BRAND_RAMP,
+  MILESTONE_CATEGORY_LABELS,
+  NESTED_GEOMETRY_EXAMPLES,
+  PROJECT_STATUS_LABELS,
+  PROJECT_STATUS_TONES,
+  SPECIMEN_NAV_ITEMS,
+  STATUS_SWATCHES,
+  SURFACE_ELEVATIONS,
+  TYPOGRAPHY_SCALE,
+} from "./specimen-catalog";
 
 export const metadata: Metadata = {
   title: "Espécimen de Marca",
@@ -18,337 +33,6 @@ export const metadata: Metadata = {
     canonical: "/brand",
   },
 };
-
-const BRAND_RAMP = [
-  { step: "50", token: "--brand-50", value: "oklch(0.98 0.01 157)" },
-  { step: "100", token: "--brand-100", value: "oklch(0.95 0.022 157)" },
-  { step: "200", token: "--brand-200", value: "oklch(0.9 0.042 157)" },
-  { step: "300", token: "--brand-300", value: "oklch(0.82 0.078 157.1)" },
-  { step: "400", token: "--brand-400", value: "oklch(0.72 0.12 157.1)" },
-  { step: "500", token: "--brand-500", value: "oklch(0.556 0.109 157.1)" },
-  { step: "600", token: "--brand-600", value: "oklch(0.45 0.092 157.1)" },
-  { step: "700", token: "--brand-700", value: "oklch(0.344 0.066 157.2)" },
-  { step: "800", token: "--brand-800", value: "oklch(0.26 0.052 157)" },
-  { step: "900", token: "--brand-900", value: "oklch(0.2 0.032 157)" },
-  { step: "950", token: "--brand-950", value: "oklch(0.145 0.016 157)" },
-] as const;
-
-const SURFACE_ELEVATIONS = [
-  {
-    elevation: 1 as const,
-    name: "Superficie 1",
-    token: "--bg-surface-1",
-    note: "Elevación base para tarjetas y bloques técnicos sobre el lienzo.",
-  },
-  {
-    elevation: 2 as const,
-    name: "Superficie 2",
-    token: "--bg-surface-2",
-    note: "Contenedores anidados, cabeceras de bloque y marcos interactivos.",
-  },
-  {
-    elevation: 3 as const,
-    name: "Superficie 3",
-    token: "--bg-surface-3",
-    note: "Cota superior de elevación progresiva en modo oscuro sin sombras.",
-  },
-] as const;
-
-const STATUS_SWATCHES = [
-  {
-    label: "Activo",
-    detail: "production · self-hosted · open-source",
-    className:
-      "border-status-live-border bg-status-live-bg text-status-live-fg",
-  },
-  {
-    label: "En progreso",
-    detail: "wip",
-    className: "border-status-wip-border bg-status-wip-bg text-status-wip-fg",
-  },
-  {
-    label: "Archivado",
-    detail: "archived",
-    className:
-      "border-status-archived-border bg-status-archived-bg text-status-archived-fg",
-  },
-] as const;
-
-const NESTED_GEOMETRY_EXAMPLES = [
-  {
-    title: "Tarjeta técnica estándar",
-    formula: "28px − 20px = 8px",
-    radius: 28,
-    padding: 20,
-    elevation: 1 as const,
-    insetNote:
-      "Bloque interior con radio concéntrico de 8px derivado automáticamente de --surface-inner-radius.",
-  },
-  {
-    title: "Panel destacado de arquitectura",
-    formula: "32px − 16px = 16px",
-    radius: 32,
-    padding: 16,
-    elevation: 2 as const,
-    insetNote:
-      "Marco amplio con relleno compacto de 16px y esquinas interiores concéntricas de 16px.",
-  },
-] as const;
-
-const TYPOGRAPHY_SCALE = [
-  {
-    role: "Titular de portada",
-    family: "Red Hat Display · 700",
-    spec: "clamp(2.25rem, 1.65rem + 2.6vw, 3.75rem)",
-    sizeVar: "--text-display",
-    lineHeight: 1.08,
-    sample: "Ingeniería de sistemas resilientes sobre Linux y Kubernetes",
-    mono: false,
-    weightClass: "font-bold tracking-tight text-foreground",
-  },
-  {
-    role: "Encabezado principal",
-    family: "Red Hat Display · 700",
-    spec: "clamp(1.875rem, 1.45rem + 1.8vw, 2.875rem)",
-    sizeVar: "--text-h1",
-    lineHeight: 1.14,
-    sample: "Infraestructura bare-metal reproducible y trazable",
-    mono: false,
-    weightClass: "font-bold tracking-tight text-foreground",
-  },
-  {
-    role: "Encabezado de sección",
-    family: "Red Hat Display · 700",
-    spec: "clamp(1.45rem, 1.2rem + 1.05vw, 2.05rem)",
-    sizeVar: "--text-h2",
-    lineHeight: 1.2,
-    sample: "Arquitectura declarativa y servicios autoalojados",
-    mono: false,
-    weightClass: "font-bold tracking-tight text-foreground",
-  },
-  {
-    role: "Encabezado de tarjeta",
-    family: "Red Hat Display · 700",
-    spec: "clamp(1.15rem, 1.05rem + 0.45vw, 1.375rem)",
-    sizeVar: "--text-h3",
-    lineHeight: 1.25,
-    sample: "Plano de control inmutable sobre Talos Linux y eBPF",
-    mono: false,
-    weightClass: "font-bold tracking-tight text-foreground",
-  },
-  {
-    role: "Introducción destacada",
-    family: "Red Hat Display · 400",
-    spec: "clamp(1.05rem, 0.98rem + 0.28vw, 1.2rem)",
-    sizeVar: "--text-body-lg",
-    lineHeight: 1.6,
-    sample:
-      "Síntesis ejecutiva legible a primera vista para equipos de ingeniería de sistemas y comunidades de software libre.",
-    mono: false,
-    weightClass: "font-normal text-foreground-secondary",
-  },
-  {
-    role: "Cuerpo técnico",
-    family: "Red Hat Display · 400",
-    spec: "clamp(0.96875rem, 0.94rem + 0.14vw, 1.0625rem)",
-    sizeVar: "--text-body",
-    lineHeight: 1.65,
-    sample:
-      "Lectura serena y accesible tanto en lienzo blanco luminoso como en pino obsidiana, sin depender de capturas comerciales.",
-    mono: false,
-    weightClass: "font-normal text-foreground-secondary",
-  },
-  {
-    role: "Metadatos monoespaciados",
-    family: "Red Hat Mono · 500",
-    spec: "clamp(0.78rem, 0.75rem + 0.12vw, 0.85rem)",
-    sizeVar: "--text-meta",
-    lineHeight: 1.5,
-    sample: "rust · kubernetes · talos-linux · 2024—presente · self-hosted",
-    mono: true,
-    weightClass: "font-medium text-accent",
-  },
-] as const;
-
-const SPECIMEN_NAV_ITEMS = [
-  { label: "Proyectos", href: "#proyectos" },
-  { label: "Trayectoria", href: "#trayectoria" },
-  { label: "Especialidades", href: "#especialidades" },
-] as const;
-
-const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
-  "self-hosted": "Autoalojado · self-hosted",
-  "open-source": "Código abierto · open-source",
-  production: "En producción · production",
-  wip: "En desarrollo · wip",
-  archived: "Archivado · archived",
-};
-
-const PROJECT_STATUS_TONES: Record<ProjectStatus, BadgeTone> = {
-  "self-hosted": "live",
-  "open-source": "live",
-  production: "live",
-  wip: "wip",
-  archived: "archived",
-};
-
-const MILESTONE_CATEGORY_LABELS: Record<MilestoneCategory, string> = {
-  academic: "Formación académica",
-  community: "Comunidad",
-  experience: "Experiencia profesional",
-};
-
-const BADGE_STATUS_SPECIMENS: readonly ProjectStatus[] = [
-  "self-hosted",
-  "open-source",
-  "production",
-  "wip",
-  "archived",
-];
-
-function ArrowUpRightIcon() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      className="size-3.5 shrink-0"
-    >
-      <path
-        d="M4.5 11.5L11.5 4.5M6 4.5H11.5V10"
-        stroke="currentColor"
-        strokeWidth={1.85}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function ClusterTopologyDiagram({ alt }: { alt: string }) {
-  return (
-    <svg
-      role="img"
-      aria-label={alt}
-      viewBox="0 0 440 112"
-      fill="none"
-      className="block h-auto w-full mix-blend-multiply dark:mix-blend-normal"
-    >
-      <g aria-hidden="true">
-        <rect
-          width="440"
-          height="112"
-          className="fill-white dark:fill-surface-2"
-        />
-        <rect
-          x="16"
-          y="30"
-          width="112"
-          height="52"
-          rx="8"
-          className="fill-brand-100 stroke-border-strong dark:fill-surface-3"
-          strokeWidth={1.75}
-        />
-        <text
-          x="72"
-          y="53"
-          textAnchor="middle"
-          className="fill-foreground font-mono text-[11px] font-semibold"
-        >
-          Cilium eBPF
-        </text>
-        <text
-          x="72"
-          y="70"
-          textAnchor="middle"
-          className="fill-accent font-mono text-[9.5px] font-medium"
-        >
-          Ingress · L4/L7
-        </text>
-
-        <path
-          d="M128 56H164"
-          className="stroke-accent"
-          strokeWidth={1.75}
-          strokeLinecap="round"
-        />
-        <path
-          d="M159 51.5L164.5 56L159 60.5"
-          className="stroke-accent"
-          strokeWidth={1.75}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        <rect
-          x="166"
-          y="24"
-          width="116"
-          height="64"
-          rx="8"
-          className="fill-brand-200 stroke-border-strong dark:fill-accent-soft"
-          strokeWidth={1.75}
-        />
-        <text
-          x="224"
-          y="51"
-          textAnchor="middle"
-          className="fill-foreground font-mono text-[11px] font-semibold"
-        >
-          Plano Talos OS
-        </text>
-        <text
-          x="224"
-          y="69"
-          textAnchor="middle"
-          className="fill-accent font-mono text-[9.5px] font-medium"
-        >
-          3 nodos K8s API
-        </text>
-
-        <path
-          d="M282 56H316"
-          className="stroke-accent"
-          strokeWidth={1.75}
-          strokeLinecap="round"
-        />
-        <path
-          d="M311 51.5L316.5 56L311 60.5"
-          className="stroke-accent"
-          strokeWidth={1.75}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        <rect
-          x="318"
-          y="30"
-          width="106"
-          height="52"
-          rx="8"
-          className="fill-brand-100 stroke-border-strong dark:fill-surface-3"
-          strokeWidth={1.75}
-        />
-        <text
-          x="371"
-          y="53"
-          textAnchor="middle"
-          className="fill-foreground font-mono text-[11px] font-semibold"
-        >
-          Reconciliación
-        </text>
-        <text
-          x="371"
-          y="70"
-          textAnchor="middle"
-          className="fill-accent font-mono text-[9.5px] font-medium"
-        >
-          GitOps · Flux
-        </text>
-      </g>
-    </svg>
-  );
-}
 
 export default function BrandSpecimenPage() {
   const technologyById = new Map(
@@ -440,24 +124,19 @@ export default function BrandSpecimenPage() {
           aria-labelledby="palette-surfaces-heading"
           className="flex flex-col gap-8"
         >
-          <div className="flex flex-col gap-2">
-            <span className="font-mono text-[length:var(--text-meta)] text-accent">
-              01 · Color perceptual · hue ≈ 157°
-            </span>
-            <h2
-              id="palette-surfaces-heading"
-              className="font-sans font-bold tracking-tight text-foreground"
-              style={{ fontSize: "var(--text-h2)", lineHeight: 1.2 }}
-            >
-              Paleta botánica y superficies
-            </h2>
-            <p className="max-w-3xl text-sm text-foreground-secondary">
-              Escala monocroma en <code className="font-mono">oklch()</code>{" "}
-              derivada de Linktree con lienzo blanco luminoso en modo claro y
-              pino obsidiana en modo oscuro mediante superficies progresivamente
-              más claras y bordes con canal alfa.
-            </p>
-          </div>
+          <SectionHeader
+            eyebrow="01 · Color perceptual · hue ≈ 157°"
+            title="Paleta botánica y superficies"
+            headingId="palette-surfaces-heading"
+            description={
+              <>
+                Escala monocroma en <code className="font-mono">oklch()</code>{" "}
+                derivada de Linktree con lienzo blanco luminoso en modo claro y
+                pino obsidiana en modo oscuro mediante superficies
+                progresivamente más claras y bordes con canal alfa.
+              </>
+            }
+          />
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
             {BRAND_RAMP.map((swatch) => (
@@ -556,23 +235,12 @@ export default function BrandSpecimenPage() {
           aria-labelledby="nested-geometry-heading"
           className="flex flex-col gap-8"
         >
-          <div className="flex flex-col gap-2">
-            <span className="font-mono text-[length:var(--text-meta)] text-accent">
-              02 · Radios anidados · r_inner = r_outer - padding
-            </span>
-            <h2
-              id="nested-geometry-heading"
-              className="font-sans font-bold tracking-tight text-foreground"
-              style={{ fontSize: "var(--text-h2)", lineHeight: 1.2 }}
-            >
-              Geometría concéntrica de superficies
-            </h2>
-            <p className="max-w-3xl text-sm text-foreground-secondary">
-              Cada contenedor <code className="font-mono">Surface</code> calcula
-              su radio interior exacto restando el relleno al radio exterior
-              para mantener curvaturas paralelas sin pellizcos ópticos.
-            </p>
-          </div>
+          <SectionHeader
+            eyebrow="02 · Radios anidados · r_inner = r_outer - padding"
+            title="Geometría concéntrica de superficies"
+            headingId="nested-geometry-heading"
+            description="Cada contenedor de superficie calcula su radio interior exacto restando el relleno al radio exterior para mantener curvaturas paralelas sin pellizcos ópticos."
+          />
 
           <div className="grid gap-4 md:grid-cols-2">
             {NESTED_GEOMETRY_EXAMPLES.map((example) => (
@@ -626,30 +294,25 @@ export default function BrandSpecimenPage() {
           aria-labelledby="typography-scale-heading"
           className="flex flex-col gap-8"
         >
-          <div className="flex flex-col gap-2">
-            <span className="font-mono text-[length:var(--text-meta)] text-accent">
-              03 · Tipografía fluida · Red Hat Display + Red Hat Mono
-            </span>
-            <h2
-              id="typography-scale-heading"
-              className="font-sans font-bold tracking-tight text-foreground"
-              style={{ fontSize: "var(--text-h2)", lineHeight: 1.2 }}
-            >
-              Escala tipográfica fluida
-            </h2>
-            <p className="max-w-3xl text-sm text-foreground-secondary">
-              Continuidad editorial con Linktree mediante{" "}
-              <strong className="font-semibold text-foreground">
-                Red Hat Display
-              </strong>{" "}
-              combinada con{" "}
-              <strong className="font-semibold text-foreground">
-                Red Hat Mono
-              </strong>{" "}
-              para metadatos técnicos, intervalos temporales y estados
-              operativos.
-            </p>
-          </div>
+          <SectionHeader
+            eyebrow="03 · Tipografía fluida · Red Hat Display + Red Hat Mono"
+            title="Escala tipográfica fluida"
+            headingId="typography-scale-heading"
+            description={
+              <>
+                Continuidad editorial con Linktree mediante{" "}
+                <strong className="font-semibold text-foreground">
+                  Red Hat Display
+                </strong>{" "}
+                combinada con{" "}
+                <strong className="font-semibold text-foreground">
+                  Red Hat Mono
+                </strong>{" "}
+                para metadatos técnicos, intervalos temporales y estados
+                operativos.
+              </>
+            }
+          />
 
           <Surface
             elevation={1}
@@ -722,18 +385,7 @@ export default function BrandSpecimenPage() {
               <div className="flex flex-wrap items-center gap-3">
                 <Button variant="primary-radial">
                   <span>Primario radial</span>
-                  <svg
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    aria-hidden="true"
-                    stroke="currentColor"
-                    strokeWidth={1.85}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="size-3.5"
-                  >
-                    <path d="M4.5 11.5L11.5 4.5M6 4.5H11.5V10" />
-                  </svg>
+                  <ArrowUpRightIcon />
                 </Button>
                 <Button variant="secondary">Acción secundaria</Button>
                 <Button variant="ghost">Acción fantasma</Button>
@@ -762,8 +414,9 @@ export default function BrandSpecimenPage() {
                   Calibración óptica de trazos SVG
                 </h3>
                 <p className="text-sm text-foreground-secondary">
-                  Cada icono iguala su <code className="font-mono">stroke-width</code>{" "}
-                  al peso del texto contiguo.
+                  Cada icono iguala su{" "}
+                  <code className="font-mono">stroke-width</code> al peso del
+                  texto contiguo.
                 </p>
               </div>
               <div className="flex flex-col gap-2.5">
@@ -846,8 +499,7 @@ export default function BrandSpecimenPage() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-sans text-sm font-semibold text-foreground">
-                Primitiva <code className="font-mono text-accent">Badge</code>{" "}
-                agnóstica del dominio
+                Tonos visuales y operativos agnósticos del dominio
               </h3>
               <span className="font-mono text-xs text-muted">
                 hue ≈ 157° · cero colores de marcas de terceros
@@ -882,7 +534,10 @@ export default function BrandSpecimenPage() {
                 project.links.deploymentUrl
                   ? { label: "Despliegue", href: project.links.deploymentUrl }
                   : null,
-              ].filter((entry): entry is { label: string; href: string } => entry !== null);
+              ].filter(
+                (entry): entry is { label: string; href: string } =>
+                  entry !== null,
+              );
 
               return (
                 <Surface
