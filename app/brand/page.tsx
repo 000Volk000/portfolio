@@ -107,6 +107,16 @@ const TYPOGRAPHY_SCALE = [
     weightClass: "font-bold tracking-tight text-foreground",
   },
   {
+    role: "Encabezado principal",
+    family: "Red Hat Display · 700",
+    spec: "clamp(1.875rem, 1.45rem + 1.8vw, 2.875rem)",
+    sizeVar: "--text-h1",
+    lineHeight: 1.14,
+    sample: "Infraestructura bare-metal reproducible y trazable",
+    mono: false,
+    weightClass: "font-bold tracking-tight text-foreground",
+  },
+  {
     role: "Encabezado de sección",
     family: "Red Hat Display · 700",
     spec: "clamp(1.45rem, 1.2rem + 1.05vw, 2.05rem)",
@@ -115,6 +125,27 @@ const TYPOGRAPHY_SCALE = [
     sample: "Arquitectura declarativa y servicios autoalojados",
     mono: false,
     weightClass: "font-bold tracking-tight text-foreground",
+  },
+  {
+    role: "Encabezado de tarjeta",
+    family: "Red Hat Display · 700",
+    spec: "clamp(1.15rem, 1.05rem + 0.45vw, 1.375rem)",
+    sizeVar: "--text-h3",
+    lineHeight: 1.25,
+    sample: "Plano de control inmutable sobre Talos Linux y eBPF",
+    mono: false,
+    weightClass: "font-bold tracking-tight text-foreground",
+  },
+  {
+    role: "Introducción destacada",
+    family: "Red Hat Display · 400",
+    spec: "clamp(1.05rem, 0.98rem + 0.28vw, 1.2rem)",
+    sizeVar: "--text-body-lg",
+    lineHeight: 1.6,
+    sample:
+      "Síntesis ejecutiva legible a primera vista para equipos de ingeniería de sistemas y comunidades de software libre.",
+    mono: false,
+    weightClass: "font-normal text-foreground-secondary",
   },
   {
     role: "Cuerpo técnico",
@@ -162,9 +193,9 @@ const PROJECT_STATUS_TONES: Record<ProjectStatus, BadgeTone> = {
 };
 
 const MILESTONE_CATEGORY_LABELS: Record<MilestoneCategory, string> = {
-  academic: "Formación académica · academic",
-  community: "Comunidad · community",
-  experience: "Experiencia profesional · experience",
+  academic: "Formación académica",
+  community: "Comunidad",
+  experience: "Experiencia profesional",
 };
 
 const BADGE_STATUS_SPECIMENS: readonly ProjectStatus[] = [
@@ -186,7 +217,7 @@ function ArrowUpRightIcon() {
       <path
         d="M4.5 11.5L11.5 4.5M6 4.5H11.5V10"
         stroke="currentColor"
-        strokeWidth={1.75}
+        strokeWidth={1.85}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -204,25 +235,25 @@ function ClusterTopologyDiagram({ alt }: { alt: string }) {
       className="block h-auto w-full mix-blend-multiply dark:mix-blend-normal"
     >
       <g aria-hidden="true">
-        <rect width="440" height="112" style={{ fill: "oklch(1 0 0)" }} />
+        <rect
+          width="440"
+          height="112"
+          className="fill-white dark:fill-surface-2"
+        />
         <rect
           x="16"
           y="30"
           width="112"
           height="52"
           rx="8"
-          style={{
-            fill: "oklch(0.95 0.022 157)",
-            stroke: "oklch(0.344 0.066 157.2 / 0.45)",
-          }}
+          className="fill-brand-100 stroke-border-strong dark:fill-surface-3"
           strokeWidth={1.75}
         />
         <text
           x="72"
           y="53"
           textAnchor="middle"
-          className="font-mono text-[11px] font-semibold"
-          style={{ fill: "oklch(0.26 0.052 157)" }}
+          className="fill-foreground font-mono text-[11px] font-semibold"
         >
           Cilium eBPF
         </text>
@@ -230,21 +261,20 @@ function ClusterTopologyDiagram({ alt }: { alt: string }) {
           x="72"
           y="70"
           textAnchor="middle"
-          className="font-mono text-[9.5px] font-medium"
-          style={{ fill: "oklch(0.45 0.092 157.1)" }}
+          className="fill-accent font-mono text-[9.5px] font-medium"
         >
           Ingress · L4/L7
         </text>
 
         <path
           d="M128 56H164"
-          style={{ stroke: "oklch(0.45 0.092 157.1)" }}
+          className="stroke-accent"
           strokeWidth={1.75}
           strokeLinecap="round"
         />
         <path
           d="M159 51.5L164.5 56L159 60.5"
-          style={{ stroke: "oklch(0.45 0.092 157.1)" }}
+          className="stroke-accent"
           strokeWidth={1.75}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -256,18 +286,14 @@ function ClusterTopologyDiagram({ alt }: { alt: string }) {
           width="116"
           height="64"
           rx="8"
-          style={{
-            fill: "oklch(0.9 0.042 157)",
-            stroke: "oklch(0.344 0.066 157.2 / 0.6)",
-          }}
+          className="fill-brand-200 stroke-border-strong dark:fill-accent-soft"
           strokeWidth={1.75}
         />
         <text
           x="224"
           y="51"
           textAnchor="middle"
-          className="font-mono text-[11px] font-semibold"
-          style={{ fill: "oklch(0.26 0.052 157)" }}
+          className="fill-foreground font-mono text-[11px] font-semibold"
         >
           Plano Talos OS
         </text>
@@ -275,21 +301,20 @@ function ClusterTopologyDiagram({ alt }: { alt: string }) {
           x="224"
           y="69"
           textAnchor="middle"
-          className="font-mono text-[9.5px] font-medium"
-          style={{ fill: "oklch(0.344 0.066 157.2)" }}
+          className="fill-accent font-mono text-[9.5px] font-medium"
         >
           3 nodos K8s API
         </text>
 
         <path
           d="M282 56H316"
-          style={{ stroke: "oklch(0.45 0.092 157.1)" }}
+          className="stroke-accent"
           strokeWidth={1.75}
           strokeLinecap="round"
         />
         <path
           d="M311 51.5L316.5 56L311 60.5"
-          style={{ stroke: "oklch(0.45 0.092 157.1)" }}
+          className="stroke-accent"
           strokeWidth={1.75}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -301,18 +326,14 @@ function ClusterTopologyDiagram({ alt }: { alt: string }) {
           width="106"
           height="52"
           rx="8"
-          style={{
-            fill: "oklch(0.95 0.022 157)",
-            stroke: "oklch(0.344 0.066 157.2 / 0.45)",
-          }}
+          className="fill-brand-100 stroke-border-strong dark:fill-surface-3"
           strokeWidth={1.75}
         />
         <text
           x="371"
           y="53"
           textAnchor="middle"
-          className="font-mono text-[11px] font-semibold"
-          style={{ fill: "oklch(0.26 0.052 157)" }}
+          className="fill-foreground font-mono text-[11px] font-semibold"
         >
           Reconciliación
         </text>
@@ -320,8 +341,7 @@ function ClusterTopologyDiagram({ alt }: { alt: string }) {
           x="371"
           y="70"
           textAnchor="middle"
-          className="font-mono text-[9.5px] font-medium"
-          style={{ fill: "oklch(0.45 0.092 157.1)" }}
+          className="fill-accent font-mono text-[9.5px] font-medium"
         >
           GitOps · Flux
         </text>
@@ -577,6 +597,29 @@ export default function BrandSpecimenPage() {
               </Surface>
             ))}
           </div>
+
+          <Surface
+            elevation={1}
+            radius={28}
+            padding={20}
+            className="flex flex-col gap-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-sans text-base font-semibold text-foreground">
+                Tira horizontal con desvanecimiento lateral
+              </h3>
+              <code className="font-mono text-xs text-muted">
+                mask: linear-gradient(90deg, transparent, …)
+              </code>
+            </div>
+            <div className="carousel-fade flex items-center gap-2 overflow-x-auto px-6 py-1">
+              {BRAND_SPECIMEN_PORTFOLIO.technologies.map((tech) => (
+                <Badge key={tech.id} className="shrink-0">
+                  {tech.name}
+                </Badge>
+              ))}
+            </div>
+          </Surface>
         </section>
 
         <section
@@ -623,7 +666,9 @@ export default function BrandSpecimenPage() {
                   <span className="font-semibold text-foreground-secondary">
                     {item.role} · {item.family}
                   </span>
-                  <code>{item.spec}</code>
+                  <code>
+                    {item.sizeVar} · {item.spec}
+                  </code>
                 </div>
                 <p
                   className={`${item.mono ? "font-mono" : "font-sans"} ${item.weightClass}`}
@@ -787,10 +832,10 @@ export default function BrandSpecimenPage() {
           className="flex flex-col gap-8"
         >
           <SectionHeader
-            eyebrow="05 · Dominio Portfolio · Tarjetas sin capturas"
+            eyebrow="05 · Modelo de dominio · Tarjetas sin capturas"
             title="Proyectos de ingeniería de sistemas"
             headingId="projects-specimen-heading"
-            description="Tarjetas diseñadas para herramientas CLI, bibliotecas en Rust y clústeres autoalojados: jerarquía tipográfica, estados operativos semánticos, etiquetas monoespaciadas de Technology y contexto opcional de Milestone sin requerir capturas de interfaz."
+            description="Tarjetas diseñadas para herramientas CLI, bibliotecas en Rust y clústeres autoalojados: jerarquía tipográfica, estados operativos semánticos, Tecnologías en tipografía monoespaciada y contexto opcional de Hito sin requerir capturas de interfaz."
           />
 
           <Surface
@@ -880,7 +925,7 @@ export default function BrandSpecimenPage() {
                     ) : null}
 
                     {project.diagram ? (
-                      <SurfaceInset className="overflow-hidden border border-border-subtle dark:bg-brand-100">
+                      <SurfaceInset className="overflow-hidden border border-border-subtle bg-surface-2">
                         <figure className="flex flex-col">
                           <ClusterTopologyDiagram alt={project.diagram.alt} />
                           <figcaption className="border-t border-border-subtle bg-surface-2 px-3 py-2 font-mono text-[11px] text-muted">
@@ -904,16 +949,17 @@ export default function BrandSpecimenPage() {
                     {resourceLinks.length > 0 ? (
                       <div className="flex flex-wrap items-center gap-2">
                         {resourceLinks.map((link) => (
-                          <a
+                          <Button
                             key={link.label}
+                            variant="secondary"
                             href={link.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-full border border-border-default bg-surface-2 px-3 py-1 font-sans text-xs font-semibold text-foreground transition-[transform,background-color,border-color,color] duration-200 ease-brand hover:border-border-strong hover:bg-accent-soft hover:text-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                            className="px-3 py-1.5 text-xs"
                           >
                             <span>{link.label}</span>
                             <ArrowUpRightIcon />
-                          </a>
+                          </Button>
                         ))}
                       </div>
                     ) : null}
@@ -930,10 +976,10 @@ export default function BrandSpecimenPage() {
           className="flex flex-col gap-8"
         >
           <SectionHeader
-            eyebrow="06 · Dominio Portfolio · Progresión cronológica"
+            eyebrow="06 · Modelo de dominio · Progresión cronológica"
             title="Trayectoria académica, comunitaria y profesional"
             headingId="trajectory-specimen-heading"
-            description="Secuencia cronológica de Milestones clasificados como academic, community y experience con atribución explícita de organización e intervalos temporales en Red Hat Mono."
+            description="Secuencia cronológica de Hitos clasificados en formación académica, comunidad y experiencia profesional con atribución explícita de organización e intervalos temporales en Red Hat Mono."
           />
 
           <div className="flex flex-col gap-4">
@@ -987,10 +1033,10 @@ export default function BrandSpecimenPage() {
           className="flex flex-col gap-8"
         >
           <SectionHeader
-            eyebrow="07 · Dominio Portfolio · Pilares de ingeniería"
+            eyebrow="07 · Modelo de dominio · Pilares de ingeniería"
             title="Especialidades técnicas y criterio operativo"
             headingId="specialties-specimen-heading"
-            description="Entre tres y cuatro pilares de ingeniería con tesis técnica explícita que agrupan Technologies concretas, sin barras de porcentaje, estrellas ni autoevaluaciones numéricas."
+            description="Entre tres y cuatro pilares de ingeniería con tesis técnica explícita que agrupan Tecnologías concretas, sin barras de porcentaje, estrellas ni autoevaluaciones numéricas."
           />
 
           <div className="grid gap-5 md:grid-cols-2">

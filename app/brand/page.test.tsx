@@ -57,7 +57,7 @@ describe("/brand living specimen (Seam 1)", () => {
     expect(scoped.getByText(/in oklch/i)).toBeDefined();
   });
 
-  test("showcases concentric nested-radius surface geometry and the fluid Red Hat Display and Red Hat Mono typography scale", () => {
+  test("showcases concentric nested-radius surface geometry, horizontal edge-fade strip, and all 7 fluid typography scale tokens", () => {
     render(<BrandSpecimenPage />);
 
     const geometrySection = screen.getByRole("region", {
@@ -67,13 +67,9 @@ describe("/brand living specimen (Seam 1)", () => {
     expect(geometryScoped.getByText(/r_inner = r_outer - padding/i)).toBeDefined();
     expect(geometryScoped.getByText(/28px − 20px = 8px/i)).toBeDefined();
     expect(geometryScoped.getByText(/32px − 16px = 16px/i)).toBeDefined();
-
-    const compactCard = geometryScoped
-      .getByText(/28px − 20px = 8px/i)
-      .closest("[style*='--surface-inner-radius']");
     expect(
-      compactCard?.getAttribute("style")?.includes("--surface-inner-radius: 8px"),
-    ).toBe(true);
+      geometryScoped.getByText(/Tira horizontal con desvanecimiento lateral/i),
+    ).toBeDefined();
 
     const typographySection = screen.getByRole("region", {
       name: /Escala tipográfica fluida/i,
@@ -83,8 +79,18 @@ describe("/brand living specimen (Seam 1)", () => {
       0,
     );
     expect(typeScoped.getAllByText(/Red Hat Mono/i).length).toBeGreaterThan(0);
-    expect(typeScoped.getByText(/Titular de portada/i)).toBeDefined();
-    expect(typeScoped.getByText(/Metadatos monoespaciados/i)).toBeDefined();
+
+    for (const token of [
+      "--text-display",
+      "--text-h1",
+      "--text-h2",
+      "--text-h3",
+      "--text-body-lg",
+      "--text-body",
+      "--text-meta",
+    ]) {
+      expect(typeScoped.getByText(new RegExp(`${token}(?![-a-z])`))).toBeDefined();
+    }
   });
 
   test("showcases interactive primary-radial, secondary, and ghost buttons with calibrated icon stroke weights", () => {
@@ -284,15 +290,18 @@ describe("/brand living specimen (Seam 1)", () => {
     }
   });
 
-  test("renders the Spanish #proyectos specimen section with screenshot-free Project cards, operational statuses, Technology labels, and optional Milestone context", () => {
+  test("renders the Spanish #proyectos specimen section with screenshot-free Project cards across all 5 operational statuses, Technologies, and optional Milestone context", () => {
     render(<BrandSpecimenPage />);
 
     const projectsSection = screen.getByRole("region", {
       name: /Proyectos/i,
     });
     expect(projectsSection.getAttribute("id")).toBe("proyectos");
+    expect(projectsSection.textContent).toContain("Tecnologías");
+    expect(projectsSection.textContent).not.toMatch(/etiquetas|\bTechnology\b/);
 
     const scoped = within(projectsSection);
+    const projectCards = scoped.getAllByRole("article");
 
     for (const statusSlug of [
       "self-hosted",
@@ -301,7 +310,11 @@ describe("/brand living specimen (Seam 1)", () => {
       "wip",
       "archived",
     ]) {
-      expect(scoped.getAllByText(new RegExp(statusSlug, "i")).length).toBeGreaterThan(0);
+      expect(
+        projectCards.some((card) =>
+          new RegExp(statusSlug, "i").test(card.textContent ?? ""),
+        ),
+      ).toBe(true);
     }
 
     const homelabCard = scoped
@@ -323,7 +336,7 @@ describe("/brand living specimen (Seam 1)", () => {
     expect(cliCard!.querySelectorAll("img")).toHaveLength(0);
   });
 
-  test("links Project repositories, documentation, and live deployments directly without Linktree and renders the optional concentric multiply-blended diagram slot", () => {
+  test("links Project repositories, documentation, and live deployments directly without Linktree and renders the optional diagram figure", () => {
     render(<BrandSpecimenPage />);
 
     const projectsSection = screen.getByRole("region", {
@@ -366,13 +379,8 @@ describe("/brand living specimen (Seam 1)", () => {
     const diagramVisual = homelabScoped.getByRole("img", {
       name: /Topología de red del clúster bare-metal/i,
     });
-    expect(diagramVisual.classList.contains("mix-blend-multiply")).toBe(true);
-    expect(
-      homelabCard
-        .getAttribute("style")
-        ?.includes("--surface-inner-radius: 8px"),
-    ).toBe(true);
-    expect(diagramVisual.closest(".surface-inner")).not.toBeNull();
+    expect(diagramVisual.closest("figure")).not.toBeNull();
+    expect(homelabScoped.getByText(/Diagrama opcional/i)).toBeDefined();
     expect(cliScoped.queryByRole("img")).toBeNull();
   });
 
@@ -383,6 +391,10 @@ describe("/brand living specimen (Seam 1)", () => {
       name: /Trayectoria/i,
     });
     expect(trajectorySection.getAttribute("id")).toBe("trayectoria");
+    expect(trajectorySection.textContent).toContain("Hitos");
+    expect(trajectorySection.textContent).not.toMatch(
+      /\bMilestones\b|\bacademic\b|\bcommunity\b|\bexperience\b/,
+    );
 
     const scoped = within(trajectorySection);
 
@@ -415,6 +427,8 @@ describe("/brand living specimen (Seam 1)", () => {
       name: /Especialidades/i,
     });
     expect(specialtiesSection.getAttribute("id")).toBe("especialidades");
+    expect(specialtiesSection.textContent).toContain("Tecnologías");
+    expect(specialtiesSection.textContent).not.toMatch(/\bTechnologies\b/);
 
     const scoped = within(specialtiesSection);
     const pillars = scoped.getAllByRole("article");

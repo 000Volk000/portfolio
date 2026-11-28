@@ -149,6 +149,19 @@ const validatedSpecimenPortfolio = createPortfolio({
         repositoryUrl: "https://github.com/000Volk000/k8s-lease-warden",
       },
     },
+    {
+      id: "netlab-linux",
+      title: "netlab-linux — Topologías clásicas de prácticas",
+      summary:
+        "Conjunto inicial de guiones de red y laboratorios POSIX empleado antes de migrar los entornos docentes hacia imágenes inmutables y contenedores.",
+      status: "archived",
+      period: "2022 — 2023",
+      technologyIds: ["linux"],
+      milestoneId: "uco-ingenieria-informatica",
+      links: {
+        repositoryUrl: "https://github.com/000Volk000/netlab-linux",
+      },
+    },
   ],
 });
 
