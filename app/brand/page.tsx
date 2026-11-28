@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BrandMark, BrandMonogram } from "@/components/ui/brand-mark";
+import { Button } from "@/components/ui/button";
 import { Surface, SurfaceInset } from "@/components/ui/surface";
 
 export const metadata: Metadata = {
@@ -410,6 +411,141 @@ export default function BrandSpecimenPage() {
               </div>
             ))}
           </Surface>
+        </section>
+
+        <section
+          aria-labelledby="interactive-controls-heading"
+          className="flex flex-col gap-8"
+        >
+          <div className="flex flex-col gap-2">
+            <span className="font-mono text-[length:var(--text-meta)] text-accent">
+              04 · Interacción · cubic-bezier(0.23, 1, 0.32, 1)
+            </span>
+            <h2
+              id="interactive-controls-heading"
+              className="font-sans font-bold tracking-tight text-foreground"
+              style={{ fontSize: "var(--text-h2)", lineHeight: 1.2 }}
+            >
+              Botones y movimiento táctil
+            </h2>
+            <p className="max-w-3xl text-sm text-foreground-secondary">
+              Píldoras monocromas con respuesta activa{" "}
+              <code className="font-mono">scale(0.97)</code>, relleno circular
+              radial reservado exclusivamente al CTA principal hacia Linktree y
+              grosor de iconos calibrado según el peso tipográfico adyacente.
+            </p>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <Surface
+              elevation={1}
+              radius={28}
+              padding={20}
+              className="flex flex-col justify-between gap-5"
+            >
+              <div className="flex flex-col gap-1.5">
+                <h3 className="font-sans text-base font-semibold text-foreground">
+                  Variantes de botón
+                </h3>
+                <p className="text-sm text-foreground-secondary">
+                  Tres jerarquías sobre tokens botánicos sin colores de marcas
+                  externas ni sombras proyectadas.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button variant="primary-radial">
+                  <span>Primario radial</span>
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                    stroke="currentColor"
+                    strokeWidth={1.85}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="size-3.5"
+                  >
+                    <path d="M4.5 11.5L11.5 4.5M6 4.5H11.5V10" />
+                  </svg>
+                </Button>
+                <Button variant="secondary">Acción secundaria</Button>
+                <Button variant="ghost">Acción fantasma</Button>
+              </div>
+            </Surface>
+
+            <Surface
+              elevation={1}
+              radius={28}
+              padding={20}
+              className="flex flex-col justify-between gap-4"
+            >
+              <div className="flex flex-col gap-1.5">
+                <h3 className="font-sans text-base font-semibold text-foreground">
+                  Calibración óptica de trazos SVG
+                </h3>
+                <p className="text-sm text-foreground-secondary">
+                  Cada icono iguala su <code className="font-mono">stroke-width</code>{" "}
+                  al peso del texto contiguo.
+                </p>
+              </div>
+              <div className="flex flex-col gap-2.5">
+                <SurfaceInset className="flex items-center justify-between border border-border-subtle bg-surface-2 px-3.5 py-2">
+                  <span className="inline-flex items-center gap-2 font-sans text-sm font-normal text-foreground-secondary">
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                      stroke="currentColor"
+                      strokeWidth={1.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="size-4 text-accent"
+                    >
+                      <circle cx="8" cy="8" r="5.5" />
+                    </svg>
+                    Cuerpo regular (400)
+                  </span>
+                  <code className="font-mono text-xs text-muted">1.5px</code>
+                </SurfaceInset>
+                <SurfaceInset className="flex items-center justify-between border border-border-subtle bg-surface-2 px-3.5 py-2">
+                  <span className="inline-flex items-center gap-2 font-sans text-sm font-semibold text-foreground">
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                      stroke="currentColor"
+                      strokeWidth={1.85}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="size-4 text-accent"
+                    >
+                      <rect x="3" y="3" width="10" height="10" rx="3" />
+                    </svg>
+                    Control seminegrita (600)
+                  </span>
+                  <code className="font-mono text-xs text-muted">1.85px</code>
+                </SurfaceInset>
+                <SurfaceInset className="flex items-center justify-between border border-border-subtle bg-surface-2 px-3.5 py-2">
+                  <span className="inline-flex items-center gap-2 font-sans text-sm font-bold text-foreground">
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                      stroke="currentColor"
+                      strokeWidth={2.25}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="size-4 text-accent"
+                    >
+                      <path d="M3.5 8H12.5M8 3.5V12.5" />
+                    </svg>
+                    Titular negrita (700)
+                  </span>
+                  <code className="font-mono text-xs text-muted">2.25px</code>
+                </SurfaceInset>
+              </div>
+            </Surface>
+          </div>
         </section>
       </div>
     </main>

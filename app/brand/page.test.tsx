@@ -85,4 +85,31 @@ describe("/brand living specimen (Seam 1)", () => {
     expect(typeScoped.getByText(/Titular de portada/i)).toBeDefined();
     expect(typeScoped.getByText(/Metadatos monoespaciados/i)).toBeDefined();
   });
+
+  test("showcases interactive primary-radial, secondary, and ghost buttons with calibrated icon stroke weights", () => {
+    render(<BrandSpecimenPage />);
+
+    const controlsSection = screen.getByRole("region", {
+      name: /Botones y movimiento táctil/i,
+    });
+    const scoped = within(controlsSection);
+
+    const primaryBtn = scoped.getByRole("button", { name: /Primario radial/i });
+    const secondaryBtn = scoped.getByRole("button", {
+      name: /Acción secundaria/i,
+    });
+    const ghostBtn = scoped.getByRole("button", { name: /Acción fantasma/i });
+
+    expect(primaryBtn.getAttribute("type")).toBe("button");
+    expect(secondaryBtn.getAttribute("type")).toBe("button");
+    expect(ghostBtn.getAttribute("type")).toBe("button");
+
+    const strokeWidths = Array.from(controlsSection.querySelectorAll("svg"))
+      .map((svg) => Number(svg.getAttribute("stroke-width")))
+      .filter((n) => !Number.isNaN(n) && n > 0);
+
+    expect(strokeWidths).toContain(1.5);
+    expect(strokeWidths).toContain(1.85);
+    expect(strokeWidths).toContain(2.25);
+  });
 });
