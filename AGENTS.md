@@ -7,3 +7,18 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## UI Design Rules
+
+Follow these design rules in every UI built in this project:
+
+- **Nested rounded corners**: Make the inner radius equal to the outer radius minus the padding (`r_inner = r_outer - padding`).
+- **Borders**: Use alpha colors (e.g., `rgb(0 0 0 / 0.12)` or `rgb(255 255 255 / 0.12)` / `oklch(... / alpha)`) instead of solid hex values so borders blend into any background.
+- **Palettes**: Build color palettes in `oklch()` instead of `hsl()` so equal lightness values look perceptually equal.
+- **Gradients**: Interpolate gradients in OKLCH using `in oklch` (e.g., `linear-gradient(90deg in oklch, blue, orange)`) so midpoints do not turn muddy grey.
+- **Icons**: Match each icon's `stroke-width` to the font weight of the text next to it.
+- **Carousels**: Fade carousel edges with `mask: linear-gradient(90deg, transparent, black 15% 85%, transparent)`.
+- **Icon swaps**: Blur the outgoing icon as it fades out (`filter: blur(4px)`).
+- **Dark mode**: Show depth and elevation with progressively lighter surfaces rather than relying on drop shadows.
+- **Full-height sections**: Use `100dvh` (`h-dvh` / `min-h-dvh`) instead of `100vh` to avoid viewport issues in Safari.
+- **Product shots on a white background**: Apply `mix-blend-mode: multiply` (`mix-blend-multiply`) so the white background disappears.
