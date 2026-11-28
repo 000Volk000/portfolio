@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   createPortfolio,
-  type PortfolioInput,
+  type Portfolio,
   type Specialty,
 } from "./portfolio";
 
@@ -29,7 +29,7 @@ const VALID_SPECIALTIES: readonly Specialty[] = [
   },
 ];
 
-const VALID_PORTFOLIO_INPUT: PortfolioInput = {
+const VALID_PORTFOLIO_INPUT: Portfolio = {
   vukio: {
     fullName: "Darío Martínez Kostyuk",
     alias: "Vukio",

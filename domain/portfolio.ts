@@ -19,6 +19,13 @@ export type MilestoneCategory = (typeof MILESTONE_CATEGORIES)[number];
 export const MIN_SPECIALTY_COUNT = 3;
 export const MAX_SPECIALTY_COUNT = 4;
 
+export type TechnologyId = string;
+export type MilestoneId = string;
+export type SpecialtyId = string;
+export type ProjectId = string;
+/** ISO 8601 calendar period bound (`YYYY`, `YYYY-MM`, or `YYYY-MM-DD`). */
+export type IsoYearMonth = string;
+
 /**
  * Primary professional identity and technical alias (`vukio.dev`).
  * Personal social/contact channels are intentionally omitted (ADR 0001).
@@ -31,17 +38,17 @@ export interface Vukio {
 }
 
 export interface Technology {
-  readonly id: string;
+  readonly id: TechnologyId;
   readonly name: string;
 }
 
 export interface Milestone {
-  readonly id: string;
+  readonly id: MilestoneId;
   readonly title: string;
   readonly organization: string;
   readonly category: MilestoneCategory;
-  readonly startDate: string;
-  readonly endDate?: string;
+  readonly startDate: IsoYearMonth;
+  readonly endDate?: IsoYearMonth;
   readonly summary: string;
 }
 
@@ -54,10 +61,10 @@ export interface Trajectory {
  * Arbitrary numeric ratings or skill percentage bars are excluded (GLOSSARY).
  */
 export interface Specialty {
-  readonly id: string;
+  readonly id: SpecialtyId;
   readonly title: string;
   readonly thesis: string;
-  readonly technologyIds: readonly string[];
+  readonly technologyIds: readonly TechnologyId[];
 }
 
 export interface ProjectLinks {
@@ -72,13 +79,13 @@ export interface ProjectDiagram {
 }
 
 export interface Project {
-  readonly id: string;
+  readonly id: ProjectId;
   readonly title: string;
   readonly summary: string;
   readonly status: ProjectStatus;
   readonly period: string;
-  readonly technologyIds: readonly string[];
-  readonly milestoneId?: string;
+  readonly technologyIds: readonly TechnologyId[];
+  readonly milestoneId?: MilestoneId;
   readonly links: ProjectLinks;
   readonly diagram?: ProjectDiagram;
 }
@@ -90,8 +97,6 @@ export interface Portfolio {
   readonly specialties: readonly Specialty[];
   readonly projects: readonly Project[];
 }
-
-export type PortfolioInput = Portfolio;
 
 export type PortfolioValidationResult =
   | { readonly ok: true; readonly portfolio: Portfolio }
@@ -106,68 +111,6 @@ function deepFreeze<T extends object>(value: T): T {
   return Object.freeze(value);
 }
 
-function clonePortfolio(input: PortfolioInput): Portfolio {
-  return {
-    vukio: {
-      fullName: input.vukio.fullName,
-      alias: input.vukio.alias,
-      domain: input.vukio.domain,
-      headline: input.vukio.headline,
-    },
-    technologies: input.technologies.map((tech) => ({
-      id: tech.id,
-      name: tech.name,
-    })),
-    trajectory: {
-      milestones: input.trajectory.milestones.map((milestone) => ({
-        id: milestone.id,
-        title: milestone.title,
-        organization: milestone.organization,
-        category: milestone.category,
-        startDate: milestone.startDate,
-        ...(milestone.endDate !== undefined ? { endDate: milestone.endDate } : {}),
-        summary: milestone.summary,
-      })),
-    },
-    specialties: input.specialties.map((specialty) => ({
-      id: specialty.id,
-      title: specialty.title,
-      thesis: specialty.thesis,
-      technologyIds: [...specialty.technologyIds],
-    })),
-    projects: input.projects.map((project) => ({
-      id: project.id,
-      title: project.title,
-      summary: project.summary,
-      status: project.status,
-      period: project.period,
-      technologyIds: [...project.technologyIds],
-      ...(project.milestoneId !== undefined
-        ? { milestoneId: project.milestoneId }
-        : {}),
-      links: {
-        ...(project.links.repositoryUrl !== undefined
-          ? { repositoryUrl: project.links.repositoryUrl }
-          : {}),
-        ...(project.links.documentationUrl !== undefined
-          ? { documentationUrl: project.links.documentationUrl }
-          : {}),
-        ...(project.links.deploymentUrl !== undefined
-          ? { deploymentUrl: project.links.deploymentUrl }
-          : {}),
-      },
-      ...(project.diagram !== undefined
-        ? {
-            diagram: {
-              alt: project.diagram.alt,
-              caption: project.diagram.caption,
-            },
-          }
-        : {}),
-    })),
-  };
-}
-
 const ISO_PERIOD_PATTERN =
   /^(\d{4})(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?)?$/;
 
@@ -180,7 +123,7 @@ function daysInMonth(year: number, month: number): number {
 }
 
 function parseMilestoneDateBound(
-  raw: string,
+  raw: IsoYearMonth,
   bound: "start" | "end",
 ): number | null {
   const match = ISO_PERIOD_PATTERN.exec(raw.trim());
@@ -196,7 +139,7 @@ function parseMilestoneDateBound(
 }
 
 function validateDirectProjectUrl(
-  projectId: string,
+  projectId: ProjectId,
   linkLabel: string,
   rawUrl: string | undefined,
   errors: string[],
@@ -228,9 +171,7 @@ function validateDirectProjectUrl(
   }
 }
 
-export function createPortfolio(
-  input: PortfolioInput,
-): PortfolioValidationResult {
+export function createPortfolio(input: Portfolio): PortfolioValidationResult {
   const errors: string[] = [];
 
   if (
@@ -244,7 +185,7 @@ export function createPortfolio(
     );
   }
 
-  const technologyIds = new Set<string>();
+  const technologyIds = new Set<TechnologyId>();
   for (const tech of input.technologies) {
     if (!tech.id.trim() || !tech.name.trim()) {
       errors.push("Every Technology requires a non-empty id and name.");
@@ -256,10 +197,10 @@ export function createPortfolio(
     technologyIds.add(tech.id);
   }
 
-  const milestoneIds = new Set<string>();
+  const milestoneIds = new Set<MilestoneId>();
   let previousMilestone: {
-    id: string;
-    startDate: string;
+    id: MilestoneId;
+    startDate: IsoYearMonth;
     startBound: number;
   } | null = null;
   for (const milestone of input.trajectory.milestones) {
@@ -324,7 +265,7 @@ export function createPortfolio(
     );
   }
 
-  const specialtyIds = new Set<string>();
+  const specialtyIds = new Set<SpecialtyId>();
   for (const specialty of input.specialties) {
     if (!specialty.id.trim() || !specialty.title.trim()) {
       errors.push("Every Specialty requires a non-empty id and title.");
@@ -354,7 +295,7 @@ export function createPortfolio(
     }
   }
 
-  const projectIds = new Set<string>();
+  const projectIds = new Set<ProjectId>();
   for (const project of input.projects) {
     if (!project.id.trim() || !project.title.trim()) {
       errors.push("Every Project requires a non-empty id and title.");
@@ -427,6 +368,6 @@ export function createPortfolio(
 
   return {
     ok: true,
-    portfolio: deepFreeze(clonePortfolio(input)),
+    portfolio: deepFreeze(structuredClone(input)),
   };
 }
