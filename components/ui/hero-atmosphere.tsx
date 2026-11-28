@@ -2,6 +2,32 @@
 
 import { type ComponentPropsWithoutRef, useSyncExternalStore } from "react";
 
+interface HeroCubeSpec {
+  readonly left: string;
+  readonly size: number;
+  readonly duration: string;
+  readonly delay: string;
+}
+
+/**
+ * Staggered falling cube specifications adapted from `000Volk000/linktree` (`.circles li`),
+ * using negative delays so cubes are already mid-fall across the hero on initial paint.
+ */
+const HERO_CUBES: readonly HeroCubeSpec[] = [
+  { left: "6%", size: 76, duration: "15s", delay: "-9s" },
+  { left: "14%", size: 22, duration: "12s", delay: "-3s" },
+  { left: "22%", size: 54, duration: "19s", delay: "-14s" },
+  { left: "31%", size: 18, duration: "24s", delay: "-6s" },
+  { left: "38%", size: 112, duration: "21s", delay: "-16s" },
+  { left: "46%", size: 36, duration: "17s", delay: "-4s" },
+  { left: "54%", size: 28, duration: "22s", delay: "-11s" },
+  { left: "63%", size: 64, duration: "16s", delay: "-1s" },
+  { left: "71%", size: 20, duration: "14s", delay: "-8s" },
+  { left: "78%", size: 96, duration: "20s", delay: "-13s" },
+  { left: "86%", size: 44, duration: "18s", delay: "-5s" },
+  { left: "92%", size: 26, duration: "25s", delay: "-19s" },
+];
+
 function subscribeReducedMotion(callback: () => void): () => void {
   if (
     typeof window === "undefined" ||
@@ -33,8 +59,8 @@ function getServerReducedMotionSnapshot(): boolean {
 }
 
 /**
- * Decorative botanical geometric atmosphere scoped strictly to the hero container.
- * Stays at opacity <= 0.08 and disables completely under `prefers-reduced-motion: reduce`.
+ * Decorative Linktree-derived falling botanical cubes scoped strictly to the hero container.
+ * Uses dual-mode `oklch()` alpha tokens and disables completely under `prefers-reduced-motion: reduce`.
  */
 export function HeroAtmosphere({
   className = "",
@@ -56,64 +82,21 @@ export function HeroAtmosphere({
       className={`hero-atmosphere pointer-events-none absolute inset-0 select-none overflow-hidden motion-reduce:hidden ${className}`.trim()}
       {...props}
     >
-      <svg
-        viewBox="0 0 240 240"
-        fill="none"
-        aria-hidden="true"
-        opacity={0.07}
-        className="hero-shape-float absolute -right-12 -top-12 size-64 text-accent sm:size-80"
-      >
-        <rect
-          x="28"
-          y="28"
-          width="184"
-          height="184"
-          rx="64"
-          stroke="currentColor"
-          strokeWidth={1.5}
-        />
-        <rect
-          x="58"
-          y="58"
-          width="124"
-          height="124"
-          rx="42"
-          stroke="currentColor"
-          strokeWidth={1.5}
-        />
-        <circle
-          cx="120"
-          cy="120"
-          r="30"
-          stroke="currentColor"
-          strokeWidth={1.5}
-        />
-      </svg>
-
-      <svg
-        viewBox="0 0 200 200"
-        fill="none"
-        aria-hidden="true"
-        opacity={0.06}
-        className="hero-shape-orbit absolute -bottom-14 left-6 size-52 text-accent sm:size-64"
-      >
-        <path
-          d="M100 18C145 18 182 55 182 100C182 145 145 182 100 182C55 182 18 145 18 100C18 55 55 18 100 18Z"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeDasharray="8 10"
-        />
-        <rect
-          x="52"
-          y="52"
-          width="96"
-          height="96"
-          rx="32"
-          transform="rotate(22 100 100)"
-          stroke="currentColor"
-          strokeWidth={1.5}
-        />
-      </svg>
+      <ul aria-hidden="true" className="relative h-full w-full">
+        {HERO_CUBES.map((cube) => (
+          <li
+            key={`${cube.left}-${cube.size}`}
+            className="hero-cube"
+            style={{
+              left: cube.left,
+              width: `${cube.size}px`,
+              height: `${cube.size}px`,
+              animationDuration: cube.duration,
+              animationDelay: cube.delay,
+            }}
+          />
+        ))}
+      </ul>
     </div>
   );
 }
