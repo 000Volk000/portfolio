@@ -22,3 +22,8 @@ Follow these design rules in every UI built in this project:
 - **Dark mode**: Show depth and elevation with progressively lighter surfaces rather than relying on drop shadows.
 - **Full-height sections**: Use `100dvh` (`h-dvh` / `min-h-dvh`) instead of `100vh` to avoid viewport issues in Safari.
 - **Product shots on a white background**: Apply `mix-blend-mode: multiply` (`mix-blend-multiply`) so the white background disappears.
+
+## Git & Commit Rules
+
+- Use **Conventional Commits** (`feat:`, `fix:`, `style:`, `refactor:`, `docs:`, `chore:`, `perf:`, `test:`, etc.).
+- Make **frequent, small, atomic commits** with minimal changes per commit — **every distinct change gets its own commit**.
