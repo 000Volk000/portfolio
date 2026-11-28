@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { BrandMark, BrandMonogram } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
 import { HeroAtmosphere } from "@/components/ui/hero-atmosphere";
@@ -151,6 +151,14 @@ const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
   production: "En producción · production",
   wip: "En desarrollo · wip",
   archived: "Archivado · archived",
+};
+
+const PROJECT_STATUS_TONES: Record<ProjectStatus, BadgeTone> = {
+  "self-hosted": "live",
+  "open-source": "live",
+  production: "live",
+  wip: "wip",
+  archived: "archived",
 };
 
 const MILESTONE_CATEGORY_LABELS: Record<MilestoneCategory, string> = {
@@ -802,12 +810,12 @@ export default function BrandSpecimenPage() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {BADGE_STATUS_SPECIMENS.map((status) => (
-                <Badge key={status} status={status}>
+                <Badge key={status} tone={PROJECT_STATUS_TONES[status]}>
                   {PROJECT_STATUS_LABELS[status]}
                 </Badge>
               ))}
-              <Badge tone="accent">etiqueta-destacada</Badge>
-              <Badge>metadato-mono</Badge>
+              <Badge tone="emerald">tono-esmeralda</Badge>
+              <Badge tone="mono">tono-mono</Badge>
             </div>
           </Surface>
 
@@ -842,7 +850,7 @@ export default function BrandSpecimenPage() {
                 >
                   <div className="flex flex-col gap-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Badge status={project.status}>
+                      <Badge tone={PROJECT_STATUS_TONES[project.status]}>
                         {PROJECT_STATUS_LABELS[project.status]}
                       </Badge>
                       <span className="font-mono text-xs text-muted">
@@ -941,7 +949,7 @@ export default function BrandSpecimenPage() {
                   className="flex flex-col gap-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge tone="accent">
+                    <Badge tone="emerald">
                       {MILESTONE_CATEGORY_LABELS[milestone.category]}
                     </Badge>
                     <span className="font-mono text-xs text-muted">
