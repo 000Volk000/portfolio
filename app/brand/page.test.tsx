@@ -168,4 +168,46 @@ describe("/brand living specimen (Seam 1)", () => {
       delete document.documentElement.dataset.theme;
     }
   });
+
+  test("renders frosted navigation bar with brand mark, section anchors, theme toggle, and exclusive Linktree radial CTA", () => {
+    const { container } = render(<BrandSpecimenPage />);
+
+    const nav = screen.getByRole("navigation", {
+      name: /Navegación principal/i,
+    });
+    const scoped = within(nav);
+
+    expect(scoped.getByRole("link", { name: /vukio\.dev/i })).toBeDefined();
+
+    expect(
+      scoped.getByRole("link", { name: "Proyectos" }).getAttribute("href"),
+    ).toBe("#proyectos");
+    expect(
+      scoped.getByRole("link", { name: "Trayectoria" }).getAttribute("href"),
+    ).toBe("#trayectoria");
+    expect(
+      scoped.getByRole("link", { name: "Especialidades" }).getAttribute("href"),
+    ).toBe("#especialidades");
+
+    expect(
+      scoped.getByRole("button", { name: /Alternar modo oscuro/i }),
+    ).toBeDefined();
+
+    const cta = scoped.getByRole("link", { name: /Redes y contacto ↗/i });
+    expect(cta.getAttribute("href")).toBe("https://linktree.vukio.dev");
+
+    const allLinks = Array.from(container.querySelectorAll("a"));
+    const linktreeLinks = allLinks.filter(
+      (link) => link.getAttribute("href") === "https://linktree.vukio.dev",
+    );
+    expect(linktreeLinks).toHaveLength(1);
+
+    for (const link of allLinks) {
+      const href = link.getAttribute("href") ?? "";
+      expect(href).not.toMatch(
+        /linkedin\.com|x\.com|twitter\.com|bsky\.app|^mailto:/i,
+      );
+      expect(href).not.toMatch(/^https?:\/\/(www\.)?github\.com\/[^/]+\/?$/i);
+    }
+  });
 });

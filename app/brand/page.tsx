@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BrandMark, BrandMonogram } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
+import { Navbar } from "@/components/ui/navbar";
 import { Surface, SurfaceInset } from "@/components/ui/surface";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
@@ -133,10 +134,27 @@ const TYPOGRAPHY_SCALE = [
   },
 ] as const;
 
+const SPECIMEN_NAV_ITEMS = [
+  { label: "Proyectos", href: "#proyectos" },
+  { label: "Trayectoria", href: "#trayectoria" },
+  { label: "Especialidades", href: "#especialidades" },
+] as const;
+
 export default function BrandSpecimenPage() {
   return (
-    <main className="min-h-dvh bg-canvas text-foreground">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-6 py-16 sm:px-10 sm:py-24">
+    <div className="min-h-dvh bg-canvas text-foreground">
+      <div className="sticky top-0 z-40 mx-auto w-full max-w-5xl px-6 pt-4 sm:px-10 sm:pt-6">
+        <Navbar
+          items={SPECIMEN_NAV_ITEMS}
+          cta={{
+            label: "Redes y contacto ↗",
+            href: "https://linktree.vukio.dev",
+            external: true,
+          }}
+        />
+      </div>
+
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-6 py-12 sm:px-10 sm:py-16">
         <header
           aria-labelledby="brand-identity-heading"
           className="flex flex-col gap-8 border-b border-border-subtle pb-12"
@@ -559,7 +577,7 @@ export default function BrandSpecimenPage() {
             </Surface>
           </div>
         </section>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }
