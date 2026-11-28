@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { Badge } from "@/components/ui/badge";
 import { BrandMark, BrandMonogram } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
 import { HeroAtmosphere } from "@/components/ui/hero-atmosphere";
 import { Navbar } from "@/components/ui/navbar";
+import { SectionHeader } from "@/components/ui/section-header";
 import { Surface, SurfaceInset } from "@/components/ui/surface";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import type { ProjectStatus } from "@/domain/portfolio";
+import { BRAND_SPECIMEN_PORTFOLIO } from "./portfolio-fixture";
 
 export const metadata: Metadata = {
   title: "Espécimen de Marca",
@@ -141,7 +145,188 @@ const SPECIMEN_NAV_ITEMS = [
   { label: "Especialidades", href: "#especialidades" },
 ] as const;
 
+const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
+  "self-hosted": "Autoalojado · self-hosted",
+  "open-source": "Código abierto · open-source",
+  production: "En producción · production",
+  wip: "En desarrollo · wip",
+  archived: "Archivado · archived",
+};
+
+const BADGE_STATUS_SPECIMENS: readonly ProjectStatus[] = [
+  "self-hosted",
+  "open-source",
+  "production",
+  "wip",
+  "archived",
+];
+
+function ArrowUpRightIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className="size-3.5 shrink-0"
+    >
+      <path
+        d="M4.5 11.5L11.5 4.5M6 4.5H11.5V10"
+        stroke="currentColor"
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ClusterTopologyDiagram({ alt }: { alt: string }) {
+  return (
+    <svg
+      role="img"
+      aria-label={alt}
+      viewBox="0 0 440 112"
+      fill="none"
+      className="block h-auto w-full mix-blend-multiply dark:mix-blend-normal"
+    >
+      <g aria-hidden="true">
+        <rect width="440" height="112" style={{ fill: "oklch(1 0 0)" }} />
+        <rect
+          x="16"
+          y="30"
+          width="112"
+          height="52"
+          rx="8"
+          style={{
+            fill: "oklch(0.95 0.022 157)",
+            stroke: "oklch(0.344 0.066 157.2 / 0.45)",
+          }}
+          strokeWidth={1.75}
+        />
+        <text
+          x="72"
+          y="53"
+          textAnchor="middle"
+          className="font-mono text-[11px] font-semibold"
+          style={{ fill: "oklch(0.26 0.052 157)" }}
+        >
+          Cilium eBPF
+        </text>
+        <text
+          x="72"
+          y="70"
+          textAnchor="middle"
+          className="font-mono text-[9.5px] font-medium"
+          style={{ fill: "oklch(0.45 0.092 157.1)" }}
+        >
+          Ingress · L4/L7
+        </text>
+
+        <path
+          d="M128 56H164"
+          style={{ stroke: "oklch(0.45 0.092 157.1)" }}
+          strokeWidth={1.75}
+          strokeLinecap="round"
+        />
+        <path
+          d="M159 51.5L164.5 56L159 60.5"
+          style={{ stroke: "oklch(0.45 0.092 157.1)" }}
+          strokeWidth={1.75}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        <rect
+          x="166"
+          y="24"
+          width="116"
+          height="64"
+          rx="8"
+          style={{
+            fill: "oklch(0.9 0.042 157)",
+            stroke: "oklch(0.344 0.066 157.2 / 0.6)",
+          }}
+          strokeWidth={1.75}
+        />
+        <text
+          x="224"
+          y="51"
+          textAnchor="middle"
+          className="font-mono text-[11px] font-semibold"
+          style={{ fill: "oklch(0.26 0.052 157)" }}
+        >
+          Plano Talos OS
+        </text>
+        <text
+          x="224"
+          y="69"
+          textAnchor="middle"
+          className="font-mono text-[9.5px] font-medium"
+          style={{ fill: "oklch(0.344 0.066 157.2)" }}
+        >
+          3 nodos K8s API
+        </text>
+
+        <path
+          d="M282 56H316"
+          style={{ stroke: "oklch(0.45 0.092 157.1)" }}
+          strokeWidth={1.75}
+          strokeLinecap="round"
+        />
+        <path
+          d="M311 51.5L316.5 56L311 60.5"
+          style={{ stroke: "oklch(0.45 0.092 157.1)" }}
+          strokeWidth={1.75}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        <rect
+          x="318"
+          y="30"
+          width="106"
+          height="52"
+          rx="8"
+          style={{
+            fill: "oklch(0.95 0.022 157)",
+            stroke: "oklch(0.344 0.066 157.2 / 0.45)",
+          }}
+          strokeWidth={1.75}
+        />
+        <text
+          x="371"
+          y="53"
+          textAnchor="middle"
+          className="font-mono text-[11px] font-semibold"
+          style={{ fill: "oklch(0.26 0.052 157)" }}
+        >
+          Reconciliación
+        </text>
+        <text
+          x="371"
+          y="70"
+          textAnchor="middle"
+          className="font-mono text-[9.5px] font-medium"
+          style={{ fill: "oklch(0.45 0.092 157.1)" }}
+        >
+          GitOps · Flux
+        </text>
+      </g>
+    </svg>
+  );
+}
+
 export default function BrandSpecimenPage() {
+  const technologyById = new Map(
+    BRAND_SPECIMEN_PORTFOLIO.technologies.map((tech) => [tech.id, tech]),
+  );
+  const milestoneById = new Map(
+    BRAND_SPECIMEN_PORTFOLIO.trajectory.milestones.map((milestone) => [
+      milestone.id,
+      milestone,
+    ]),
+  );
+
   return (
     <div className="min-h-dvh bg-canvas text-foreground">
       <div className="sticky top-0 z-40 mx-auto w-full max-w-5xl px-6 pt-4 sm:px-10 sm:pt-6">
@@ -444,24 +629,20 @@ export default function BrandSpecimenPage() {
           aria-labelledby="interactive-controls-heading"
           className="flex flex-col gap-8"
         >
-          <div className="flex flex-col gap-2">
-            <span className="font-mono text-[length:var(--text-meta)] text-accent">
-              04 · Interacción · cubic-bezier(0.23, 1, 0.32, 1)
-            </span>
-            <h2
-              id="interactive-controls-heading"
-              className="font-sans font-bold tracking-tight text-foreground"
-              style={{ fontSize: "var(--text-h2)", lineHeight: 1.2 }}
-            >
-              Botones y movimiento táctil
-            </h2>
-            <p className="max-w-3xl text-sm text-foreground-secondary">
-              Píldoras monocromas con respuesta activa{" "}
-              <code className="font-mono">scale(0.97)</code>, relleno circular
-              radial reservado exclusivamente al CTA principal hacia Linktree y
-              grosor de iconos calibrado según el peso tipográfico adyacente.
-            </p>
-          </div>
+          <SectionHeader
+            eyebrow="04 · Interacción · cubic-bezier(0.23, 1, 0.32, 1)"
+            title="Botones y movimiento táctil"
+            headingId="interactive-controls-heading"
+            description={
+              <>
+                Píldoras monocromas con respuesta activa{" "}
+                <code className="font-mono">scale(0.97)</code>, relleno circular
+                radial reservado exclusivamente al CTA principal hacia Linktree
+                y grosor de iconos calibrado según el peso tipográfico
+                adyacente.
+              </>
+            }
+          />
 
           <div className="grid gap-4 md:grid-cols-2">
             <Surface
@@ -583,6 +764,149 @@ export default function BrandSpecimenPage() {
                 </SurfaceInset>
               </div>
             </Surface>
+          </div>
+        </section>
+
+        <section
+          id="proyectos"
+          aria-labelledby="projects-specimen-heading"
+          className="flex flex-col gap-8"
+        >
+          <SectionHeader
+            eyebrow="05 · Dominio Portfolio · Tarjetas sin capturas"
+            title="Proyectos de ingeniería de sistemas"
+            headingId="projects-specimen-heading"
+            description="Tarjetas diseñadas para herramientas CLI, bibliotecas en Rust y clústeres autoalojados: jerarquía tipográfica, estados operativos semánticos, etiquetas monoespaciadas de Technology y contexto opcional de Milestone sin requerir capturas de interfaz."
+          />
+
+          <Surface
+            elevation={1}
+            radius={24}
+            padding={16}
+            className="flex flex-col gap-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-sans text-sm font-semibold text-foreground">
+                Primitiva <code className="font-mono text-accent">Badge</code>{" "}
+                agnóstica del dominio
+              </h3>
+              <span className="font-mono text-xs text-muted">
+                hue ≈ 157° · cero colores de marcas de terceros
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {BADGE_STATUS_SPECIMENS.map((status) => (
+                <Badge key={status} status={status}>
+                  {PROJECT_STATUS_LABELS[status]}
+                </Badge>
+              ))}
+              <Badge tone="accent">etiqueta-destacada</Badge>
+              <Badge>metadato-mono</Badge>
+            </div>
+          </Surface>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            {BRAND_SPECIMEN_PORTFOLIO.projects.map((project) => {
+              const linkedMilestone = project.milestoneId
+                ? milestoneById.get(project.milestoneId)
+                : undefined;
+              const resourceLinks = [
+                project.links.repositoryUrl
+                  ? { label: "Repositorio", href: project.links.repositoryUrl }
+                  : null,
+                project.links.documentationUrl
+                  ? {
+                      label: "Documentación",
+                      href: project.links.documentationUrl,
+                    }
+                  : null,
+                project.links.deploymentUrl
+                  ? { label: "Despliegue", href: project.links.deploymentUrl }
+                  : null,
+              ].filter((entry): entry is { label: string; href: string } => entry !== null);
+
+              return (
+                <Surface
+                  key={project.id}
+                  as="article"
+                  elevation={1}
+                  radius={28}
+                  padding={20}
+                  className="flex flex-col justify-between gap-5"
+                >
+                  <div className="flex flex-col gap-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Badge status={project.status}>
+                        {PROJECT_STATUS_LABELS[project.status]}
+                      </Badge>
+                      <span className="font-mono text-xs text-muted">
+                        {project.period}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <h3
+                        className="font-sans font-bold tracking-tight text-foreground"
+                        style={{ fontSize: "var(--text-h3)", lineHeight: 1.25 }}
+                      >
+                        {project.title}
+                      </h3>
+                      <p
+                        className="text-sm text-foreground-secondary"
+                        style={{ lineHeight: 1.6 }}
+                      >
+                        {project.summary}
+                      </p>
+                    </div>
+
+                    {linkedMilestone ? (
+                      <p className="font-mono text-xs text-accent">
+                        Origen: {linkedMilestone.organization}
+                      </p>
+                    ) : null}
+
+                    {project.diagram ? (
+                      <SurfaceInset className="overflow-hidden border border-border-subtle dark:bg-brand-100">
+                        <figure className="flex flex-col">
+                          <ClusterTopologyDiagram alt={project.diagram.alt} />
+                          <figcaption className="border-t border-border-subtle bg-surface-2 px-3 py-2 font-mono text-[11px] text-muted">
+                            {project.diagram.caption}
+                          </figcaption>
+                        </figure>
+                      </SurfaceInset>
+                    ) : null}
+                  </div>
+
+                  <div className="flex flex-col gap-3 border-t border-border-subtle pt-3.5">
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.technologyIds.map((techId) => {
+                        const tech = technologyById.get(techId);
+                        return (
+                          <Badge key={techId}>{tech ? tech.name : techId}</Badge>
+                        );
+                      })}
+                    </div>
+
+                    {resourceLinks.length > 0 ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {resourceLinks.map((link) => (
+                          <a
+                            key={link.label}
+                            href={link.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-border-default bg-surface-2 px-3 py-1 font-sans text-xs font-semibold text-foreground transition-[transform,background-color,border-color,color] duration-200 ease-brand hover:border-border-strong hover:bg-accent-soft hover:text-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                          >
+                            <span>{link.label}</span>
+                            <ArrowUpRightIcon />
+                          </a>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                </Surface>
+              );
+            })}
           </div>
         </section>
       </main>
