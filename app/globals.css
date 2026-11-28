@@ -249,3 +249,41 @@ body {
 .carousel-fade {
   mask: linear-gradient(90deg, transparent, black 15% 85%, transparent);
 }
+
+@keyframes hero-float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-10px, 12px, 0) rotate(14deg);
+  }
+}
+
+@keyframes hero-orbit-reverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(12px, -10px, 0) rotate(-18deg);
+  }
+}
+
+.hero-shape-float {
+  animation: hero-float-slow 24s var(--ease-brand) infinite;
+}
+
+.hero-shape-orbit {
+  animation: hero-orbit-reverse 30s var(--ease-brand) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-atmosphere {
+    display: none;
+  }
+  .hero-shape-float,
+  .hero-shape-orbit {
+    animation: none;
+  }
+}

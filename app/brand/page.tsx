@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BrandMark, BrandMonogram } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
+import { HeroAtmosphere } from "@/components/ui/hero-atmosphere";
 import { Navbar } from "@/components/ui/navbar";
 import { Surface, SurfaceInset } from "@/components/ui/surface";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -157,16 +158,18 @@ export default function BrandSpecimenPage() {
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-6 py-12 sm:px-10 sm:py-16">
         <header
           aria-labelledby="brand-identity-heading"
-          className="flex flex-col gap-8 border-b border-border-subtle pb-12"
+          className="relative isolate flex flex-col gap-8 overflow-hidden rounded-[36px] border border-border-subtle bg-surface-1 p-5"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <HeroAtmosphere />
+
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
             <BrandMark showMonogram className="text-xl" />
             <span className="rounded-full border border-border-default bg-accent-soft px-3.5 py-1 font-mono text-[length:var(--text-meta)] font-medium text-accent">
               00 · Espécimen de marca · es
             </span>
           </div>
 
-          <div className="flex flex-col gap-4">
+          <div className="relative z-10 flex flex-col gap-4">
             <h1
               id="brand-identity-heading"
               className="font-sans font-bold tracking-tight text-foreground"
@@ -186,7 +189,12 @@ export default function BrandSpecimenPage() {
             </p>
           </div>
 
-          <Surface elevation={1} radius={24} padding={16}>
+          <Surface
+            elevation={2}
+            radius={16}
+            padding={12}
+            className="relative z-10"
+          >
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <BrandMonogram className="size-10" />

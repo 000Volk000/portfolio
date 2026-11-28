@@ -210,4 +210,66 @@ describe("/brand living specimen (Seam 1)", () => {
       expect(href).not.toMatch(/^https?:\/\/(www\.)?github\.com\/[^/]+\/?$/i);
     }
   });
+
+  test("confines low-opacity (<= 0.08) hero botanical geometry to the hero region and disables it under prefers-reduced-motion", () => {
+    const originalMatchMedia = window.matchMedia;
+
+    const getLowOpacitySvgs = (root: Element) =>
+      Array.from(
+        root.querySelectorAll<SVGElement>("svg[aria-hidden='true']"),
+      ).filter((svg) => {
+        const raw = svg.getAttribute("opacity") ?? svg.style.opacity;
+        if (!raw) return false;
+        const value = Number(raw);
+        return !Number.isNaN(value) && value > 0 && value <= 0.08;
+      });
+
+    try {
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
+
+      const normalMount = render(<BrandSpecimenPage />);
+      const heroHeader = screen
+        .getByRole("heading", { level: 1, name: /Darío Martínez Kostyuk/i })
+        .closest("header");
+      expect(heroHeader).not.toBeNull();
+
+      const heroAmbientShapes = getLowOpacitySvgs(heroHeader!);
+      expect(heroAmbientShapes.length).toBeGreaterThanOrEqual(2);
+
+      for (const section of screen.getAllByRole("region")) {
+        expect(getLowOpacitySvgs(section)).toHaveLength(0);
+      }
+
+      normalMount.unmount();
+
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: query === "(prefers-reduced-motion: reduce)",
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
+
+      render(<BrandSpecimenPage />);
+      const reducedHeroHeader = screen
+        .getByRole("heading", { level: 1, name: /Darío Martínez Kostyuk/i })
+        .closest("header");
+      expect(reducedHeroHeader).not.toBeNull();
+      expect(getLowOpacitySvgs(reducedHeroHeader!)).toHaveLength(0);
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
 });
