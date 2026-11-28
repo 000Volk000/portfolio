@@ -364,4 +364,36 @@ describe("/brand living specimen (Seam 1)", () => {
     expect(diagramVisual.closest(".surface-inner")).not.toBeNull();
     expect(cliScoped.queryByRole("img")).toBeNull();
   });
+
+  test("renders the Spanish #trayectoria specimen section with academic, community, and experience Milestones, date ranges, and organization attribution", () => {
+    render(<BrandSpecimenPage />);
+
+    const trajectorySection = screen.getByRole("region", {
+      name: /Trayectoria/i,
+    });
+    expect(trajectorySection.getAttribute("id")).toBe("trayectoria");
+
+    const scoped = within(trajectorySection);
+
+    expect(scoped.getAllByText(/Formación académica/i).length).toBeGreaterThan(0);
+    expect(scoped.getAllByText(/Comunidad/i).length).toBeGreaterThan(0);
+    expect(scoped.getAllByText(/Experiencia profesional/i).length).toBeGreaterThan(
+      0,
+    );
+
+    const ucoMilestone = scoped
+      .getByRole("heading", { name: /Grado en Ingeniería Informática/i })
+      .closest("article");
+    expect(ucoMilestone).not.toBeNull();
+    expect(
+      within(ucoMilestone!).getByText(/Universidad de Córdoba \(UCO\)/i),
+    ).toBeDefined();
+    expect(
+      within(ucoMilestone!).getByText(/2021-09\s*—\s*2025-06/),
+    ).toBeDefined();
+
+    expect(scoped.getByText(/Aula de Software Libre · UCO/i)).toBeDefined();
+    expect(scoped.getByText(/SalmorejoTech/i)).toBeDefined();
+    expect(scoped.getByText(/2022-10\s*—\s*presente/i)).toBeDefined();
+  });
 });

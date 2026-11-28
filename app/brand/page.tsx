@@ -7,7 +7,7 @@ import { Navbar } from "@/components/ui/navbar";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Surface, SurfaceInset } from "@/components/ui/surface";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import type { ProjectStatus } from "@/domain/portfolio";
+import type { MilestoneCategory, ProjectStatus } from "@/domain/portfolio";
 import { BRAND_SPECIMEN_PORTFOLIO } from "./portfolio-fixture";
 
 export const metadata: Metadata = {
@@ -151,6 +151,12 @@ const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
   production: "En producción · production",
   wip: "En desarrollo · wip",
   archived: "Archivado · archived",
+};
+
+const MILESTONE_CATEGORY_LABELS: Record<MilestoneCategory, string> = {
+  academic: "Formación académica · academic",
+  community: "Comunidad · community",
+  experience: "Experiencia profesional · experience",
 };
 
 const BADGE_STATUS_SPECIMENS: readonly ProjectStatus[] = [
@@ -904,6 +910,63 @@ export default function BrandSpecimenPage() {
                       </div>
                     ) : null}
                   </div>
+                </Surface>
+              );
+            })}
+          </div>
+        </section>
+
+        <section
+          id="trayectoria"
+          aria-labelledby="trajectory-specimen-heading"
+          className="flex flex-col gap-8"
+        >
+          <SectionHeader
+            eyebrow="06 · Dominio Portfolio · Progresión cronológica"
+            title="Trayectoria académica, comunitaria y profesional"
+            headingId="trajectory-specimen-heading"
+            description="Secuencia cronológica de Milestones clasificados como academic, community y experience con atribución explícita de organización e intervalos temporales en Red Hat Mono."
+          />
+
+          <div className="flex flex-col gap-4">
+            {BRAND_SPECIMEN_PORTFOLIO.trajectory.milestones.map((milestone) => {
+              const periodLabel = `${milestone.startDate} — ${milestone.endDate ?? "presente"}`;
+              return (
+                <Surface
+                  key={milestone.id}
+                  as="article"
+                  elevation={1}
+                  radius={28}
+                  padding={20}
+                  className="flex flex-col gap-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Badge tone="accent">
+                      {MILESTONE_CATEGORY_LABELS[milestone.category]}
+                    </Badge>
+                    <span className="font-mono text-xs text-muted">
+                      {periodLabel}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <h3
+                      className="font-sans font-bold tracking-tight text-foreground"
+                      style={{ fontSize: "var(--text-h3)", lineHeight: 1.25 }}
+                    >
+                      {milestone.title}
+                    </h3>
+                    <p className="font-mono text-xs font-medium text-accent">
+                      {milestone.organization}
+                    </p>
+                  </div>
+
+                  <p
+                    className="max-w-3xl text-sm text-foreground-secondary"
+                    style={{ lineHeight: 1.6 }}
+                  >
+                    {milestone.summary}
+                  </p>
                 </Surface>
               );
             })}

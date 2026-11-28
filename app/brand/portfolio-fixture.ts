@@ -47,6 +47,16 @@ const validatedSpecimenPortfolio = createPortfolio({
         summary:
           "Operación de plataforma web y soporte técnico para el congreso tecnológico anual en Córdoba.",
       },
+      {
+        id: "sistemas-linux-experiencia",
+        title: "Ingeniería de sistemas e infraestructura Linux",
+        organization: "Laboratorio de Sistemas y Redes",
+        category: "experience",
+        startDate: "2024-06",
+        endDate: "2025-05",
+        summary:
+          "Automatización declarativa de servidores Linux, políticas de red e instrumentación de servicios en contenedores.",
+      },
     ],
   },
   specialties: [
