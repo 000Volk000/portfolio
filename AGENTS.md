@@ -27,3 +27,18 @@ Follow these design rules in every UI built in this project:
 
 - Use **Conventional Commits** (`feat:`, `fix:`, `style:`, `refactor:`, `docs:`, `chore:`, `perf:`, `test:`, etc.).
 - Make **frequent, small, atomic commits** with minimal changes per commit — **every distinct change gets its own commit**.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues in `000Volk000/portfolio` via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
+
