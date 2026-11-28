@@ -972,6 +972,59 @@ export default function BrandSpecimenPage() {
             })}
           </div>
         </section>
+
+        <section
+          id="especialidades"
+          aria-labelledby="specialties-specimen-heading"
+          className="flex flex-col gap-8"
+        >
+          <SectionHeader
+            eyebrow="07 · Dominio Portfolio · Pilares de ingeniería"
+            title="Especialidades técnicas y criterio operativo"
+            headingId="specialties-specimen-heading"
+            description="Entre tres y cuatro pilares de ingeniería con tesis técnica explícita que agrupan Technologies concretas, sin barras de porcentaje, estrellas ni autoevaluaciones numéricas."
+          />
+
+          <div className="grid gap-5 md:grid-cols-2">
+            {BRAND_SPECIMEN_PORTFOLIO.specialties.map((specialty, index) => (
+              <Surface
+                key={specialty.id}
+                as="article"
+                elevation={1}
+                radius={28}
+                padding={20}
+                className="flex flex-col justify-between gap-5"
+              >
+                <div className="flex flex-col gap-2.5">
+                  <span className="font-mono text-xs font-medium text-accent">
+                    Pilar 0{index + 1}
+                  </span>
+                  <h3
+                    className="font-sans font-bold tracking-tight text-foreground"
+                    style={{ fontSize: "var(--text-h3)", lineHeight: 1.25 }}
+                  >
+                    {specialty.title}
+                  </h3>
+                  <p
+                    className="text-sm text-foreground-secondary"
+                    style={{ lineHeight: 1.6 }}
+                  >
+                    {specialty.thesis}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 border-t border-border-subtle pt-3.5">
+                  {specialty.technologyIds.map((techId) => {
+                    const tech = technologyById.get(techId);
+                    return (
+                      <Badge key={techId}>{tech ? tech.name : techId}</Badge>
+                    );
+                  })}
+                </div>
+              </Surface>
+            ))}
+          </div>
+        </section>
       </main>
     </div>
   );

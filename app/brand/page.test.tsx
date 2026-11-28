@@ -396,4 +396,51 @@ describe("/brand living specimen (Seam 1)", () => {
     expect(scoped.getByText(/SalmorejoTech/i)).toBeDefined();
     expect(scoped.getByText(/2022-10\s*—\s*presente/i)).toBeDefined();
   });
+
+  test("renders the Spanish #especialidades specimen section with 3 to 4 Specialty pillars, grouped Technologies, and zero numeric ratings, stars, or skill percentage bars across /brand", () => {
+    const { container } = render(<BrandSpecimenPage />);
+
+    const specialtiesSection = screen.getByRole("region", {
+      name: /Especialidades/i,
+    });
+    expect(specialtiesSection.getAttribute("id")).toBe("especialidades");
+
+    const scoped = within(specialtiesSection);
+    const pillars = scoped.getAllByRole("article");
+    expect(pillars.length).toBeGreaterThanOrEqual(3);
+    expect(pillars.length).toBeLessThanOrEqual(4);
+
+    const rustPillar = scoped
+      .getByRole("heading", { name: /Programación de sistemas en Rust/i })
+      .closest("article");
+    expect(rustPillar).not.toBeNull();
+    expect(
+      within(rustPillar!).getByText(/seguridad de memoria/i),
+    ).toBeDefined();
+    expect(within(rustPillar!).getByText("Rust")).toBeDefined();
+    expect(within(rustPillar!).getByText("eBPF")).toBeDefined();
+
+    expect(
+      scoped.getByRole("heading", {
+        name: /Orquestación Kubernetes y GitOps/i,
+      }),
+    ).toBeDefined();
+    expect(
+      scoped.getByRole("heading", {
+        name: /Linux inmutable y redes con eBPF/i,
+      }),
+    ).toBeDefined();
+
+    expect(
+      container.querySelectorAll(
+        "progress, meter, [role='progressbar'], [role='meter']",
+      ),
+    ).toHaveLength(0);
+
+    const mainText = screen.getByRole("main").textContent ?? "";
+    expect(mainText).not.toMatch(/[★☆⭐]/u);
+    expect(mainText).not.toMatch(
+      /\b\d+(?:\.\d+)?\s*%|\b\d+\s*\/\s*(?:5|10|100)\b/,
+    );
+  });
 });
