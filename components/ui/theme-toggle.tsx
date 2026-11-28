@@ -149,14 +149,7 @@ export function ThemeToggle({
           strokeWidth={1.85}
           strokeLinecap="round"
           strokeLinejoin="round"
-          style={{
-            opacity: isDark ? 0 : 1,
-            filter: isDark ? "blur(4px)" : "blur(0px)",
-            transform: isDark
-              ? "scale(0.75) rotate(-30deg)"
-              : "scale(1) rotate(0deg)",
-          }}
-          className="absolute inset-0 size-4 transition-[opacity,filter,transform] duration-300 ease-brand motion-reduce:transition-none"
+          className="theme-toggle-sun absolute inset-0 size-4 transition-[opacity,filter,transform] duration-300 ease-brand motion-reduce:transition-none"
         >
           <circle cx="8" cy="8" r="3" />
           <path d="M8 1.75V3M8 13V14.25M1.75 8H3M13 8H14.25M3.58 3.58L4.46 4.46M11.54 11.54L12.42 12.42M12.42 3.58L11.54 4.46M4.46 11.54L3.58 12.42" />
@@ -169,14 +162,7 @@ export function ThemeToggle({
           strokeWidth={1.85}
           strokeLinecap="round"
           strokeLinejoin="round"
-          style={{
-            opacity: isDark ? 1 : 0,
-            filter: isDark ? "blur(0px)" : "blur(4px)",
-            transform: isDark
-              ? "scale(1) rotate(0deg)"
-              : "scale(0.75) rotate(30deg)",
-          }}
-          className="absolute inset-0 size-4 transition-[opacity,filter,transform] duration-300 ease-brand motion-reduce:transition-none"
+          className="theme-toggle-moon absolute inset-0 size-4 transition-[opacity,filter,transform] duration-300 ease-brand motion-reduce:transition-none"
         >
           <path d="M13.25 9.85A5.5 5.5 0 0 1 6.15 2.75a5.5 5.5 0 1 0 7.1 7.1Z" />
         </svg>

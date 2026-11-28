@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import BrandSpecimenPage from "./page";
@@ -113,10 +114,20 @@ describe("/brand living specimen (Seam 1)", () => {
     expect(strokeWidths).toContain(2.25);
   });
 
-  test("defaults theme toggle to system prefers-color-scheme, swaps icons with blur(4px), and persists across reloads", () => {
+  test("defaults theme toggle to system prefers-color-scheme without SSR inline light-icon flash and persists across reloads", () => {
     const originalMatchMedia = window.matchMedia;
     window.localStorage.clear();
     delete document.documentElement.dataset.theme;
+
+    const ssrHtml = renderToStaticMarkup(<BrandSpecimenPage />);
+    const ssrDoc = new DOMParser().parseFromString(ssrHtml, "text/html");
+    const ssrToggle = ssrDoc.querySelector(
+      "button[aria-label='Alternar modo oscuro']",
+    );
+    expect(ssrToggle).not.toBeNull();
+    for (const icon of Array.from(ssrToggle!.querySelectorAll("svg"))) {
+      expect(icon.getAttribute("style")).toBeNull();
+    }
 
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: query === "(prefers-color-scheme: dark)",
@@ -137,19 +148,19 @@ describe("/brand living specimen (Seam 1)", () => {
 
       expect(toggle.getAttribute("aria-pressed")).toBe("true");
 
-      const iconsBefore = Array.from(toggle.querySelectorAll("svg"));
-      expect(iconsBefore).toHaveLength(2);
-      expect(
-        iconsBefore.some((svg) => svg.style.filter === "blur(4px)"),
-      ).toBe(true);
-      expect(
-        iconsBefore.some((svg) => svg.style.filter === "blur(0px)"),
-      ).toBe(true);
-
       fireEvent.click(toggle);
 
       expect(toggle.getAttribute("aria-pressed")).toBe("false");
       expect(document.documentElement.dataset.theme).toBe("light");
+      expect(window.localStorage.getItem("theme")).toBe("light");
+
+      fireEvent.click(toggle);
+
+      expect(toggle.getAttribute("aria-pressed")).toBe("true");
+      expect(document.documentElement.dataset.theme).toBe("dark");
+      expect(window.localStorage.getItem("theme")).toBe("dark");
+
+      fireEvent.click(toggle);
       expect(window.localStorage.getItem("theme")).toBe("light");
 
       firstMount.unmount();

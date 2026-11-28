@@ -190,6 +190,30 @@ body {
   mask: linear-gradient(90deg, transparent, black 15% 85%, transparent);
 }
 
+.theme-toggle-sun {
+  opacity: 1;
+  filter: blur(0px);
+  transform: scale(1) rotate(0deg);
+
+  @variant dark {
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(0.75) rotate(-30deg);
+  }
+}
+
+.theme-toggle-moon {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.75) rotate(30deg);
+
+  @variant dark {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1) rotate(0deg);
+  }
+}
+
 @keyframes hero-float-slow {
   0%,
   100% {
