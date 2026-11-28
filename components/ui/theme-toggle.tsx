@@ -91,6 +91,14 @@ function subscribeTheme(callback: () => void): () => void {
   };
 }
 
+export function useResolvedTheme(): ThemeMode {
+  return useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot,
+  );
+}
+
 export interface ThemeToggleProps
   extends Omit<ComponentPropsWithoutRef<"button">, "onClick" | "children"> {
   label?: string;
@@ -105,11 +113,7 @@ export function ThemeToggle({
   className = "",
   ...props
 }: ThemeToggleProps) {
-  const theme = useSyncExternalStore(
-    subscribeTheme,
-    getThemeSnapshot,
-    getServerThemeSnapshot,
-  );
+  const theme = useResolvedTheme();
   const isDark = theme === "dark";
 
   useEffect(() => {
