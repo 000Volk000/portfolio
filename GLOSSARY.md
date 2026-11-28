@@ -1,6 +1,6 @@
 # Portfolio
 
-The public showcase at `vukio.dev` presenting Darío Martínez Kostyuk (**Vukio**)'s engineering work, chronological progression, and technical pillars to engineering teams and the tech community.
+The personal archive and public showcase at `vukio.dev` recording Darío Martínez Kostyuk (**Vukio**)'s **Projects**, **Activities**, **Trajectory**, and **Technologies** both for his own long-term reference and for recruiters, engineering teams, and the tech community.
 
 ## Language
 
@@ -12,18 +12,18 @@ _Avoid_: User, account, commercial brand
 An auditable technical work created or maintained by Darío Martínez Kostyuk (an application, open-source library, or documented self-hosted infrastructure, with or without an interactive public UI), tagged with **Technologies** and optionally linked to the **Milestone** where it originated.
 _Avoid_: Work, product, post, article, repo
 
+**Activity**:
+A concrete event edition, talk, workshop, or community initiative carried out by Darío Martínez Kostyuk and visually documented in the **Portfolio**, optionally tagged with **Technologies** and linked to the **Milestone** where it took place.
+_Avoid_: Specialty, skill, sustained membership, degree, job
+
 **Trajectory**:
 The chronological progression of Darío Martínez Kostyuk's **Milestones** across academic education, community leadership, and professional experience.
 _Avoid_: Resume, CV, bio
 
 **Milestone**:
-A concrete stage or role within the **Trajectory**, bound to an organization and time span, classified as academic, community, or professional experience.
-_Avoid_: Job, event, degree, loose experience
-
-**Specialty**:
-A core engineering pillar (such as systems, cloud-native infrastructure, or Linux) in which Darío Martínez Kostyuk brings technical judgment and groups related **Technologies**.
-_Avoid_: Skill, ability, category, proficiency percentage
+A sustained stage, role, or membership within the **Trajectory**, bound to an organization and time span, classified as academic, community, or professional experience.
+_Avoid_: Activity, single event, talk, loose experience
 
 **Technology**:
-A concrete programming language, tool, or platform (such as Rust or Kubernetes) grouped under a **Specialty** and applied in one or more **Projects**.
-_Avoid_: Stack, tag, label, badge
+A concrete programming language, tool, or platform (such as Rust or Kubernetes) in Darío Martínez Kostyuk's repertoire and applied across **Projects** and **Activities**.
+_Avoid_: Specialty, skill bar, proficiency percentage, badge
