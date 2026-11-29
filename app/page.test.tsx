@@ -1,5 +1,7 @@
-import { describe, expect, test } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, test, vi } from "vitest";
 import { BRAND_SPECIMEN_PORTFOLIO } from "./brand/portfolio-fixture";
+import Home from "./page";
 import { loadPortfolio } from "./portfolio-data";
 
 describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
@@ -74,5 +76,176 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
 
     expect(portfolio).not.toBe(BRAND_SPECIMEN_PORTFOLIO);
     expect(BRAND_SPECIMEN_PORTFOLIO.projects).toHaveLength(5);
+  });
+
+  test("renders frosted sticky navigation bar with Proyectos, Actividades, and Trayectoria anchors, theme toggle, and exclusive Linktree primary-radial CTA with zero mailto:, tel:, or personal social links", () => {
+    const { container } = render(<Home />);
+
+    const nav = screen.getByRole("navigation", {
+      name: /Navegación principal/i,
+    });
+    const scopedNav = within(nav);
+
+    expect(
+      scopedNav.getByRole("link", { name: /vukio\.dev/i }).getAttribute("href"),
+    ).toBe("/");
+
+    const sectionLinks = ["Proyectos", "Actividades", "Trayectoria"].map(
+      (label) => scopedNav.getByRole("link", { name: label }),
+    );
+    expect(sectionLinks.map((el) => el.getAttribute("href"))).toEqual([
+      "#proyectos",
+      "#actividades",
+      "#trayectoria",
+    ]);
+
+    expect(
+      scopedNav.getByRole("button", { name: /Alternar modo oscuro/i }),
+    ).toBeDefined();
+
+    const cta = scopedNav.getByRole("link", { name: /Redes y contacto ↗/i });
+    expect(cta.getAttribute("href")).toBe("https://linktree.vukio.dev");
+
+    const allLinks = Array.from(container.querySelectorAll("a"));
+    const linktreeLinks = allLinks.filter(
+      (link) => link.getAttribute("href") === "https://linktree.vukio.dev",
+    );
+    expect(linktreeLinks).toHaveLength(1);
+    expect(container.querySelectorAll(".bg-accent-radial")).toHaveLength(1);
+    expect(nav.querySelectorAll(".bg-accent-radial")).toHaveLength(1);
+
+    for (const link of allLinks) {
+      const href = link.getAttribute("href") ?? "";
+      expect(href).not.toMatch(
+        /^mailto:|^tel:|linkedin\.com|x\.com|twitter\.com|bsky\.app|vercel\.com|nextjs\.org/i,
+      );
+      expect(href).not.toMatch(/^https?:\/\/(www\.)?github\.com\/[^/]+\/?$/i);
+    }
+  });
+
+  test("renders the Vukio opening hero with concentric 32px - 8px = 24px portrait frame, Spanish bio and technical interests, Córdoba, España badge, secondary Ver CV (PDF · EN) link, and edge-faded Technologies marquee", () => {
+    const { container } = render(<Home />);
+
+    const heading = screen.getByRole("heading", {
+      level: 1,
+      name: "Darío Martínez Kostyuk",
+    });
+    const heroHeader = heading.closest("header");
+    expect(heroHeader).not.toBeNull();
+    const scopedHero = within(heroHeader!);
+
+    const portrait = scopedHero.getByRole("img", {
+      name: /Retrato de Darío Martínez Kostyuk/i,
+    });
+    expect(portrait.getAttribute("src")).toContain("dario-asl.jpg");
+    const portraitInset = portrait.closest(".surface-inner");
+    expect(portraitInset).not.toBeNull();
+    const portraitSurface = portraitInset!.parentElement as HTMLElement | null;
+    expect(portraitSurface).not.toBeNull();
+    expect(portraitSurface!.style.getPropertyValue("--surface-radius")).toBe(
+      "32px",
+    );
+    expect(portraitSurface!.style.getPropertyValue("--surface-padding")).toBe(
+      "8px",
+    );
+    expect(
+      portraitSurface!.style.getPropertyValue("--surface-inner-radius"),
+    ).toBe("24px");
+
+    expect(heroHeader!.textContent).toContain("Vukio");
+    expect(heroHeader!.textContent).toContain("vukio.dev");
+    expect(scopedHero.getByText("Córdoba, España")).toBeDefined();
+    expect(heroHeader!.textContent).toMatch(/Rust/);
+    expect(heroHeader!.textContent).toMatch(/bare-metal/i);
+    expect(heroHeader!.textContent).toMatch(/cloud-native/i);
+
+    const cvLink = scopedHero.getByRole("link", {
+      name: /Ver CV \(PDF · EN\)/i,
+    });
+    expect(cvLink.getAttribute("href")).toBe("/darioMartinezKostyukCV.pdf");
+    expect(cvLink.querySelector(".bg-accent-radial")).toBeNull();
+
+    const marqueeFade = container.querySelector(".carousel-fade");
+    expect(marqueeFade).not.toBeNull();
+    const marqueeTrack = marqueeFade!.querySelector(".carousel-track");
+    expect(marqueeTrack).not.toBeNull();
+    expect(
+      marqueeTrack!.querySelectorAll("[aria-hidden='true']").length,
+    ).toBeGreaterThan(0);
+
+    const techList = within(marqueeFade as HTMLElement).getByRole("list", {
+      name: /Tecnologías/i,
+    });
+    const techItems = within(techList)
+      .getAllByRole("listitem")
+      .map((item) => item.textContent);
+    expect(techItems).toEqual([
+      "Rust",
+      "C++",
+      "Python",
+      "Linux",
+      "Kubernetes",
+      "Docker",
+      "Argo Workflows",
+    ]);
+
+    expect(
+      container.querySelectorAll(
+        "progress, meter, [role='progressbar'], [role='meter']",
+      ),
+    ).toHaveLength(0);
+    const mainText = screen.getByRole("main").textContent ?? "";
+    expect(mainText).not.toMatch(/[★☆⭐]/u);
+    expect(mainText).not.toMatch(
+      /\b\d+(?:\.\d+)?\s*%|\b\d+\s*\/\s*(?:5|10|100)\b/,
+    );
+  });
+
+  test("renders falling botanical cubes inside the Vukio hero header and disables them under prefers-reduced-motion: reduce", () => {
+    const originalMatchMedia = window.matchMedia;
+
+    try {
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
+
+      const normalMount = render(<Home />);
+      const heroHeader = screen
+        .getByRole("heading", { level: 1, name: "Darío Martínez Kostyuk" })
+        .closest("header");
+      expect(heroHeader).not.toBeNull();
+      expect(
+        heroHeader!.querySelectorAll(".hero-cube").length,
+      ).toBeGreaterThanOrEqual(10);
+
+      normalMount.unmount();
+
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: query === "(prefers-reduced-motion: reduce)",
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
+
+      render(<Home />);
+      const reducedHeroHeader = screen
+        .getByRole("heading", { level: 1, name: "Darío Martínez Kostyuk" })
+        .closest("header");
+      expect(reducedHeroHeader).not.toBeNull();
+      expect(reducedHeroHeader!.querySelectorAll(".hero-cube")).toHaveLength(0);
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 });
