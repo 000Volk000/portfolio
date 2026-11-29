@@ -628,17 +628,17 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     expect(projectsScoped.getAllByRole("article")).toHaveLength(1);
     expect(
       projectsScoped
-        .getByRole("link", { name: /Repositorio/i })
+        .getByRole("link", { name: "Repositorio de Plataforma declarativa K3s" })
         .getAttribute("href"),
     ).toBe("https://github.com/000Volk000/k3s-platform");
     expect(
       projectsScoped
-        .getByRole("link", { name: /Documentación/i })
+        .getByRole("link", { name: "Documentación de Plataforma declarativa K3s" })
         .getAttribute("href"),
     ).toBe("https://docs.vukio.dev/k3s-platform");
     expect(
       projectsScoped
-        .getByRole("link", { name: /Despliegue/i })
+        .getByRole("link", { name: "Despliegue de Plataforma declarativa K3s" })
         .getAttribute("href"),
     ).toBe("https://status.vukio.dev");
 

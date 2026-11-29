@@ -137,6 +137,7 @@ export function ProjectCard({
                 key={link.label}
                 variant="secondary"
                 href={link.href}
+                aria-label={`${link.label} de ${project.title}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-3 py-1.5 text-xs"
