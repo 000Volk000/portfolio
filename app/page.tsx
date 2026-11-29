@@ -1,8 +1,13 @@
 import Image from "next/image";
+import {
+  ArrowUpRightIcon,
+  ProjectCard,
+} from "@/app/_components/project-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HeroAtmosphere } from "@/components/ui/hero-atmosphere";
 import { Navbar } from "@/components/ui/navbar";
+import { SectionHeader } from "@/components/ui/section-header";
 import { Surface, SurfaceInset } from "@/components/ui/surface";
 import { loadPortfolio } from "./portfolio-data";
 
@@ -12,26 +17,14 @@ const PORTFOLIO_NAV_ITEMS = [
   { label: "Trayectoria", href: "#trayectoria" },
 ] as const;
 
-function ArrowUpRightIcon() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      stroke="currentColor"
-      strokeWidth={1.85}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-3.5 shrink-0"
-    >
-      <path d="M4.5 11.5L11.5 4.5M6 4.5H11.5V10" />
-    </svg>
-  );
-}
-
 export default function Home() {
   const portfolio = loadPortfolio();
-  const { vukio, technologies } = portfolio;
+  const { vukio, technologies, projects, trajectory } = portfolio;
+  const technologyById = new Map(technologies.map((tech) => [tech.id, tech]));
+  const milestoneById = new Map(
+    trajectory.milestones.map((milestone) => [milestone.id, milestone]),
+  );
+  const visibleProjects = projects.filter((project) => project.featured);
 
   return (
     <div className="min-h-dvh text-foreground">
@@ -173,6 +166,34 @@ export default function Home() {
             </div>
           </Surface>
         </header>
+
+        <section
+          id="proyectos"
+          aria-labelledby="proyectos-heading"
+          className="flex flex-col gap-8"
+        >
+          <SectionHeader
+            eyebrow="01 · Proyectos"
+            title="Proyectos e infraestructura"
+            headingId="proyectos-heading"
+            description="Aplicaciones multiplataforma e interfaces de terminal en Rust junto a laboratorios autoalojados sobre Kubernetes y Linux, con acceso directo a su código fuente y documentación."
+          />
+
+          <div className="grid gap-5 md:grid-cols-2">
+            {visibleProjects.map((project) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                technologyById={technologyById}
+                linkedMilestone={
+                  project.milestoneId
+                    ? milestoneById.get(project.milestoneId)
+                    : undefined
+                }
+              />
+            ))}
+          </div>
+        </section>
       </main>
     </div>
   );

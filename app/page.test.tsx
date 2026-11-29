@@ -248,4 +248,74 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       window.matchMedia = originalMatchMedia;
     }
   });
+
+  test("renders 01 · Proyectos (#proyectos) with screenshot-free CSV Project cards in reverse chronological order, status badges, formatted periods, Milestone origin, Technologies, and direct repository links", () => {
+    render(<Home />);
+
+    const projectsSection = screen.getByRole("region", {
+      name: /Proyectos/i,
+    });
+    expect(projectsSection.getAttribute("id")).toBe("proyectos");
+    expect(projectsSection.textContent).toContain("01 · Proyectos");
+
+    const scoped = within(projectsSection);
+    const cards = scoped.getAllByRole("article");
+    expect(cards).toHaveLength(3);
+
+    const titles = cards.map(
+      (card) => within(card).getByRole("heading", { level: 3 }).textContent,
+    );
+    expect(titles).toEqual(["K3s Bare-Metal Homelab", "Zing", "V-inder"]);
+
+    const homelabScoped = within(cards[0]!);
+    expect(
+      homelabScoped.getByText(/Autoalojado · self-hosted/i),
+    ).toBeDefined();
+    expect(homelabScoped.getByText("2025 — presente")).toBeDefined();
+    expect(
+      homelabScoped.getByText(/Universidad de Córdoba \(UCO\)/i),
+    ).toBeDefined();
+    for (const techName of [
+      "Kubernetes",
+      "Linux",
+      "Docker",
+      "Argo Workflows",
+    ]) {
+      expect(homelabScoped.getByText(techName)).toBeDefined();
+    }
+    expect(
+      homelabScoped
+        .getByRole("link", { name: /Repositorio/i })
+        .getAttribute("href"),
+    ).toBe("https://github.com/000Volk000/k3sAndRpiSetup");
+    expect(cards[0]!.querySelectorAll("img")).toHaveLength(0);
+
+    const zingScoped = within(cards[1]!);
+    expect(
+      zingScoped.getByText(/Código abierto · open-source/i),
+    ).toBeDefined();
+    expect(zingScoped.getByText("2025")).toBeDefined();
+    expect(zingScoped.getByText("Rust")).toBeDefined();
+    expect(
+      zingScoped
+        .getByRole("link", { name: /Repositorio/i })
+        .getAttribute("href"),
+    ).toBe("https://github.com/000Volk000/zing");
+
+    const vinderScoped = within(cards[2]!);
+    expect(
+      vinderScoped.getByText(/Código abierto · open-source/i),
+    ).toBeDefined();
+    expect(vinderScoped.getByText("2024")).toBeDefined();
+    expect(vinderScoped.getByText("Rust")).toBeDefined();
+    expect(
+      vinderScoped
+        .getByRole("link", { name: /Repositorio/i })
+        .getAttribute("href"),
+    ).toBe("https://github.com/000Volk000/v_inder");
+
+    expect(
+      scoped.queryByRole("button", { name: /Ver todo|Mostrar destacados/i }),
+    ).toBeNull();
+  });
 });
