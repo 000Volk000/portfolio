@@ -415,4 +415,64 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
         .getAttribute("href"),
     ).toBe("https://salmorejo.tech/2026");
   });
+
+  test("renders 01 · Proyectos, 02 · Actividades, and 03 · Trayectoria in exact landmark order below the hero without duplicating SalmorejoTech 2026 in #trayectoria", () => {
+    render(<Home />);
+
+    const heroHeader = screen
+      .getByRole("heading", { level: 1, name: "Darío Martínez Kostyuk" })
+      .closest("header")!;
+    const regions = screen.getAllByRole("region");
+    expect(regions.map((region) => region.getAttribute("id"))).toEqual([
+      "proyectos",
+      "actividades",
+      "trayectoria",
+    ]);
+    expect(regions[0]!.textContent).toContain("01 · Proyectos");
+    expect(regions[1]!.textContent).toContain("02 · Actividades");
+    expect(regions[2]!.textContent).toContain("03 · Trayectoria");
+    expect(
+      Boolean(
+        heroHeader.compareDocumentPosition(regions[0]!) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    ).toBe(true);
+
+    const trajectorySection = screen.getByRole("region", {
+      name: /Trayectoria/i,
+    });
+    expect(trajectorySection.getAttribute("id")).toBe("trayectoria");
+    expect(trajectorySection.textContent).not.toMatch(
+      /\bacademic\b|\bcommunity\b|\bexperience\b|\bMilestones\b/,
+    );
+    expect(trajectorySection.textContent).not.toMatch(/SalmorejoTech/i);
+
+    const scoped = within(trajectorySection);
+    const cards = scoped.getAllByRole("article");
+    expect(cards).toHaveLength(2);
+
+    const titles = cards.map(
+      (card) => within(card).getByRole("heading", { level: 3 }).textContent,
+    );
+    expect(titles).toEqual([
+      "Grado en Ingeniería Informática (Mención en Computación)",
+      "Coordinador (2023–presente) y Secretario (2024–2025)",
+    ]);
+
+    const ucoScoped = within(cards[0]!);
+    expect(ucoScoped.getByText("Formación académica")).toBeDefined();
+    expect(ucoScoped.getByText("Universidad de Córdoba (UCO)")).toBeDefined();
+    expect(ucoScoped.getByText("2023-09 — presente")).toBeDefined();
+
+    const aslScoped = within(cards[1]!);
+    expect(aslScoped.getByText("Comunidad")).toBeDefined();
+    expect(
+      aslScoped.getByText("Aula de Software Libre · Universidad de Córdoba"),
+    ).toBeDefined();
+    expect(aslScoped.getByText("2023-09 — presente")).toBeDefined();
+
+    expect(
+      scoped.queryByRole("button", { name: /Ver todo|Mostrar destacados/i }),
+    ).toBeNull();
+  });
 });

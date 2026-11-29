@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { ActivityCard } from "@/app/_components/activity-card";
+import { MilestoneCard } from "@/app/_components/milestone-card";
 import {
   ArrowUpRightIcon,
   ProjectCard,
@@ -27,6 +28,9 @@ export default function Home() {
   );
   const visibleProjects = projects.filter((project) => project.featured);
   const visibleActivities = activities.filter((activity) => activity.featured);
+  const visibleMilestones = trajectory.milestones.filter(
+    (milestone) => milestone.featured,
+  );
 
   return (
     <div className="min-h-dvh text-foreground">
@@ -222,6 +226,25 @@ export default function Home() {
                     : undefined
                 }
               />
+            ))}
+          </div>
+        </section>
+
+        <section
+          id="trayectoria"
+          aria-labelledby="trayectoria-heading"
+          className="flex flex-col gap-8"
+        >
+          <SectionHeader
+            eyebrow="03 · Trayectoria"
+            title="Trayectoria académica y comunitaria"
+            headingId="trayectoria-heading"
+            description="Etapas sostenidas de formación universitaria, comunidad y experiencia vinculadas a cada proyecto y actividad."
+          />
+
+          <div className="flex flex-col gap-4">
+            {visibleMilestones.map((milestone) => (
+              <MilestoneCard key={milestone.id} milestone={milestone} />
             ))}
           </div>
         </section>
