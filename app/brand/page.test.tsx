@@ -85,6 +85,10 @@ describe("/brand living specimen (Seam 1)", () => {
     expect(
       marqueeTrack!.querySelectorAll("[aria-hidden='true']").length,
     ).toBeGreaterThan(0);
+    const marqueeItems = within(
+      geometryScoped.getByRole("list", { name: "Tecnologías" }),
+    ).getAllByRole("listitem");
+    expect(marqueeItems.length).toBeGreaterThan(0);
 
     const typographySection = screen.getByRole("region", {
       name: /Escala tipográfica fluida/i,

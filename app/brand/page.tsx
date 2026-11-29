@@ -8,6 +8,7 @@ import {
   PROJECT_STATUS_TONES,
   ProjectCard,
 } from "@/app/_components/project-card";
+import { TechnologyMarquee } from "@/app/_components/technology-marquee";
 import { Badge } from "@/components/ui/badge";
 import { BrandMark, BrandMonogram } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -304,41 +305,7 @@ export default function BrandSpecimenPage() {
                 mask: linear-gradient(90deg, transparent, …)
               </code>
             </div>
-            <div className="carousel-fade overflow-hidden py-1">
-              <div className="carousel-track flex w-max items-center">
-                <div className="flex shrink-0 items-center gap-2.5 pr-2.5">
-                  {BRAND_SPECIMEN_PORTFOLIO.technologies.map((tech) => (
-                    <Badge key={tech.id} className="shrink-0">
-                      {tech.name}
-                    </Badge>
-                  ))}
-                  {BRAND_SPECIMEN_PORTFOLIO.technologies.map((tech) => (
-                    <Badge
-                      key={`${tech.id}-repeat`}
-                      aria-hidden="true"
-                      className="shrink-0"
-                    >
-                      {tech.name}
-                    </Badge>
-                  ))}
-                </div>
-                <div
-                  aria-hidden="true"
-                  className="flex shrink-0 items-center gap-2.5 pr-2.5"
-                >
-                  {BRAND_SPECIMEN_PORTFOLIO.technologies.map((tech) => (
-                    <Badge key={`${tech.id}-clone-a`} className="shrink-0">
-                      {tech.name}
-                    </Badge>
-                  ))}
-                  {BRAND_SPECIMEN_PORTFOLIO.technologies.map((tech) => (
-                    <Badge key={`${tech.id}-clone-b`} className="shrink-0">
-                      {tech.name}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <TechnologyMarquee technologies={BRAND_SPECIMEN_PORTFOLIO.technologies} />
           </Surface>
         </section>
 
