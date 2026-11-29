@@ -34,7 +34,7 @@ export default function Home() {
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-6 py-12 sm:px-10 sm:py-16">
         <header
           aria-labelledby="vukio-hero-heading"
-          className="relative isolate flex flex-col justify-between gap-8 overflow-hidden rounded-[36px] border border-border-subtle bg-surface-1 p-6 sm:p-8"
+          className="relative isolate flex flex-col justify-between gap-8 overflow-hidden rounded-[36px] border border-border-subtle bg-surface-1 p-5"
         >
           <HeroAtmosphere />
 
