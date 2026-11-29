@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
+import { PortfolioSections } from "@/app/_components/portfolio-sections";
 import { createPortfolio } from "@/domain/portfolio";
 import { BRAND_SPECIMEN_PORTFOLIO } from "./brand/portfolio-fixture";
 import Home from "./page";
@@ -617,7 +618,9 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     expect(archiveResult.ok).toBe(true);
     if (!archiveResult.ok) return;
 
-    const firstRender = render(<Home portfolio={archiveResult.portfolio} />);
+    const firstRender = render(
+      <PortfolioSections portfolio={archiveResult.portfolio} />,
+    );
 
     const projectsScoped = within(
       screen.getByRole("region", { name: /Proyectos/i }),
@@ -712,15 +715,11 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
         .getAttribute("aria-expanded"),
     ).toBe("true");
 
+    // ADR 0001: expanded sections add no contact channels or extra primary radial.
     const allLinks = Array.from(firstRender.container.querySelectorAll("a"));
     expect(
-      allLinks.filter(
-        (link) => link.getAttribute("href") === "https://linktree.vukio.dev",
-      ),
-    ).toHaveLength(1);
-    expect(
       firstRender.container.querySelectorAll(".bg-accent-radial"),
-    ).toHaveLength(1);
+    ).toHaveLength(0);
     for (const link of allLinks) {
       const href = link.getAttribute("href") ?? "";
       expect(href).not.toMatch(
@@ -741,7 +740,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     expect(allFeaturedResult.ok).toBe(true);
     if (!allFeaturedResult.ok) return;
 
-    render(<Home portfolio={allFeaturedResult.portfolio} />);
+    render(<PortfolioSections portfolio={allFeaturedResult.portfolio} />);
     const allFeaturedActivities = within(
       screen.getByRole("region", { name: /Actividades/i }),
     );

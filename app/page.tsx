@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { HeroAtmosphere } from "@/components/ui/hero-atmosphere";
 import { Navbar } from "@/components/ui/navbar";
 import { Surface, SurfaceInset } from "@/components/ui/surface";
-import type { Portfolio } from "@/domain/portfolio";
 import { loadPortfolio } from "./portfolio-data";
 
 const PORTFOLIO_NAV_ITEMS = [
@@ -15,12 +14,8 @@ const PORTFOLIO_NAV_ITEMS = [
   { label: "Trayectoria", href: "#trayectoria" },
 ] as const;
 
-export default function Home({
-  portfolio: overridePortfolio,
-}: {
-  portfolio?: Portfolio;
-} = {}) {
-  const portfolio = overridePortfolio ?? loadPortfolio();
+export default function Home() {
+  const portfolio = loadPortfolio();
   const { vukio, technologies } = portfolio;
 
   return (
