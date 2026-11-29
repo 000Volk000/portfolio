@@ -114,6 +114,14 @@ export type PortfolioValidationResult =
   | { readonly ok: true; readonly portfolio: Portfolio }
   | { readonly ok: false; readonly errors: readonly string[] };
 
+export interface PortfolioCsvInput {
+  readonly profile: string;
+  readonly technologies: string;
+  readonly projects: string;
+  readonly activities: string;
+  readonly milestones: string;
+}
+
 function deepFreeze<T extends object>(value: T): T {
   for (const nested of Object.values(value)) {
     if (
@@ -560,4 +568,437 @@ export function createPortfolio(input: Portfolio): PortfolioValidationResult {
     ok: true,
     portfolio: deepFreeze(structuredClone(input)),
   };
+}
+
+const PROFILE_CSV_COLUMNS = [
+  "fullName",
+  "alias",
+  "domain",
+  "headline",
+  "bio",
+  "location",
+  "cvUrl",
+  "portraitSrc",
+  "portraitAlt",
+] as const;
+
+const TECHNOLOGIES_CSV_COLUMNS = ["id", "name"] as const;
+
+const PROJECTS_CSV_COLUMNS = [
+  "id",
+  "title",
+  "summary",
+  "status",
+  "startDate",
+  "endDate",
+  "technologyIds",
+  "milestoneId",
+  "repositoryUrl",
+  "documentationUrl",
+  "deploymentUrl",
+  "featured",
+] as const;
+
+const ACTIVITIES_CSV_COLUMNS = [
+  "id",
+  "title",
+  "role",
+  "organization",
+  "startDate",
+  "endDate",
+  "summary",
+  "imageSrc",
+  "imageAlt",
+  "url",
+  "milestoneId",
+  "technologyIds",
+  "featured",
+] as const;
+
+const MILESTONES_CSV_COLUMNS = [
+  "id",
+  "title",
+  "organization",
+  "category",
+  "startDate",
+  "endDate",
+  "summary",
+  "featured",
+] as const;
+
+interface RawCsvRow {
+  readonly cells: readonly string[];
+  readonly hadQuotes: boolean;
+}
+
+function parseCsvRecords(
+  source: string,
+  tableName: string,
+  errors: string[],
+): string[][] | null {
+  const text = source.startsWith("\uFEFF") ? source.slice(1) : source;
+  if (text.trim().length === 0) {
+    errors.push(`${tableName} CSV is empty (missing header row).`);
+    return null;
+  }
+
+  const rows: RawCsvRow[] = [];
+  let currentCells: string[] = [];
+  let field = "";
+  let atFieldStart = true;
+  let inQuotes = false;
+  let justClosedQuote = false;
+  let rowHadQuotes = false;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i]!;
+
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+          justClosedQuote = true;
+        }
+      } else {
+        field += ch;
+      }
+      continue;
+    }
+
+    if (justClosedQuote) {
+      if (ch === ",") {
+        currentCells.push(field);
+        field = "";
+        atFieldStart = true;
+        justClosedQuote = false;
+        continue;
+      }
+      if (ch === "\r" || ch === "\n") {
+        if (ch === "\r" && text[i + 1] === "\n") {
+          i += 1;
+        }
+        currentCells.push(field);
+        rows.push({ cells: currentCells, hadQuotes: rowHadQuotes });
+        currentCells = [];
+        field = "";
+        atFieldStart = true;
+        justClosedQuote = false;
+        rowHadQuotes = false;
+        continue;
+      }
+      errors.push(
+        `${tableName} CSV has unexpected characters after closing quote.`,
+      );
+      return null;
+    }
+
+    if (atFieldStart && ch === '"') {
+      inQuotes = true;
+      atFieldStart = false;
+      rowHadQuotes = true;
+      continue;
+    }
+
+    if (ch === '"') {
+      errors.push(
+        `${tableName} CSV has an unexpected quote inside an unquoted field.`,
+      );
+      return null;
+    }
+
+    if (ch === ",") {
+      currentCells.push(field);
+      field = "";
+      atFieldStart = true;
+      continue;
+    }
+
+    if (ch === "\r" || ch === "\n") {
+      if (ch === "\r" && text[i + 1] === "\n") {
+        i += 1;
+      }
+      currentCells.push(field);
+      rows.push({ cells: currentCells, hadQuotes: rowHadQuotes });
+      currentCells = [];
+      field = "";
+      atFieldStart = true;
+      rowHadQuotes = false;
+      continue;
+    }
+
+    field += ch;
+    atFieldStart = false;
+  }
+
+  if (inQuotes) {
+    errors.push(`${tableName} CSV has an unclosed quoted field.`);
+    return null;
+  }
+
+  if (currentCells.length > 0 || !atFieldStart || justClosedQuote) {
+    currentCells.push(field);
+    rows.push({ cells: currentCells, hadQuotes: rowHadQuotes });
+  }
+
+  while (
+    rows.length > 0 &&
+    !rows[rows.length - 1]!.hadQuotes &&
+    rows[rows.length - 1]!.cells.length === 1 &&
+    rows[rows.length - 1]!.cells[0]!.trim() === ""
+  ) {
+    rows.pop();
+  }
+
+  return rows.map((row) => [...row.cells]);
+}
+
+function parseCsvTable<TColumn extends string>(
+  source: string,
+  tableName: string,
+  expectedColumns: readonly TColumn[],
+  errors: string[],
+): Record<TColumn, string>[] | null {
+  const records = parseCsvRecords(source, tableName, errors);
+  if (records === null || records.length === 0) {
+    return null;
+  }
+
+  const header = records[0]!.map((col) => col.trim());
+  const expectedSet = new Set<string>(expectedColumns);
+  const indexByColumn = new Map<TColumn, number>();
+
+  if (header.length !== expectedColumns.length) {
+    errors.push(
+      `${tableName} CSV header must contain columns: ${expectedColumns.join(", ")}.`,
+    );
+    return null;
+  }
+
+  for (let colIdx = 0; colIdx < header.length; colIdx += 1) {
+    const colName = header[colIdx]!;
+    if (
+      !expectedSet.has(colName) ||
+      indexByColumn.has(colName as TColumn)
+    ) {
+      errors.push(
+        `${tableName} CSV header must contain exact unique columns: ${expectedColumns.join(", ")}.`,
+      );
+      return null;
+    }
+    indexByColumn.set(colName as TColumn, colIdx);
+  }
+
+  const mappedRows: Record<TColumn, string>[] = [];
+  for (let rowIdx = 1; rowIdx < records.length; rowIdx += 1) {
+    const record = records[rowIdx]!;
+    if (record.length !== header.length) {
+      errors.push(
+        `${tableName} CSV row ${rowIdx + 1} has ${record.length} columns, expected ${header.length}.`,
+      );
+      continue;
+    }
+
+    const mapped = {} as Record<TColumn, string>;
+    for (const col of expectedColumns) {
+      mapped[col] = record[indexByColumn.get(col)!]!;
+    }
+    mappedRows.push(mapped);
+  }
+
+  return mappedRows;
+}
+
+function optionalCsvField(value: string): string | undefined {
+  return value === "" ? undefined : value;
+}
+
+function parseFeaturedFlag(
+  raw: string,
+  entityLabel: string,
+  id: string,
+  errors: string[],
+): boolean {
+  const normalized = raw.trim();
+  if (normalized === "true") return true;
+  if (normalized === "false") return false;
+  errors.push(
+    `${entityLabel} "${id}" requires featured to be strictly "true" or "false" (received "${raw}").`,
+  );
+  return false;
+}
+
+function parsePipeIds(
+  raw: string,
+  entityLabel: string,
+  id: string,
+  errors: string[],
+): string[] {
+  if (raw.trim() === "") return [];
+  const parts = raw.split("|").map((part) => part.trim());
+  if (parts.some((part) => part === "")) {
+    errors.push(
+      `${entityLabel} "${id}" has an empty segment in technologyIds "${raw}".`,
+    );
+    return [];
+  }
+  return parts;
+}
+
+export function createPortfolioFromCsv(
+  input: PortfolioCsvInput,
+): PortfolioValidationResult {
+  const csvErrors: string[] = [];
+
+  const profileRows = parseCsvTable(
+    input.profile,
+    "profile",
+    PROFILE_CSV_COLUMNS,
+    csvErrors,
+  );
+  const technologyRows = parseCsvTable(
+    input.technologies,
+    "technologies",
+    TECHNOLOGIES_CSV_COLUMNS,
+    csvErrors,
+  );
+  const projectRows = parseCsvTable(
+    input.projects,
+    "projects",
+    PROJECTS_CSV_COLUMNS,
+    csvErrors,
+  );
+  const activityRows = parseCsvTable(
+    input.activities,
+    "activities",
+    ACTIVITIES_CSV_COLUMNS,
+    csvErrors,
+  );
+  const milestoneRows = parseCsvTable(
+    input.milestones,
+    "milestones",
+    MILESTONES_CSV_COLUMNS,
+    csvErrors,
+  );
+
+  if (profileRows !== null && profileRows.length !== 1) {
+    csvErrors.push(
+      `profile CSV must contain exactly 1 data row (received ${profileRows.length}).`,
+    );
+  }
+
+  if (
+    profileRows === null ||
+    profileRows.length !== 1 ||
+    technologyRows === null ||
+    projectRows === null ||
+    activityRows === null ||
+    milestoneRows === null
+  ) {
+    return { ok: false, errors: Object.freeze(csvErrors) };
+  }
+
+  const profile = profileRows[0]!;
+  const technologies: Technology[] = technologyRows.map((row) => ({
+    id: row.id.trim(),
+    name: row.name.trim(),
+  }));
+
+  const milestones: Milestone[] = milestoneRows.map((row) => ({
+    id: row.id.trim(),
+    title: row.title,
+    organization: row.organization,
+    category: row.category.trim() as MilestoneCategory,
+    startDate: row.startDate.trim(),
+    endDate: optionalCsvField(row.endDate.trim()),
+    summary: row.summary,
+    featured: parseFeaturedFlag(
+      row.featured,
+      "Milestone",
+      row.id.trim(),
+      csvErrors,
+    ),
+  }));
+
+  const activities: Activity[] = activityRows.map((row) => ({
+    id: row.id.trim(),
+    title: row.title,
+    role: row.role,
+    organization: row.organization,
+    startDate: row.startDate.trim(),
+    endDate: optionalCsvField(row.endDate.trim()),
+    summary: row.summary,
+    imageSrc: optionalCsvField(row.imageSrc),
+    imageAlt: optionalCsvField(row.imageAlt),
+    url: optionalCsvField(row.url),
+    milestoneId: optionalCsvField(row.milestoneId.trim()),
+    technologyIds: parsePipeIds(
+      row.technologyIds,
+      "Activity",
+      row.id.trim(),
+      csvErrors,
+    ),
+    featured: parseFeaturedFlag(
+      row.featured,
+      "Activity",
+      row.id.trim(),
+      csvErrors,
+    ),
+  }));
+
+  const projects: Project[] = projectRows.map((row) => ({
+    id: row.id.trim(),
+    title: row.title,
+    summary: row.summary,
+    status: row.status.trim() as ProjectStatus,
+    startDate: row.startDate.trim(),
+    endDate: optionalCsvField(row.endDate.trim()),
+    technologyIds: parsePipeIds(
+      row.technologyIds,
+      "Project",
+      row.id.trim(),
+      csvErrors,
+    ),
+    milestoneId: optionalCsvField(row.milestoneId.trim()),
+    links: {
+      repositoryUrl: optionalCsvField(row.repositoryUrl),
+      documentationUrl: optionalCsvField(row.documentationUrl),
+      deploymentUrl: optionalCsvField(row.deploymentUrl),
+    },
+    featured: parseFeaturedFlag(
+      row.featured,
+      "Project",
+      row.id.trim(),
+      csvErrors,
+    ),
+  }));
+
+  const domainResult = createPortfolio({
+    vukio: {
+      fullName: profile.fullName,
+      alias: profile.alias,
+      domain: profile.domain,
+      headline: profile.headline,
+      bio: profile.bio,
+      location: profile.location,
+      cvUrl: profile.cvUrl,
+      portraitSrc: profile.portraitSrc,
+      portraitAlt: profile.portraitAlt,
+    },
+    technologies,
+    trajectory: { milestones },
+    activities,
+    projects,
+  });
+
+  if (csvErrors.length > 0) {
+    const mergedErrors = domainResult.ok
+      ? csvErrors
+      : [...csvErrors, ...domainResult.errors];
+    return { ok: false, errors: Object.freeze(mergedErrors) };
+  }
+
+  return domainResult;
 }

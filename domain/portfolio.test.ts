@@ -1,6 +1,11 @@
 import { describe, expect, test } from "vitest";
 import * as portfolioModule from "./portfolio";
-import { createPortfolio, formatPeriod, type Portfolio } from "./portfolio";
+import {
+  createPortfolio,
+  createPortfolioFromCsv,
+  formatPeriod,
+  type Portfolio,
+} from "./portfolio";
 
 const VALID_PORTFOLIO_INPUT: Portfolio = {
   vukio: {
@@ -703,5 +708,90 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
         },
       }).ok,
     ).toBe(false);
+  });
+
+  test("parses five RFC 4180 CSV tables with quoted commas, escaped quotes, embedded newlines, CRLF/LF endings, header mapping, and pipe-separated Technology lists into an immutable Portfolio", () => {
+    const result = createPortfolioFromCsv({
+      profile: [
+        "\uFEFFalias,fullName,domain,headline,bio,location,cvUrl,portraitSrc,portraitAlt",
+        '"Vukio",Darío Martínez Kostyuk,vukio.dev,"Ingeniería, Rust y K8s","Desarrollo en ""Rust"" multiplataforma,\r\nautoalojamiento bare-metal y cloud.","Córdoba, España",/darioMartinezKostyukCV.pdf,/dario-asl.jpg,Retrato de Darío',
+        "",
+      ].join("\r\n"),
+      technologies: "name,id\nRust,rust\nKubernetes,kubernetes\nLinux,linux\n\n",
+      milestones: [
+        "id,title,organization,category,startDate,endDate,summary,featured",
+        'uco-cs,"Grado en Ingeniería Informática","Universidad de Córdoba (UCO)",academic,2023-09,ongoing,"Algoritmia, sistemas y redes.",true',
+      ].join("\n"),
+      activities: [
+        "id,title,role,organization,startDate,endDate,summary,imageSrc,imageAlt,url,milestoneId,technologyIds,featured",
+        'talleres-asl,Talleres de Linux,Coordinador,Aula de Software Libre,2023-09,ongoing,"Talleres de ""Linux"", contenedores\ny redes.",/dario-asl.jpg,Darío en el Aula,https://www.uco.es/aulasoftwarelibre,uco-cs,linux|kubernetes,true',
+        "salmorejotech-2026,SalmorejoTech 2026,Coordinador general,SalmorejoTech,2026,,Coordinación integral del congreso.,,,https://salmorejo.tech/2026,,,false",
+      ].join("\r\n"),
+      projects: [
+        "id,title,summary,status,startDate,endDate,technologyIds,milestoneId,repositoryUrl,documentationUrl,deploymentUrl,featured",
+        "k3s-homelab,K3s Homelab,Clúster bare-metal autoalojado.,self-hosted,2025,ongoing,kubernetes|linux,uco-cs,https://github.com/000Volk000/k3sAndRpiSetup,,,true",
+        "zing,Zing,TUI en Rust para hilorama.,open-source,2025,,rust,,https://github.com/000Volk000/zing,,,false",
+      ].join("\n"),
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(Object.isFrozen(result.portfolio)).toBe(true);
+    expect(result.portfolio.vukio).toEqual({
+      fullName: "Darío Martínez Kostyuk",
+      alias: "Vukio",
+      domain: "vukio.dev",
+      headline: "Ingeniería, Rust y K8s",
+      bio: 'Desarrollo en "Rust" multiplataforma,\r\nautoalojamiento bare-metal y cloud.',
+      location: "Córdoba, España",
+      cvUrl: "/darioMartinezKostyukCV.pdf",
+      portraitSrc: "/dario-asl.jpg",
+      portraitAlt: "Retrato de Darío",
+    });
+
+    expect(result.portfolio.technologies).toEqual([
+      { id: "rust", name: "Rust" },
+      { id: "kubernetes", name: "Kubernetes" },
+      { id: "linux", name: "Linux" },
+    ]);
+
+    expect(result.portfolio.activities[0]).toMatchObject({
+      id: "talleres-asl",
+      endDate: "ongoing",
+      summary: 'Talleres de "Linux", contenedores\ny redes.',
+      imageSrc: "/dario-asl.jpg",
+      imageAlt: "Darío en el Aula",
+      milestoneId: "uco-cs",
+      technologyIds: ["linux", "kubernetes"],
+      featured: true,
+    });
+    expect(result.portfolio.activities[1]).toEqual({
+      id: "salmorejotech-2026",
+      title: "SalmorejoTech 2026",
+      role: "Coordinador general",
+      organization: "SalmorejoTech",
+      startDate: "2026",
+      endDate: undefined,
+      summary: "Coordinación integral del congreso.",
+      imageSrc: undefined,
+      imageAlt: undefined,
+      url: "https://salmorejo.tech/2026",
+      milestoneId: undefined,
+      technologyIds: [],
+      featured: false,
+    });
+
+    expect(result.portfolio.projects[0]?.technologyIds).toEqual([
+      "kubernetes",
+      "linux",
+    ]);
+    expect(result.portfolio.projects[0]?.links).toEqual({
+      repositoryUrl: "https://github.com/000Volk000/k3sAndRpiSetup",
+      documentationUrl: undefined,
+      deploymentUrl: undefined,
+    });
+    expect(result.portfolio.projects[1]?.featured).toBe(false);
+    expect(result.portfolio.projects[1]?.milestoneId).toBeUndefined();
   });
 });
