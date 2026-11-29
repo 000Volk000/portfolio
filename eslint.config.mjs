@@ -20,6 +20,12 @@ const eslintConfig = defineConfig([
         "error",
         {
           paths: [
+            { name: "fs", message: "Domain must stay free of filesystem I/O (ADR 0002, ADR 0003)." },
+            { name: "node:fs", message: "Domain must stay free of filesystem I/O (ADR 0002, ADR 0003)." },
+            { name: "fs/promises", message: "Domain must stay free of filesystem I/O (ADR 0002, ADR 0003)." },
+            { name: "node:fs/promises", message: "Domain must stay free of filesystem I/O (ADR 0002, ADR 0003)." },
+            { name: "path", message: "Domain must stay free of Node path modules (ADR 0002, ADR 0003)." },
+            { name: "node:path", message: "Domain must stay free of Node path modules (ADR 0002, ADR 0003)." },
             { name: "react", message: "Domain must stay framework-free (ADR 0002)." },
             { name: "react-dom", message: "Domain must stay framework-free (ADR 0002)." },
             { name: "next", message: "Domain must stay framework-free (ADR 0002)." },
