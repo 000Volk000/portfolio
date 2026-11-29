@@ -43,10 +43,16 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       "https://github.com/000Volk000/v_inder",
     ]);
 
+    expect(portfolio.activities).toHaveLength(2);
+    expect(
+      portfolio.activities.some((a) => /secretar/i.test(`${a.id} ${a.title} ${a.role}`)),
+    ).toBe(false);
+
     const aslActivity = portfolio.activities.find((a) =>
       /Aula de Software Libre/i.test(a.organization),
     );
     expect(aslActivity?.imageSrc).toBe("/dario-asl.jpg");
+    expect(aslActivity?.milestoneId).toBe("aula-software-libre-coordinador");
     expect(aslActivity?.featured).toBe(true);
 
     const salmorejoActivity = portfolio.activities.find((a) =>
@@ -58,17 +64,37 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     expect(salmorejoActivity?.endDate).toBeUndefined();
     expect(salmorejoActivity?.featured).toBe(true);
 
-    expect(portfolio.activities.some((a) => a.featured === false)).toBe(true);
-
-    const milestoneOrgs = portfolio.trajectory.milestones.map(
-      (m) => m.organization,
-    );
     expect(
-      milestoneOrgs.some((org) => /Universidad de Córdoba/i.test(org)),
-    ).toBe(true);
-    expect(
-      milestoneOrgs.some((org) => /Aula de Software Libre/i.test(org)),
-    ).toBe(true);
+      portfolio.trajectory.milestones.map((m) => ({
+        id: m.id,
+        category: m.category,
+        startDate: m.startDate,
+        endDate: m.endDate,
+        featured: m.featured,
+      })),
+    ).toEqual([
+      {
+        id: "uco-ingenieria-informatica",
+        category: "academic",
+        startDate: "2023-09",
+        endDate: "ongoing",
+        featured: true,
+      },
+      {
+        id: "aula-software-libre-coordinador",
+        category: "community",
+        startDate: "2023-09",
+        endDate: "ongoing",
+        featured: true,
+      },
+      {
+        id: "aula-software-libre-secretario",
+        category: "community",
+        startDate: "2024-09",
+        endDate: "2025-06",
+        featured: true,
+      },
+    ]);
     expect(
       portfolio.trajectory.milestones.some((m) =>
         /SalmorejoTech/i.test(`${m.title} ${m.organization}`),
@@ -382,9 +408,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       0,
     );
     expect(
-      aslScoped.getByText(
-        /Hito: Coordinador \(2023–presente\) y Secretario \(2024–2025\)/i,
-      ),
+      aslScoped.getByText(/Hito: Coordinador del Aula de Software Libre/i),
     ).toBeDefined();
     for (const techName of ["Linux", "Kubernetes", "Docker"]) {
       expect(aslScoped.getByText(techName)).toBeDefined();
@@ -450,14 +474,15 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
 
     const scoped = within(trajectorySection);
     const cards = scoped.getAllByRole("article");
-    expect(cards).toHaveLength(2);
+    expect(cards).toHaveLength(3);
 
     const titles = cards.map(
       (card) => within(card).getByRole("heading", { level: 3 }).textContent,
     );
     expect(titles).toEqual([
       "Grado en Ingeniería Informática (Mención en Computación)",
-      "Coordinador (2023–presente) y Secretario (2024–2025)",
+      "Coordinador del Aula de Software Libre",
+      "Secretario del Aula de Software Libre",
     ]);
 
     const ucoScoped = within(cards[0]!);
@@ -465,97 +490,34 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     expect(ucoScoped.getByText("Universidad de Córdoba (UCO)")).toBeDefined();
     expect(ucoScoped.getByText("2023-09 — presente")).toBeDefined();
 
-    const aslScoped = within(cards[1]!);
-    expect(aslScoped.getByText("Comunidad")).toBeDefined();
+    const aslCoordinatorScoped = within(cards[1]!);
+    expect(aslCoordinatorScoped.getByText("Comunidad")).toBeDefined();
     expect(
-      aslScoped.getByText("Aula de Software Libre · Universidad de Córdoba"),
+      aslCoordinatorScoped.getByText(
+        "Aula de Software Libre · Universidad de Córdoba",
+      ),
     ).toBeDefined();
-    expect(aslScoped.getByText("2023-09 — presente")).toBeDefined();
+    expect(aslCoordinatorScoped.getByText("2023-09 — presente")).toBeDefined();
 
+    const aslSecretaryScoped = within(cards[2]!);
+    expect(aslSecretaryScoped.getByText("Comunidad")).toBeDefined();
     expect(
-      scoped.queryByRole("button", { name: /Ver todo|Mostrar destacados/i }),
-    ).toBeNull();
-  });
-
-  test("expands non-featured CSV Activities inline via Ver todo (3) / Mostrar destacados while preserving ADR 0001 channel rules", () => {
-    const { container } = render(<Home />);
-
-    const projectsSection = screen.getByRole("region", { name: /Proyectos/i });
-    const activitiesSection = screen.getByRole("region", {
-      name: /Actividades/i,
-    });
-    const trajectorySection = screen.getByRole("region", {
-      name: /Trayectoria/i,
-    });
-
-    expect(within(projectsSection).queryByRole("button")).toBeNull();
-    expect(within(trajectorySection).queryByRole("button")).toBeNull();
-
-    const scopedActivities = within(activitiesSection);
-    const toggleBtn = scopedActivities.getByRole("button", {
-      name: "Ver todo (3)",
-    });
-    expect(toggleBtn.getAttribute("type")).toBe("button");
-    expect(toggleBtn.getAttribute("aria-expanded")).toBe("false");
-    expect(toggleBtn.querySelector(".bg-accent-radial")).toBeNull();
-
-    fireEvent.click(toggleBtn);
-
-    const collapseBtn = scopedActivities.getByRole("button", {
-      name: "Mostrar destacados",
-    });
-    expect(collapseBtn.getAttribute("type")).toBe("button");
-    expect(collapseBtn.getAttribute("aria-expanded")).toBe("true");
-
-    const expandedCards = scopedActivities.getAllByRole("article");
-    expect(expandedCards).toHaveLength(3);
-    expect(
-      expandedCards.map(
-        (card) => within(card).getByRole("heading", { level: 3 }).textContent,
+      aslSecretaryScoped.getByText(
+        "Aula de Software Libre · Universidad de Córdoba",
       ),
-    ).toEqual([
-      "Talleres de Linux y autoalojamiento",
-      "SalmorejoTech 2026",
-      "Secretaría y gestión académica",
-    ]);
-    expect(
-      expandedCards.map((card) => card.getAttribute("data-media-side")),
-    ).toEqual(["left", "right", "left"]);
+    ).toBeDefined();
+    expect(aslSecretaryScoped.getByText("2024-09 — 2025-06")).toBeDefined();
 
-    const archivedScoped = within(expandedCards[2]!);
-    expect(archivedScoped.getByText("Secretario")).toBeDefined();
-    expect(
-      archivedScoped.getAllByText("2024-09 — 2025-06").length,
-    ).toBeGreaterThan(0);
-    expect(archivedScoped.getByText("Linux")).toBeDefined();
-    expect(expandedCards[2]!.querySelectorAll("img")).toHaveLength(0);
-
-    const allLinks = Array.from(container.querySelectorAll("a"));
-    expect(
-      allLinks.filter(
-        (link) => link.getAttribute("href") === "https://linktree.vukio.dev",
-      ),
-    ).toHaveLength(1);
-    expect(container.querySelectorAll(".bg-accent-radial")).toHaveLength(1);
-    for (const link of allLinks) {
-      const href = link.getAttribute("href") ?? "";
-      expect(href).not.toMatch(
-        /^mailto:|^tel:|linkedin\.com|x\.com|twitter\.com|bsky\.app/i,
-      );
-      expect(href).not.toMatch(/^https?:\/\/(www\.)?github\.com\/[^/]+\/?$/i);
+    for (const region of regions) {
+      expect(
+        within(region).queryByRole("button", {
+          name: /Ver todo|Mostrar destacados/i,
+        }),
+      ).toBeNull();
     }
-
-    fireEvent.click(collapseBtn);
-
-    expect(
-      scopedActivities
-        .getByRole("button", { name: "Ver todo (3)" })
-        .getAttribute("aria-expanded"),
-    ).toBe("false");
-    expect(scopedActivities.getAllByRole("article")).toHaveLength(2);
   });
 
-  test("supports inline Ver todo (N) disclosure across all three sections, recomputes visible Activity alternation when a mid-sequence item expands, and omits the toggle when all Activities are featured", () => {
+  test("supports inline Ver todo (N) disclosure across all three sections, recomputes visible Activity alternation when a mid-sequence item expands, preserves ADR 0001 channel rules, and omits the toggle when all items are featured", () => {
     const base = loadPortfolio();
     const archiveResult = createPortfolio({
       vukio: base.vukio,
@@ -749,6 +711,23 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
         .getByRole("button", { name: "Mostrar destacados" })
         .getAttribute("aria-expanded"),
     ).toBe("true");
+
+    const allLinks = Array.from(firstRender.container.querySelectorAll("a"));
+    expect(
+      allLinks.filter(
+        (link) => link.getAttribute("href") === "https://linktree.vukio.dev",
+      ),
+    ).toHaveLength(1);
+    expect(
+      firstRender.container.querySelectorAll(".bg-accent-radial"),
+    ).toHaveLength(1);
+    for (const link of allLinks) {
+      const href = link.getAttribute("href") ?? "";
+      expect(href).not.toMatch(
+        /^mailto:|^tel:|linkedin\.com|x\.com|twitter\.com|bsky\.app/i,
+      );
+      expect(href).not.toMatch(/^https?:\/\/(www\.)?github\.com\/[^/]+\/?$/i);
+    }
 
     firstRender.unmount();
 
