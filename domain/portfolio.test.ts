@@ -65,7 +65,6 @@ const VALID_PORTFOLIO_INPUT: Portfolio = {
       summary:
         "Dirección general, planificación estratégica y coordinación de equipos del congreso.",
       url: "https://salmorejo.tech/2026",
-      technologyIds: [],
       featured: false,
     },
   ],
@@ -352,9 +351,23 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
       expect(
         Object.isFrozen(validResult.portfolio.activities[0]?.technologyIds),
       ).toBe(true);
-      expect(validResult.portfolio.activities[1]?.technologyIds).toEqual([]);
+      expect(
+        validResult.portfolio.activities[1]?.technologyIds,
+      ).toBeUndefined();
       expect(validResult.portfolio.activities[1]?.imageSrc).toBeUndefined();
     }
+
+    const emptyTechArrayResult = createPortfolio({
+      ...VALID_PORTFOLIO_INPUT,
+      activities: [
+        VALID_PORTFOLIO_INPUT.activities[0]!,
+        {
+          ...VALID_PORTFOLIO_INPUT.activities[1]!,
+          technologyIds: [],
+        },
+      ],
+    });
+    expect(emptyTechArrayResult.ok).toBe(true);
 
     for (const field of [
       "id",

@@ -97,7 +97,6 @@ const validatedSpecimenPortfolio = createPortfolio({
       summary:
         "Dirección integral de la edición anual del congreso tecnológico en Córdoba, liderazgo de equipos de trabajo y planificación estratégica del evento.",
       url: "https://salmorejo.tech/2026",
-      technologyIds: [],
       featured: true,
     },
     {

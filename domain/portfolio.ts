@@ -73,7 +73,7 @@ export interface Activity {
   readonly imageAlt?: string;
   readonly url?: string;
   readonly milestoneId?: MilestoneId;
-  readonly technologyIds: readonly TechnologyId[];
+  readonly technologyIds?: readonly TechnologyId[];
   readonly featured: boolean;
 }
 
@@ -466,7 +466,7 @@ export function createPortfolio(input: Portfolio): PortfolioValidationResult {
       );
     }
 
-    for (const techId of activity.technologyIds) {
+    for (const techId of activity.technologyIds ?? []) {
       if (!technologyIds.has(techId)) {
         errors.push(
           `Activity "${activity.id}" references unknown Technology "${techId}".`,

@@ -19,10 +19,6 @@ export interface ActivityCardProps {
   readonly linkedMilestone?: Milestone;
 }
 
-/**
- * Concentric Activity card (28px - 16px = 12px) alternating 16:10 media left/right on md+
- * while stacking media above copy on narrow viewports.
- */
 export function ActivityCard({
   activity,
   index,
@@ -31,13 +27,14 @@ export function ActivityCard({
 }: ActivityCardProps) {
   const mediaSide = index % 2 === 0 ? "left" : "right";
   const periodLabel = formatPeriod(activity.startDate, activity.endDate);
+  const technologyIds = activity.technologyIds ?? [];
   const gridColsClass =
     mediaSide === "left"
       ? "md:grid-cols-[minmax(0,9fr)_minmax(0,11fr)]"
       : "md:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]";
   const mediaOrderClass = mediaSide === "left" ? "md:order-1" : "md:order-2";
   const copyOrderClass = mediaSide === "left" ? "md:order-2" : "md:order-1";
-  const hasFooter = activity.technologyIds.length > 0 || Boolean(activity.url);
+  const hasFooter = technologyIds.length > 0 || Boolean(activity.url);
 
   return (
     <Surface
@@ -124,9 +121,9 @@ export function ActivityCard({
 
           {hasFooter ? (
             <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border-subtle pt-3.5">
-              {activity.technologyIds.length > 0 ? (
+              {technologyIds.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5">
-                  {activity.technologyIds.map((techId) => {
+                  {technologyIds.map((techId) => {
                     const tech = technologyById.get(techId);
                     return (
                       <Badge key={techId}>{tech ? tech.name : techId}</Badge>
