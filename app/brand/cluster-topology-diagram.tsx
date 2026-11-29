@@ -1,19 +1,4 @@
-export function ArrowUpRightIcon() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      stroke="currentColor"
-      strokeWidth={1.85}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-3.5 shrink-0"
-    >
-      <path d="M4.5 11.5L11.5 4.5M6 4.5H11.5V10" />
-    </svg>
-  );
-}
+export { ArrowUpRightIcon } from "@/app/_components/project-card";
 
 export function ClusterTopologyDiagram({ alt }: { alt: string }) {
   return (

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ActivityCard } from "@/app/_components/activity-card";
+import { MilestoneCard } from "@/app/_components/milestone-card";
+import { ProjectCard } from "@/app/_components/project-card";
 import { Badge } from "@/components/ui/badge";
 import { BrandMark, BrandMonogram } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -9,7 +11,6 @@ import { Navbar } from "@/components/ui/navbar";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Surface, SurfaceInset } from "@/components/ui/surface";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { formatPeriod } from "@/domain/portfolio";
 import {
   ArrowUpRightIcon,
   ClusterTopologyDiagram,
@@ -18,7 +19,6 @@ import { BRAND_SPECIMEN_PORTFOLIO } from "./portfolio-fixture";
 import {
   BADGE_STATUS_SPECIMENS,
   BRAND_RAMP,
-  MILESTONE_CATEGORY_LABELS,
   NESTED_GEOMETRY_EXAMPLES,
   PROJECT_STATUS_LABELS,
   PROJECT_STATUS_TONES,
@@ -569,111 +569,23 @@ export default function BrandSpecimenPage() {
           </Surface>
 
           <div className="grid gap-5 md:grid-cols-2">
-            {BRAND_SPECIMEN_PORTFOLIO.projects.map((project) => {
-              const linkedMilestone = project.milestoneId
-                ? milestoneById.get(project.milestoneId)
-                : undefined;
-              const resourceLinks = [
-                project.links.repositoryUrl
-                  ? { label: "Repositorio", href: project.links.repositoryUrl }
-                  : null,
-                project.links.documentationUrl
-                  ? {
-                      label: "Documentación",
-                      href: project.links.documentationUrl,
-                    }
-                  : null,
-                project.links.deploymentUrl
-                  ? { label: "Despliegue", href: project.links.deploymentUrl }
-                  : null,
-              ].filter(
-                (entry): entry is { label: string; href: string } =>
-                  entry !== null,
-              );
-
-              return (
-                <Surface
-                  key={project.id}
-                  as="article"
-                  elevation={1}
-                  radius={28}
-                  padding={20}
-                  className="flex flex-col justify-between gap-5"
-                >
-                  <div className="flex flex-col gap-3.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Badge tone={PROJECT_STATUS_TONES[project.status]}>
-                        {PROJECT_STATUS_LABELS[project.status]}
-                      </Badge>
-                      <span className="font-mono text-xs text-muted">
-                        {formatPeriod(project.startDate, project.endDate)}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      <h3
-                        className="font-sans font-bold tracking-tight text-foreground"
-                        style={{ fontSize: "var(--text-h3)", lineHeight: 1.25 }}
-                      >
-                        {project.title}
-                      </h3>
-                      <p
-                        className="text-sm text-foreground-secondary"
-                        style={{ lineHeight: 1.6 }}
-                      >
-                        {project.summary}
-                      </p>
-                    </div>
-
-                    {linkedMilestone ? (
-                      <p className="font-mono text-xs text-accent">
-                        Origen: {linkedMilestone.organization}
-                      </p>
-                    ) : null}
-
-                    {project.diagram ? (
-                      <SurfaceInset className="overflow-hidden border border-border-subtle bg-surface-2">
-                        <figure className="flex flex-col">
-                          <ClusterTopologyDiagram alt={project.diagram.alt} />
-                          <figcaption className="border-t border-border-subtle bg-surface-2 px-3 py-2 font-mono text-[11px] text-muted">
-                            {project.diagram.caption}
-                          </figcaption>
-                        </figure>
-                      </SurfaceInset>
-                    ) : null}
-                  </div>
-
-                  <div className="flex flex-col gap-3 border-t border-border-subtle pt-3.5">
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.technologyIds.map((techId) => {
-                        const tech = technologyById.get(techId);
-                        return (
-                          <Badge key={techId}>{tech ? tech.name : techId}</Badge>
-                        );
-                      })}
-                    </div>
-
-                    {resourceLinks.length > 0 ? (
-                      <div className="flex flex-wrap items-center gap-2">
-                        {resourceLinks.map((link) => (
-                          <Button
-                            key={link.label}
-                            variant="secondary"
-                            href={link.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-3 py-1.5 text-xs"
-                          >
-                            <span>{link.label}</span>
-                            <ArrowUpRightIcon />
-                          </Button>
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
-                </Surface>
-              );
-            })}
+            {BRAND_SPECIMEN_PORTFOLIO.projects.map((project) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                technologyById={technologyById}
+                linkedMilestone={
+                  project.milestoneId
+                    ? milestoneById.get(project.milestoneId)
+                    : undefined
+                }
+                diagramVisual={
+                  project.diagram ? (
+                    <ClusterTopologyDiagram alt={project.diagram.alt} />
+                  ) : undefined
+                }
+              />
+            ))}
           </div>
         </section>
 
@@ -690,50 +602,9 @@ export default function BrandSpecimenPage() {
           />
 
           <div className="flex flex-col gap-4">
-            {BRAND_SPECIMEN_PORTFOLIO.trajectory.milestones.map((milestone) => {
-              const periodLabel = formatPeriod(
-                milestone.startDate,
-                milestone.endDate,
-              );
-              return (
-                <Surface
-                  key={milestone.id}
-                  as="article"
-                  elevation={1}
-                  radius={28}
-                  padding={20}
-                  className="flex flex-col gap-3"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge tone="emerald">
-                      {MILESTONE_CATEGORY_LABELS[milestone.category]}
-                    </Badge>
-                    <span className="font-mono text-xs text-muted">
-                      {periodLabel}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col gap-1">
-                    <h3
-                      className="font-sans font-bold tracking-tight text-foreground"
-                      style={{ fontSize: "var(--text-h3)", lineHeight: 1.25 }}
-                    >
-                      {milestone.title}
-                    </h3>
-                    <p className="font-mono text-xs font-medium text-accent">
-                      {milestone.organization}
-                    </p>
-                  </div>
-
-                  <p
-                    className="max-w-3xl text-sm text-foreground-secondary"
-                    style={{ lineHeight: 1.6 }}
-                  >
-                    {milestone.summary}
-                  </p>
-                </Surface>
-              );
-            })}
+            {BRAND_SPECIMEN_PORTFOLIO.trajectory.milestones.map((milestone) => (
+              <MilestoneCard key={milestone.id} milestone={milestone} />
+            ))}
           </div>
         </section>
 

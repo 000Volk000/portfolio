@@ -1,5 +1,9 @@
-import type { BadgeTone } from "@/components/ui/badge";
-import type { MilestoneCategory, ProjectStatus } from "@/domain/portfolio";
+export { MILESTONE_CATEGORY_LABELS } from "@/app/_components/milestone-card";
+export {
+  PROJECT_STATUS_LABELS,
+  PROJECT_STATUS_TONES,
+} from "@/app/_components/project-card";
+import type { ProjectStatus } from "@/domain/portfolio";
 
 export const BRAND_RAMP = [
   { step: "50", token: "--brand-50", value: "oklch(0.98 0.01 157)" },
@@ -157,28 +161,6 @@ export const SPECIMEN_NAV_ITEMS = [
   { label: "Trayectoria", href: "#trayectoria" },
   { label: "Actividades", href: "#actividades" },
 ] as const;
-
-export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
-  "self-hosted": "Autoalojado · self-hosted",
-  "open-source": "Código abierto · open-source",
-  production: "En producción · production",
-  wip: "En desarrollo · wip",
-  archived: "Archivado · archived",
-};
-
-export const PROJECT_STATUS_TONES: Record<ProjectStatus, BadgeTone> = {
-  "self-hosted": "live",
-  "open-source": "live",
-  production: "live",
-  wip: "wip",
-  archived: "archived",
-};
-
-export const MILESTONE_CATEGORY_LABELS: Record<MilestoneCategory, string> = {
-  academic: "Formación académica",
-  community: "Comunidad",
-  experience: "Experiencia profesional",
-};
 
 export const BADGE_STATUS_SPECIMENS: readonly ProjectStatus[] = [
   "self-hosted",
