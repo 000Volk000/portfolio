@@ -12,11 +12,13 @@ function DisclosureToggle({
   total,
   expanded,
   controlsId,
+  headingId,
   onToggle,
 }: {
   readonly total: number;
   readonly expanded: boolean;
   readonly controlsId: string;
+  readonly headingId: string;
   readonly onToggle: () => void;
 }) {
   return (
@@ -26,6 +28,7 @@ function DisclosureToggle({
         variant="secondary"
         aria-expanded={expanded}
         aria-controls={controlsId}
+        aria-describedby={headingId}
         onClick={onToggle}
       >
         <span>{expanded ? "Mostrar destacados" : `Ver todo (${total})`}</span>
@@ -116,6 +119,7 @@ export function PortfolioSections({
             total={projects.length}
             expanded={projectsExpanded}
             controlsId="proyectos-list"
+            headingId="proyectos-heading"
             onToggle={() => setProjectsExpanded((prev) => !prev)}
           />
         ) : null}
@@ -154,6 +158,7 @@ export function PortfolioSections({
             total={activities.length}
             expanded={activitiesExpanded}
             controlsId="actividades-list"
+            headingId="actividades-heading"
             onToggle={() => setActivitiesExpanded((prev) => !prev)}
           />
         ) : null}
@@ -182,6 +187,7 @@ export function PortfolioSections({
             total={trajectory.milestones.length}
             expanded={trajectoryExpanded}
             controlsId="trayectoria-list"
+            headingId="trayectoria-heading"
             onToggle={() => setTrajectoryExpanded((prev) => !prev)}
           />
         ) : null}

@@ -645,7 +645,10 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     ).toBe("https://status.vukio.dev");
 
     fireEvent.click(
-      projectsScoped.getByRole("button", { name: "Ver todo (2)" }),
+      projectsScoped.getByRole("button", {
+        name: "Ver todo (2)",
+        description: "Proyectos e infraestructura",
+      }),
     );
     expect(
       projectsScoped
@@ -676,7 +679,10 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     ).toEqual(["left", "right"]);
 
     fireEvent.click(
-      activitiesScoped.getByRole("button", { name: "Ver todo (3)" }),
+      activitiesScoped.getByRole("button", {
+        name: "Ver todo (3)",
+        description: "Actividades, talleres y eventos",
+      }),
     );
     const expandedActivityCards = activitiesScoped.getAllByRole("article");
     expect(
@@ -706,7 +712,10 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     );
     expect(trajectoryScoped.getAllByRole("article")).toHaveLength(1);
     fireEvent.click(
-      trajectoryScoped.getByRole("button", { name: "Ver todo (2)" }),
+      trajectoryScoped.getByRole("button", {
+        name: "Ver todo (2)",
+        description: "Trayectoria académica y comunitaria",
+      }),
     );
     expect(
       trajectoryScoped.getByText("Experiencia profesional"),
