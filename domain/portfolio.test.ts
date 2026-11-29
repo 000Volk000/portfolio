@@ -721,6 +721,70 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
         },
       }).ok,
     ).toBe(false);
+
+    // Explicit closing endDate ("2026" -> 2026-12-31) precedes single-point "2026-11-20",
+    // which precedes single-point coarse year "2026" (2026-01-01).
+    expect(
+      createPortfolio({
+        ...VALID_PORTFOLIO_INPUT,
+        activities: [
+          {
+            id: "closed-year-2026",
+            title: "Ciclo anual 2026",
+            role: "Organizador",
+            organization: "ASL",
+            startDate: "2026-01",
+            endDate: "2026",
+            summary: "Ciclo con cierre anual explícito.",
+            featured: true,
+          },
+          {
+            id: "talk-2026-11-20",
+            title: "Ponencia de noviembre",
+            role: "Ponente",
+            organization: "ASL",
+            startDate: "2026-11-20",
+            summary: "Sesión con fecha puntual específica.",
+            featured: true,
+          },
+          {
+            id: "edition-2026",
+            title: "Edición 2026",
+            role: "Coordinador",
+            organization: "SalmorejoTech",
+            startDate: "2026",
+            summary: "Edición puntual con año grueso.",
+            featured: true,
+          },
+        ],
+      }).ok,
+    ).toBe(true);
+
+    expect(
+      createPortfolio({
+        ...VALID_PORTFOLIO_INPUT,
+        activities: [
+          {
+            id: "edition-2026",
+            title: "Edición 2026",
+            role: "Coordinador",
+            organization: "SalmorejoTech",
+            startDate: "2026",
+            summary: "Edición puntual con año grueso.",
+            featured: true,
+          },
+          {
+            id: "talk-2026-11-20",
+            title: "Ponencia de noviembre",
+            role: "Ponente",
+            organization: "ASL",
+            startDate: "2026-11-20",
+            summary: "Sesión con fecha puntual específica.",
+            featured: true,
+          },
+        ],
+      }).ok,
+    ).toBe(false);
   });
 
   test("parses five RFC 4180 CSV tables with quoted commas, escaped quotes, embedded newlines, CRLF/LF endings, header mapping, and pipe-separated Technology lists into an immutable Portfolio", () => {
@@ -826,6 +890,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
         "id,title,role,organization,startDate,endDate,summary,imageSrc,imageAlt,url,milestoneId,technologyIds,featured",
         "secretaria-2025,Secretaría,Secretario,ASL,2024-09,2025-06,Gestión académica.,,,https://www.uco.es/aulasoftwarelibre,ongoing-second-tie,linux,false",
         "salmorejo-2026,SalmorejoTech 2026,Coordinador general,SalmorejoTech,2026,,Congreso tecnológico.,,,https://salmorejo.tech/2026,,,true",
+        "charla-nov-2026,Charla de otoño,Ponente,ASL,2026-11-20,,Sesión puntual.,,,https://www.uco.es/aulasoftwarelibre,ongoing-second-tie,rust,true",
         "talleres-ongoing,Talleres Linux,Coordinador,ASL,2023-09,ongoing,Talleres prácticos.,/dario-asl.jpg,Foto ASL,https://www.uco.es/aulasoftwarelibre,ongoing-second-tie,linux,true",
       ].join("\n"),
       projects: [
@@ -848,6 +913,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
     ]);
     expect(result.portfolio.activities.map((a) => a.id)).toEqual([
       "talleres-ongoing",
+      "charla-nov-2026",
       "salmorejo-2026",
       "secretaria-2025",
     ]);

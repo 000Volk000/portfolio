@@ -169,6 +169,66 @@ interface ParsedPeriod {
   readonly effectiveEndBound: number;
 }
 
+type PeriodParseFailure = "invalid-start" | "invalid-end" | "inverted-range";
+
+type PeriodParseResult =
+  | { readonly ok: true; readonly period: ParsedPeriod }
+  | { readonly ok: false; readonly failures: readonly PeriodParseFailure[] };
+
+function parsePeriodBounds(
+  id: string,
+  startDate: IsoYearMonth,
+  endDate: PeriodEnd | undefined,
+): PeriodParseResult {
+  const startBound = parseDateBound(startDate, "start");
+  const failures: PeriodParseFailure[] = [];
+  if (startBound === null) {
+    failures.push("invalid-start");
+  }
+
+  if (endDate === undefined) {
+    if (startBound === null) return { ok: false, failures };
+    return {
+      ok: true,
+      period: {
+        id,
+        isOngoing: false,
+        startBound,
+        effectiveEndBound: startBound,
+      },
+    };
+  }
+
+  if (endDate === "ongoing") {
+    if (startBound === null) return { ok: false, failures };
+    return {
+      ok: true,
+      period: {
+        id,
+        isOngoing: true,
+        startBound,
+        effectiveEndBound: Number.POSITIVE_INFINITY,
+      },
+    };
+  }
+
+  const endBound = parseDateBound(endDate, "end");
+  if (endBound === null) {
+    failures.push("invalid-end");
+  } else if (startBound !== null && endBound < startBound) {
+    failures.push("inverted-range");
+  }
+
+  if (failures.length > 0 || startBound === null || endBound === null) {
+    return { ok: false, failures };
+  }
+
+  return {
+    ok: true,
+    period: { id, isOngoing: false, startBound, effectiveEndBound: endBound },
+  };
+}
+
 function compareReverseChronology(a: ParsedPeriod, b: ParsedPeriod): number {
   if (a.isOngoing && !b.isOngoing) return -1;
   if (!a.isOngoing && b.isOngoing) return 1;
@@ -187,52 +247,27 @@ function validatePeriodAndOrder(
   previous: ParsedPeriod | null,
   errors: string[],
 ): ParsedPeriod | null {
-  const startBound = parseDateBound(startDate, "start");
-  if (startBound === null) {
-    errors.push(
-      `${entityLabel} "${id}" requires a valid ISO startDate (YYYY, YYYY-MM, or YYYY-MM-DD).`,
-    );
-  }
-
-  let isOngoing = false;
-  let effectiveEndBound = 0;
-  let endValid = false;
-
-  if (endDate === undefined) {
-    effectiveEndBound =
-      startBound !== null ? (parseDateBound(startDate, "end") ?? 0) : 0;
-    endValid = true;
-  } else if (endDate === "ongoing") {
-    isOngoing = true;
-    effectiveEndBound = Number.POSITIVE_INFINITY;
-    endValid = true;
-  } else {
-    const endBound = parseDateBound(endDate, "end");
-    if (endBound === null) {
-      errors.push(
-        `${entityLabel} "${id}" endDate must be "ongoing" or a valid ISO date (YYYY, YYYY-MM, or YYYY-MM-DD).`,
-      );
-    } else if (startBound !== null && endBound < startBound) {
-      errors.push(
-        `${entityLabel} "${id}" has incoherent period: endDate "${endDate}" precedes startDate "${startDate}".`,
-      );
-    } else {
-      effectiveEndBound = endBound;
-      endValid = true;
+  const parsed = parsePeriodBounds(id, startDate, endDate);
+  if (!parsed.ok) {
+    for (const failure of parsed.failures) {
+      if (failure === "invalid-start") {
+        errors.push(
+          `${entityLabel} "${id}" requires a valid ISO startDate (YYYY, YYYY-MM, or YYYY-MM-DD).`,
+        );
+      } else if (failure === "invalid-end") {
+        errors.push(
+          `${entityLabel} "${id}" endDate must be "ongoing" or a valid ISO date (YYYY, YYYY-MM, or YYYY-MM-DD).`,
+        );
+      } else {
+        errors.push(
+          `${entityLabel} "${id}" has incoherent period: endDate "${endDate}" precedes startDate "${startDate}".`,
+        );
+      }
     }
-  }
-
-  if (startBound === null || !endValid) {
     return previous;
   }
 
-  const current: ParsedPeriod = {
-    id,
-    isOngoing,
-    startBound,
-    effectiveEndBound,
-  };
-
+  const current = parsed.period;
   if (previous !== null && compareReverseChronology(previous, current) > 0) {
     errors.push(
       `${collectionLabel} must be ordered in reverse-chronological order ("ongoing" first by startDate descending, then by endDate ?? startDate descending): "${current.id}" cannot follow "${previous.id}".`,
@@ -650,6 +685,20 @@ function parseCsvRecords(
   let justClosedQuote = false;
   let rowHadQuotes = false;
 
+  const flushCell = () => {
+    currentCells.push(field);
+    field = "";
+    atFieldStart = true;
+    justClosedQuote = false;
+  };
+
+  const flushRow = () => {
+    flushCell();
+    rows.push({ cells: currentCells, hadQuotes: rowHadQuotes });
+    currentCells = [];
+    rowHadQuotes = false;
+  };
+
   for (let i = 0; i < text.length; i += 1) {
     const ch = text[i]!;
 
@@ -670,23 +719,14 @@ function parseCsvRecords(
 
     if (justClosedQuote) {
       if (ch === ",") {
-        currentCells.push(field);
-        field = "";
-        atFieldStart = true;
-        justClosedQuote = false;
+        flushCell();
         continue;
       }
       if (ch === "\r" || ch === "\n") {
         if (ch === "\r" && text[i + 1] === "\n") {
           i += 1;
         }
-        currentCells.push(field);
-        rows.push({ cells: currentCells, hadQuotes: rowHadQuotes });
-        currentCells = [];
-        field = "";
-        atFieldStart = true;
-        justClosedQuote = false;
-        rowHadQuotes = false;
+        flushRow();
         continue;
       }
       errors.push(
@@ -710,9 +750,7 @@ function parseCsvRecords(
     }
 
     if (ch === ",") {
-      currentCells.push(field);
-      field = "";
-      atFieldStart = true;
+      flushCell();
       continue;
     }
 
@@ -720,12 +758,7 @@ function parseCsvRecords(
       if (ch === "\r" && text[i + 1] === "\n") {
         i += 1;
       }
-      currentCells.push(field);
-      rows.push({ cells: currentCells, hadQuotes: rowHadQuotes });
-      currentCells = [];
-      field = "";
-      atFieldStart = true;
-      rowHadQuotes = false;
+      flushRow();
       continue;
     }
 
@@ -739,8 +772,7 @@ function parseCsvRecords(
   }
 
   if (currentCells.length > 0 || !atFieldStart || justClosedQuote) {
-    currentCells.push(field);
-    rows.push({ cells: currentCells, hadQuotes: rowHadQuotes });
+    flushRow();
   }
 
   while (
@@ -847,34 +879,6 @@ function parsePipeIds(
   return parts;
 }
 
-function parseSortablePeriod(
-  id: string,
-  startDate: IsoYearMonth,
-  endDate: PeriodEnd | undefined,
-): ParsedPeriod | null {
-  const startBound = parseDateBound(startDate, "start");
-  if (startBound === null) return null;
-
-  if (endDate === undefined) {
-    const effectiveEndBound = parseDateBound(startDate, "end");
-    if (effectiveEndBound === null) return null;
-    return { id, isOngoing: false, startBound, effectiveEndBound };
-  }
-
-  if (endDate === "ongoing") {
-    return {
-      id,
-      isOngoing: true,
-      startBound,
-      effectiveEndBound: Number.POSITIVE_INFINITY,
-    };
-  }
-
-  const endBound = parseDateBound(endDate, "end");
-  if (endBound === null || endBound < startBound) return null;
-  return { id, isOngoing: false, startBound, effectiveEndBound: endBound };
-}
-
 function sortReverseChronologically<
   T extends {
     readonly id: string;
@@ -882,11 +886,14 @@ function sortReverseChronologically<
     readonly endDate?: PeriodEnd;
   },
 >(items: readonly T[]): T[] {
-  const decorated = items.map((item, rowIndex) => ({
-    item,
-    rowIndex,
-    period: parseSortablePeriod(item.id, item.startDate, item.endDate),
-  }));
+  const decorated = items.map((item, rowIndex) => {
+    const parsed = parsePeriodBounds(item.id, item.startDate, item.endDate);
+    return {
+      item,
+      rowIndex,
+      period: parsed.ok ? parsed.period : null,
+    };
+  });
 
   decorated.sort((a, b) => {
     if (a.period !== null && b.period !== null) {
