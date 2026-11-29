@@ -1,4 +1,3 @@
-export { MILESTONE_CATEGORY_LABELS } from "@/app/_components/milestone-card";
 export {
   PROJECT_STATUS_LABELS,
   PROJECT_STATUS_TONES,
