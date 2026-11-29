@@ -1,16 +1,12 @@
 import Image from "next/image";
-import { ActivityCard } from "@/app/_components/activity-card";
-import { MilestoneCard } from "@/app/_components/milestone-card";
-import {
-  ArrowUpRightIcon,
-  ProjectCard,
-} from "@/app/_components/project-card";
+import { PortfolioSections } from "@/app/_components/portfolio-sections";
+import { ArrowUpRightIcon } from "@/app/_components/project-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HeroAtmosphere } from "@/components/ui/hero-atmosphere";
 import { Navbar } from "@/components/ui/navbar";
-import { SectionHeader } from "@/components/ui/section-header";
 import { Surface, SurfaceInset } from "@/components/ui/surface";
+import type { Portfolio } from "@/domain/portfolio";
 import { loadPortfolio } from "./portfolio-data";
 
 const PORTFOLIO_NAV_ITEMS = [
@@ -19,18 +15,13 @@ const PORTFOLIO_NAV_ITEMS = [
   { label: "Trayectoria", href: "#trayectoria" },
 ] as const;
 
-export default function Home() {
-  const portfolio = loadPortfolio();
-  const { vukio, technologies, projects, activities, trajectory } = portfolio;
-  const technologyById = new Map(technologies.map((tech) => [tech.id, tech]));
-  const milestoneById = new Map(
-    trajectory.milestones.map((milestone) => [milestone.id, milestone]),
-  );
-  const visibleProjects = projects.filter((project) => project.featured);
-  const visibleActivities = activities.filter((activity) => activity.featured);
-  const visibleMilestones = trajectory.milestones.filter(
-    (milestone) => milestone.featured,
-  );
+export default function Home({
+  portfolio: overridePortfolio,
+}: {
+  portfolio?: Portfolio;
+} = {}) {
+  const portfolio = overridePortfolio ?? loadPortfolio();
+  const { vukio, technologies } = portfolio;
 
   return (
     <div className="min-h-dvh text-foreground">
@@ -173,81 +164,7 @@ export default function Home() {
           </Surface>
         </header>
 
-        <section
-          id="proyectos"
-          aria-labelledby="proyectos-heading"
-          className="flex flex-col gap-8"
-        >
-          <SectionHeader
-            eyebrow="01 · Proyectos"
-            title="Proyectos e infraestructura"
-            headingId="proyectos-heading"
-            description="Aplicaciones multiplataforma e interfaces de terminal en Rust junto a laboratorios autoalojados sobre Kubernetes y Linux, con acceso directo a su código fuente y documentación."
-          />
-
-          <div className="grid gap-5 md:grid-cols-2">
-            {visibleProjects.map((project) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                technologyById={technologyById}
-                linkedMilestone={
-                  project.milestoneId
-                    ? milestoneById.get(project.milestoneId)
-                    : undefined
-                }
-              />
-            ))}
-          </div>
-        </section>
-
-        <section
-          id="actividades"
-          aria-labelledby="actividades-heading"
-          className="flex flex-col gap-8"
-        >
-          <SectionHeader
-            eyebrow="02 · Actividades"
-            title="Actividades, talleres y eventos"
-            headingId="actividades-heading"
-            description="Congresos tecnológicos, talleres universitarios e iniciativas de software libre documentados en orden cronológico inverso."
-          />
-
-          <div className="flex flex-col gap-5">
-            {visibleActivities.map((activity, index) => (
-              <ActivityCard
-                key={activity.id}
-                activity={activity}
-                index={index}
-                technologyById={technologyById}
-                linkedMilestone={
-                  activity.milestoneId
-                    ? milestoneById.get(activity.milestoneId)
-                    : undefined
-                }
-              />
-            ))}
-          </div>
-        </section>
-
-        <section
-          id="trayectoria"
-          aria-labelledby="trayectoria-heading"
-          className="flex flex-col gap-8"
-        >
-          <SectionHeader
-            eyebrow="03 · Trayectoria"
-            title="Trayectoria académica y comunitaria"
-            headingId="trayectoria-heading"
-            description="Etapas sostenidas de formación universitaria, comunidad y experiencia vinculadas a cada proyecto y actividad."
-          />
-
-          <div className="flex flex-col gap-4">
-            {visibleMilestones.map((milestone) => (
-              <MilestoneCard key={milestone.id} milestone={milestone} />
-            ))}
-          </div>
-        </section>
+        <PortfolioSections portfolio={portfolio} />
       </main>
     </div>
   );

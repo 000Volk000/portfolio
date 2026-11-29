@@ -1,5 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
+import { createPortfolio } from "@/domain/portfolio";
 import { BRAND_SPECIMEN_PORTFOLIO } from "./brand/portfolio-fixture";
 import Home from "./page";
 import { loadPortfolio } from "./portfolio-data";
@@ -474,5 +475,298 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     expect(
       scoped.queryByRole("button", { name: /Ver todo|Mostrar destacados/i }),
     ).toBeNull();
+  });
+
+  test("expands non-featured CSV Activities inline via Ver todo (3) / Mostrar destacados while preserving ADR 0001 channel rules", () => {
+    const { container } = render(<Home />);
+
+    const projectsSection = screen.getByRole("region", { name: /Proyectos/i });
+    const activitiesSection = screen.getByRole("region", {
+      name: /Actividades/i,
+    });
+    const trajectorySection = screen.getByRole("region", {
+      name: /Trayectoria/i,
+    });
+
+    expect(within(projectsSection).queryByRole("button")).toBeNull();
+    expect(within(trajectorySection).queryByRole("button")).toBeNull();
+
+    const scopedActivities = within(activitiesSection);
+    const toggleBtn = scopedActivities.getByRole("button", {
+      name: "Ver todo (3)",
+    });
+    expect(toggleBtn.getAttribute("type")).toBe("button");
+    expect(toggleBtn.getAttribute("aria-expanded")).toBe("false");
+    expect(toggleBtn.querySelector(".bg-accent-radial")).toBeNull();
+
+    fireEvent.click(toggleBtn);
+
+    const collapseBtn = scopedActivities.getByRole("button", {
+      name: "Mostrar destacados",
+    });
+    expect(collapseBtn.getAttribute("type")).toBe("button");
+    expect(collapseBtn.getAttribute("aria-expanded")).toBe("true");
+
+    const expandedCards = scopedActivities.getAllByRole("article");
+    expect(expandedCards).toHaveLength(3);
+    expect(
+      expandedCards.map(
+        (card) => within(card).getByRole("heading", { level: 3 }).textContent,
+      ),
+    ).toEqual([
+      "Talleres de Linux y autoalojamiento",
+      "SalmorejoTech 2026",
+      "Secretaría y gestión académica",
+    ]);
+    expect(
+      expandedCards.map((card) => card.getAttribute("data-media-side")),
+    ).toEqual(["left", "right", "left"]);
+
+    const archivedScoped = within(expandedCards[2]!);
+    expect(archivedScoped.getByText("Secretario")).toBeDefined();
+    expect(
+      archivedScoped.getAllByText("2024-09 — 2025-06").length,
+    ).toBeGreaterThan(0);
+    expect(archivedScoped.getByText("Linux")).toBeDefined();
+    expect(expandedCards[2]!.querySelectorAll("img")).toHaveLength(0);
+
+    const allLinks = Array.from(container.querySelectorAll("a"));
+    expect(
+      allLinks.filter(
+        (link) => link.getAttribute("href") === "https://linktree.vukio.dev",
+      ),
+    ).toHaveLength(1);
+    expect(container.querySelectorAll(".bg-accent-radial")).toHaveLength(1);
+    for (const link of allLinks) {
+      const href = link.getAttribute("href") ?? "";
+      expect(href).not.toMatch(
+        /^mailto:|^tel:|linkedin\.com|x\.com|twitter\.com|bsky\.app/i,
+      );
+      expect(href).not.toMatch(/^https?:\/\/(www\.)?github\.com\/[^/]+\/?$/i);
+    }
+
+    fireEvent.click(collapseBtn);
+
+    expect(
+      scopedActivities
+        .getByRole("button", { name: "Ver todo (3)" })
+        .getAttribute("aria-expanded"),
+    ).toBe("false");
+    expect(scopedActivities.getAllByRole("article")).toHaveLength(2);
+  });
+
+  test("supports inline Ver todo (N) disclosure across all three sections, recomputes visible Activity alternation when a mid-sequence item expands, and omits the toggle when all Activities are featured", () => {
+    const base = loadPortfolio();
+    const archiveResult = createPortfolio({
+      vukio: base.vukio,
+      technologies: base.technologies,
+      trajectory: {
+        milestones: [
+          {
+            id: "uco-grado",
+            title: "Grado en Ingeniería Informática",
+            organization: "Universidad de Córdoba (UCO)",
+            category: "academic",
+            startDate: "2023-09",
+            endDate: "ongoing",
+            summary: "Formación universitaria en computación y sistemas.",
+            featured: true,
+          },
+          {
+            id: "practicas-sistemas",
+            title: "Ingeniería de sistemas Linux",
+            organization: "Laboratorio Universitario de Redes",
+            category: "experience",
+            startDate: "2024-06",
+            endDate: "2025-05",
+            summary:
+              "Automatización de despliegue y operación de nodos Linux.",
+            featured: false,
+          },
+        ],
+      },
+      activities: [
+        {
+          id: "act-ongoing-featured",
+          title: "Coordinación técnica continua",
+          role: "Coordinador",
+          organization: "Aula de Software Libre · UCO",
+          startDate: "2024-09",
+          endDate: "ongoing",
+          summary: "Talleres semanales de software libre.",
+          imageSrc: "/dario-asl.jpg",
+          imageAlt: "Sesión en el Aula de Software Libre",
+          technologyIds: ["linux"],
+          featured: true,
+        },
+        {
+          id: "act-mid-archived",
+          title: "Seminario intermedio archivado",
+          role: "Ponente",
+          organization: "Aula de Software Libre · UCO",
+          startDate: "2026",
+          summary: "Sesión monográfica sobre contenedores sin privilegios.",
+          technologyIds: ["docker"],
+          featured: false,
+        },
+        {
+          id: "act-older-featured",
+          title: "Jornada inaugural destacada",
+          role: "Organizador",
+          organization: "SalmorejoTech",
+          startDate: "2025",
+          summary: "Organización logística y técnica del encuentro anual.",
+          url: "https://salmorejo.tech/2025",
+          technologyIds: [],
+          featured: true,
+        },
+      ],
+      projects: [
+        {
+          id: "proj-featured-full-links",
+          title: "Plataforma declarativa K3s",
+          summary: "Clúster autoalojado con documentación y estado público.",
+          status: "production",
+          startDate: "2025",
+          endDate: "ongoing",
+          technologyIds: ["kubernetes", "linux"],
+          milestoneId: "uco-grado",
+          links: {
+            repositoryUrl: "https://github.com/000Volk000/k3s-platform",
+            documentationUrl: "https://docs.vukio.dev/k3s-platform",
+            deploymentUrl: "https://status.vukio.dev",
+          },
+          featured: true,
+        },
+        {
+          id: "proj-archived",
+          title: "Prototipo histórico en C++",
+          summary: "Implementación académica previa archivada.",
+          status: "archived",
+          startDate: "2024",
+          technologyIds: ["cpp"],
+          links: {
+            repositoryUrl: "https://github.com/000Volk000/cpp-proto",
+          },
+          featured: false,
+        },
+      ],
+    });
+    expect(archiveResult.ok).toBe(true);
+    if (!archiveResult.ok) return;
+
+    const firstRender = render(<Home portfolio={archiveResult.portfolio} />);
+
+    const projectsScoped = within(
+      screen.getByRole("region", { name: /Proyectos/i }),
+    );
+    expect(projectsScoped.getAllByRole("article")).toHaveLength(1);
+    expect(
+      projectsScoped
+        .getByRole("link", { name: /Repositorio/i })
+        .getAttribute("href"),
+    ).toBe("https://github.com/000Volk000/k3s-platform");
+    expect(
+      projectsScoped
+        .getByRole("link", { name: /Documentación/i })
+        .getAttribute("href"),
+    ).toBe("https://docs.vukio.dev/k3s-platform");
+    expect(
+      projectsScoped
+        .getByRole("link", { name: /Despliegue/i })
+        .getAttribute("href"),
+    ).toBe("https://status.vukio.dev");
+
+    fireEvent.click(
+      projectsScoped.getByRole("button", { name: "Ver todo (2)" }),
+    );
+    expect(
+      projectsScoped
+        .getByRole("button", { name: "Mostrar destacados" })
+        .getAttribute("aria-expanded"),
+    ).toBe("true");
+    expect(
+      projectsScoped
+        .getAllByRole("article")
+        .map(
+          (card) => within(card).getByRole("heading", { level: 3 }).textContent,
+        ),
+    ).toEqual(["Plataforma declarativa K3s", "Prototipo histórico en C++"]);
+
+    const activitiesScoped = within(
+      screen.getByRole("region", { name: /Actividades/i }),
+    );
+    const collapsedActivityCards = activitiesScoped.getAllByRole("article");
+    expect(
+      collapsedActivityCards.map(
+        (card) => within(card).getByRole("heading", { level: 3 }).textContent,
+      ),
+    ).toEqual(["Coordinación técnica continua", "Jornada inaugural destacada"]);
+    expect(
+      collapsedActivityCards.map((card) =>
+        card.getAttribute("data-media-side"),
+      ),
+    ).toEqual(["left", "right"]);
+
+    fireEvent.click(
+      activitiesScoped.getByRole("button", { name: "Ver todo (3)" }),
+    );
+    const expandedActivityCards = activitiesScoped.getAllByRole("article");
+    expect(
+      expandedActivityCards.map(
+        (card) => within(card).getByRole("heading", { level: 3 }).textContent,
+      ),
+    ).toEqual([
+      "Coordinación técnica continua",
+      "Seminario intermedio archivado",
+      "Jornada inaugural destacada",
+    ]);
+    expect(
+      expandedActivityCards.map((card) => card.getAttribute("data-media-side")),
+    ).toEqual(["left", "right", "left"]);
+
+    fireEvent.click(
+      activitiesScoped.getByRole("button", { name: "Mostrar destacados" }),
+    );
+    expect(
+      activitiesScoped
+        .getAllByRole("article")
+        .map((card) => card.getAttribute("data-media-side")),
+    ).toEqual(["left", "right"]);
+
+    const trajectoryScoped = within(
+      screen.getByRole("region", { name: /Trayectoria/i }),
+    );
+    expect(trajectoryScoped.getAllByRole("article")).toHaveLength(1);
+    fireEvent.click(
+      trajectoryScoped.getByRole("button", { name: "Ver todo (2)" }),
+    );
+    expect(
+      trajectoryScoped.getByText("Experiencia profesional"),
+    ).toBeDefined();
+    expect(
+      trajectoryScoped
+        .getByRole("button", { name: "Mostrar destacados" })
+        .getAttribute("aria-expanded"),
+    ).toBe("true");
+
+    firstRender.unmount();
+
+    const allFeaturedResult = createPortfolio({
+      ...archiveResult.portfolio,
+      activities: archiveResult.portfolio.activities.map((activity) => ({
+        ...activity,
+        featured: true,
+      })),
+    });
+    expect(allFeaturedResult.ok).toBe(true);
+    if (!allFeaturedResult.ok) return;
+
+    render(<Home portfolio={allFeaturedResult.portfolio} />);
+    const allFeaturedActivities = within(
+      screen.getByRole("region", { name: /Actividades/i }),
+    );
+    expect(allFeaturedActivities.getAllByRole("article")).toHaveLength(3);
+    expect(allFeaturedActivities.queryByRole("button")).toBeNull();
   });
 });
