@@ -138,6 +138,7 @@ export function ActivityCard({
                 <Button
                   variant="secondary"
                   href={activity.url}
+                  aria-label={`Ver actividad: ${activity.title}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-3 py-1.5 text-xs"

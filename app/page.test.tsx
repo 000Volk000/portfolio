@@ -416,7 +416,9 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     }
     expect(
       aslScoped
-        .getByRole("link", { name: /Ver actividad/i })
+        .getByRole("link", {
+          name: "Ver actividad: Talleres de Linux y autoalojamiento",
+        })
         .getAttribute("href"),
     ).toBe("https://www.uco.es/aulasoftwarelibre");
 
@@ -437,7 +439,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     expect(salmorejoScoped.queryByText(/Hito:/i)).toBeNull();
     expect(
       salmorejoScoped
-        .getByRole("link", { name: /Ver actividad/i })
+        .getByRole("link", { name: "Ver actividad: SalmorejoTech 2026" })
         .getAttribute("href"),
     ).toBe("https://salmorejo.tech/2026");
   });
