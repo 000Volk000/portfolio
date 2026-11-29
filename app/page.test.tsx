@@ -318,4 +318,101 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       scoped.queryByRole("button", { name: /Ver todo|Mostrar destacados/i }),
     ).toBeNull();
   });
+
+  test("renders 02 · Actividades (#actividades) with concentric 28px - 16px = 12px alternating Activity cards, photographed and botanical v_ reserve frames, and featured-first curation", () => {
+    render(<Home />);
+
+    const activitiesSection = screen.getByRole("region", {
+      name: /Actividades/i,
+    });
+    expect(activitiesSection.getAttribute("id")).toBe("actividades");
+    expect(activitiesSection.textContent).toContain("02 · Actividades");
+
+    const scoped = within(activitiesSection);
+    const cards = scoped.getAllByRole("article");
+    expect(cards).toHaveLength(2);
+
+    const titles = cards.map(
+      (card) => within(card).getByRole("heading", { level: 3 }).textContent,
+    );
+    expect(titles).toEqual([
+      "Talleres de Linux y autoalojamiento",
+      "SalmorejoTech 2026",
+    ]);
+    expect(
+      scoped.queryByRole("heading", {
+        name: /Secretaría y gestión académica/i,
+      }),
+    ).toBeNull();
+
+    for (const [index, card] of cards.entries()) {
+      expect(card.style.getPropertyValue("--surface-radius")).toBe("28px");
+      expect(card.style.getPropertyValue("--surface-padding")).toBe("16px");
+      expect(card.style.getPropertyValue("--surface-inner-radius")).toBe(
+        "12px",
+      );
+      expect(card.getAttribute("data-media-side")).toBe(
+        index % 2 === 0 ? "left" : "right",
+      );
+
+      const mediaFrame = card.querySelector(".surface-inner");
+      const heading = within(card).getByRole("heading", { level: 3 });
+      expect(mediaFrame).not.toBeNull();
+      expect(mediaFrame!.className).toContain("aspect-[16/10]");
+      expect(
+        Boolean(
+          mediaFrame!.compareDocumentPosition(heading) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      ).toBe(true);
+    }
+
+    const aslCard = cards[0]!;
+    const aslScoped = within(aslCard);
+    const aslPhoto = aslScoped.getByRole("img", {
+      name: /Darío Martínez Kostyuk en el Aula de Software Libre/i,
+    });
+    expect(aslPhoto.getAttribute("src")).toContain("dario-asl.jpg");
+    expect(aslScoped.getByText("Coordinador")).toBeDefined();
+    expect(
+      aslScoped.getByText("Aula de Software Libre · Universidad de Córdoba"),
+    ).toBeDefined();
+    expect(aslScoped.getAllByText("2023-09 — presente").length).toBeGreaterThan(
+      0,
+    );
+    expect(
+      aslScoped.getByText(
+        /Hito: Coordinador \(2023–presente\) y Secretario \(2024–2025\)/i,
+      ),
+    ).toBeDefined();
+    for (const techName of ["Linux", "Kubernetes", "Docker"]) {
+      expect(aslScoped.getByText(techName)).toBeDefined();
+    }
+    expect(
+      aslScoped
+        .getByRole("link", { name: /Ver actividad/i })
+        .getAttribute("href"),
+    ).toBe("https://www.uco.es/aulasoftwarelibre");
+
+    const salmorejoCard = cards[1]!;
+    const salmorejoScoped = within(salmorejoCard);
+    expect(salmorejoCard.querySelectorAll("img")).toHaveLength(0);
+    const reserveInset = salmorejoCard.querySelector(".surface-inner");
+    expect(reserveInset).not.toBeNull();
+    expect(reserveInset!.querySelector("svg")).not.toBeNull();
+    expect(reserveInset!.textContent).toContain("v_");
+    expect(reserveInset!.textContent).toContain("2026");
+    expect(reserveInset!.textContent).not.toContain("presente");
+    expect(reserveInset!.textContent).toContain(
+      "Coordinador general · SalmorejoTech",
+    );
+    expect(salmorejoScoped.getByText("Coordinador general")).toBeDefined();
+    expect(salmorejoScoped.getByText("SalmorejoTech")).toBeDefined();
+    expect(salmorejoScoped.queryByText(/Hito:/i)).toBeNull();
+    expect(
+      salmorejoScoped
+        .getByRole("link", { name: /Ver actividad/i })
+        .getAttribute("href"),
+    ).toBe("https://salmorejo.tech/2026");
+  });
 });

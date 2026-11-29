@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ActivityCard } from "@/app/_components/activity-card";
 import {
   ArrowUpRightIcon,
   ProjectCard,
@@ -19,12 +20,13 @@ const PORTFOLIO_NAV_ITEMS = [
 
 export default function Home() {
   const portfolio = loadPortfolio();
-  const { vukio, technologies, projects, trajectory } = portfolio;
+  const { vukio, technologies, projects, activities, trajectory } = portfolio;
   const technologyById = new Map(technologies.map((tech) => [tech.id, tech]));
   const milestoneById = new Map(
     trajectory.milestones.map((milestone) => [milestone.id, milestone]),
   );
   const visibleProjects = projects.filter((project) => project.featured);
+  const visibleActivities = activities.filter((activity) => activity.featured);
 
   return (
     <div className="min-h-dvh text-foreground">
@@ -188,6 +190,35 @@ export default function Home() {
                 linkedMilestone={
                   project.milestoneId
                     ? milestoneById.get(project.milestoneId)
+                    : undefined
+                }
+              />
+            ))}
+          </div>
+        </section>
+
+        <section
+          id="actividades"
+          aria-labelledby="actividades-heading"
+          className="flex flex-col gap-8"
+        >
+          <SectionHeader
+            eyebrow="02 · Actividades"
+            title="Actividades, talleres y eventos"
+            headingId="actividades-heading"
+            description="Congresos tecnológicos, talleres universitarios e iniciativas de software libre documentados en orden cronológico inverso."
+          />
+
+          <div className="flex flex-col gap-5">
+            {visibleActivities.map((activity, index) => (
+              <ActivityCard
+                key={activity.id}
+                activity={activity}
+                index={index}
+                technologyById={technologyById}
+                linkedMilestone={
+                  activity.milestoneId
+                    ? milestoneById.get(activity.milestoneId)
                     : undefined
                 }
               />
