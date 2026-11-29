@@ -794,4 +794,151 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
     expect(result.portfolio.projects[1]?.featured).toBe(false);
     expect(result.portfolio.projects[1]?.milestoneId).toBeUndefined();
   });
+
+  test("deterministically sorts unsorted CSV rows into reverse-chronological order across Projects, Activities, and Milestones while preserving CSV row order on ties", () => {
+    const result = createPortfolioFromCsv({
+      profile: [
+        "fullName,alias,domain,headline,bio,location,cvUrl,portraitSrc,portraitAlt",
+        "Darío Martínez Kostyuk,Vukio,vukio.dev,Titular,Biografía técnica.,Córdoba,/darioMartinezKostyukCV.pdf,/dario-asl.jpg,Retrato",
+      ].join("\n"),
+      technologies: "id,name\nrust,Rust\nlinux,Linux\n",
+      milestones: [
+        "id,title,organization,category,startDate,endDate,summary,featured",
+        "closed-older,Etapa antigua,UCO,academic,2021-09,2023-06,Resumen 1.,false",
+        "ongoing-first-tie,Grado Informática,UCO,academic,2023-09,ongoing,Resumen 2.,true",
+        "closed-newer,Estancia verano,Laboratorio,experience,2024-06,2024-09,Resumen 3.,false",
+        "ongoing-second-tie,Coordinador ASL,ASL,community,2023-09,ongoing,Resumen 4.,true",
+      ].join("\n"),
+      activities: [
+        "id,title,role,organization,startDate,endDate,summary,imageSrc,imageAlt,url,milestoneId,technologyIds,featured",
+        "secretaria-2025,Secretaría,Secretario,ASL,2024-09,2025-06,Gestión académica.,,,https://www.uco.es/aulasoftwarelibre,ongoing-second-tie,linux,false",
+        "salmorejo-2026,SalmorejoTech 2026,Coordinador general,SalmorejoTech,2026,,Congreso tecnológico.,,,https://salmorejo.tech/2026,,,true",
+        "talleres-ongoing,Talleres Linux,Coordinador,ASL,2023-09,ongoing,Talleres prácticos.,/dario-asl.jpg,Foto ASL,https://www.uco.es/aulasoftwarelibre,ongoing-second-tie,linux,true",
+      ].join("\n"),
+      projects: [
+        "id,title,summary,status,startDate,endDate,technologyIds,milestoneId,repositoryUrl,documentationUrl,deploymentUrl,featured",
+        "v-inder-2024,V-inder,App en Rust.,open-source,2024,,rust,,https://github.com/000Volk000/v_inder,,,true",
+        "zing-2025-first,Zing,TUI en Rust.,open-source,2025,,rust,,https://github.com/000Volk000/zing,,,true",
+        "homelab-ongoing,K3s Homelab,Clúster bare-metal.,self-hosted,2025,ongoing,linux,,https://github.com/000Volk000/k3sAndRpiSetup,,,true",
+        "cli-2025-second,Aux CLI,CLI auxiliar.,wip,2025,,rust,,https://github.com/000Volk000/aux-cli,,,false",
+      ].join("\n"),
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.portfolio.trajectory.milestones.map((m) => m.id)).toEqual([
+      "ongoing-first-tie",
+      "ongoing-second-tie",
+      "closed-newer",
+      "closed-older",
+    ]);
+    expect(result.portfolio.activities.map((a) => a.id)).toEqual([
+      "talleres-ongoing",
+      "salmorejo-2026",
+      "secretaria-2025",
+    ]);
+    expect(result.portfolio.projects.map((p) => p.id)).toEqual([
+      "homelab-ongoing",
+      "zing-2025-first",
+      "cli-2025-second",
+      "v-inder-2024",
+    ]);
+  });
+
+  test("rejects malformed RFC 4180 CSV syntax, invalid headers, non-singleton profile rows, non-strict featured booleans, and empty pipe segments", () => {
+    const validBase = {
+      profile: [
+        "fullName,alias,domain,headline,bio,location,cvUrl,portraitSrc,portraitAlt",
+        "Darío Martínez Kostyuk,Vukio,vukio.dev,Titular,Biografía.,Córdoba,/darioMartinezKostyukCV.pdf,/dario-asl.jpg,Retrato",
+      ].join("\n"),
+      technologies: "id,name\nrust,Rust\n",
+      milestones:
+        "id,title,organization,category,startDate,endDate,summary,featured\nuco,Grado,UCO,academic,2023-09,ongoing,Resumen.,true\n",
+      activities:
+        "id,title,role,organization,startDate,endDate,summary,imageSrc,imageAlt,url,milestoneId,technologyIds,featured\n",
+      projects:
+        "id,title,summary,status,startDate,endDate,technologyIds,milestoneId,repositoryUrl,documentationUrl,deploymentUrl,featured\nzing,Zing,TUI.,open-source,2025,,rust,,https://github.com/000Volk000/zing,,,true\n",
+    };
+
+    expect(createPortfolioFromCsv(validBase).ok).toBe(true);
+
+    // Zero data rows in profile.csv
+    expect(
+      createPortfolioFromCsv({
+        ...validBase,
+        profile:
+          "fullName,alias,domain,headline,bio,location,cvUrl,portraitSrc,portraitAlt\n",
+      }).ok,
+    ).toBe(false);
+
+    // Multiple data rows in profile.csv
+    expect(
+      createPortfolioFromCsv({
+        ...validBase,
+        profile: [
+          "fullName,alias,domain,headline,bio,location,cvUrl,portraitSrc,portraitAlt",
+          "Darío Martínez Kostyuk,Vukio,vukio.dev,Titular,Bio 1.,Córdoba,/cv.pdf,/p.jpg,Alt",
+          "Otro Perfil,Otro,otro.dev,Titular,Bio 2.,Córdoba,/cv.pdf,/p.jpg,Alt",
+        ].join("\n"),
+      }).ok,
+    ).toBe(false);
+
+    // Empty CSV / missing header
+    expect(
+      createPortfolioFromCsv({ ...validBase, technologies: "   \n" }).ok,
+    ).toBe(false);
+
+    // Unknown or duplicate header columns
+    expect(
+      createPortfolioFromCsv({
+        ...validBase,
+        technologies: "id,label\nrust,Rust\n",
+      }).ok,
+    ).toBe(false);
+    expect(
+      createPortfolioFromCsv({
+        ...validBase,
+        technologies: "id,id\nrust,Rust\n",
+      }).ok,
+    ).toBe(false);
+
+    // Unclosed quote, mid-field quote, trailing characters after quote, and column count mismatch
+    for (const badTechCsv of [
+      'id,name\nrust,"Rust\n',
+      'id,name\nrust,Ru"st\n',
+      'id,name\nrust,"Rust"extra\n',
+      "id,name\nrust,Rust,extra\n",
+    ]) {
+      expect(
+        createPortfolioFromCsv({ ...validBase, technologies: badTechCsv }).ok,
+      ).toBe(false);
+    }
+
+    // Strict "true" / "false" boolean check on featured
+    for (const badFeatured of ["TRUE", "False", "1", "0", "yes", ""]) {
+      expect(
+        createPortfolioFromCsv({
+          ...validBase,
+          projects: [
+            "id,title,summary,status,startDate,endDate,technologyIds,milestoneId,repositoryUrl,documentationUrl,deploymentUrl,featured",
+            `zing,Zing,TUI.,open-source,2025,,rust,,https://github.com/000Volk000/zing,,,${badFeatured}`,
+          ].join("\n"),
+        }).ok,
+      ).toBe(false);
+    }
+
+    // Malformed pipe-delimited technologyIds
+    for (const badPipe of ["rust|", "|rust", "rust||rust"]) {
+      expect(
+        createPortfolioFromCsv({
+          ...validBase,
+          projects: [
+            "id,title,summary,status,startDate,endDate,technologyIds,milestoneId,repositoryUrl,documentationUrl,deploymentUrl,featured",
+            `zing,Zing,TUI.,open-source,2025,,${badPipe},,https://github.com/000Volk000/zing,,,true`,
+          ].join("\n"),
+        }).ok,
+      ).toBe(false);
+    }
+  });
 });

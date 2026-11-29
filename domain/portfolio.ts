@@ -847,6 +847,62 @@ function parsePipeIds(
   return parts;
 }
 
+function parseSortablePeriod(
+  id: string,
+  startDate: IsoYearMonth,
+  endDate: PeriodEnd | undefined,
+): ParsedPeriod | null {
+  const startBound = parseDateBound(startDate, "start");
+  if (startBound === null) return null;
+
+  if (endDate === undefined) {
+    const effectiveEndBound = parseDateBound(startDate, "end");
+    if (effectiveEndBound === null) return null;
+    return { id, isOngoing: false, startBound, effectiveEndBound };
+  }
+
+  if (endDate === "ongoing") {
+    return {
+      id,
+      isOngoing: true,
+      startBound,
+      effectiveEndBound: Number.POSITIVE_INFINITY,
+    };
+  }
+
+  const endBound = parseDateBound(endDate, "end");
+  if (endBound === null || endBound < startBound) return null;
+  return { id, isOngoing: false, startBound, effectiveEndBound: endBound };
+}
+
+function sortReverseChronologically<
+  T extends {
+    readonly id: string;
+    readonly startDate: IsoYearMonth;
+    readonly endDate?: PeriodEnd;
+  },
+>(items: readonly T[]): T[] {
+  const decorated = items.map((item, rowIndex) => ({
+    item,
+    rowIndex,
+    period: parseSortablePeriod(item.id, item.startDate, item.endDate),
+  }));
+
+  decorated.sort((a, b) => {
+    if (a.period !== null && b.period !== null) {
+      const cmp = compareReverseChronology(a.period, b.period);
+      if (cmp !== 0) return cmp;
+    } else if (a.period !== null && b.period === null) {
+      return -1;
+    } else if (a.period === null && b.period !== null) {
+      return 1;
+    }
+    return a.rowIndex - b.rowIndex;
+  });
+
+  return decorated.map((entry) => entry.item);
+}
+
 export function createPortfolioFromCsv(
   input: PortfolioCsvInput,
 ): PortfolioValidationResult {
@@ -988,9 +1044,9 @@ export function createPortfolioFromCsv(
       portraitAlt: profile.portraitAlt,
     },
     technologies,
-    trajectory: { milestones },
-    activities,
-    projects,
+    trajectory: { milestones: sortReverseChronologically(milestones) },
+    activities: sortReverseChronologically(activities),
+    projects: sortReverseChronologically(projects),
   });
 
   if (csvErrors.length > 0) {
