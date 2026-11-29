@@ -1,5 +1,3 @@
-export { ArrowUpRightIcon } from "@/app/_components/project-card";
-
 export function ClusterTopologyDiagram({ alt }: { alt: string }) {
   return (
     <svg

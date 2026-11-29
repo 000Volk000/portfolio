@@ -1,7 +1,3 @@
-export {
-  PROJECT_STATUS_LABELS,
-  PROJECT_STATUS_TONES,
-} from "@/app/_components/project-card";
 import type { ProjectStatus } from "@/domain/portfolio";
 
 export const BRAND_RAMP = [

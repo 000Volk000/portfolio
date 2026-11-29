@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ActivityCard } from "@/app/_components/activity-card";
 import { MilestoneCard } from "@/app/_components/milestone-card";
-import { ProjectCard } from "@/app/_components/project-card";
+import {
+  ArrowUpRightIcon,
+  PROJECT_STATUS_LABELS,
+  PROJECT_STATUS_TONES,
+  ProjectCard,
+} from "@/app/_components/project-card";
 import { Badge } from "@/components/ui/badge";
 import { BrandMark, BrandMonogram } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -11,17 +16,12 @@ import { Navbar } from "@/components/ui/navbar";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Surface, SurfaceInset } from "@/components/ui/surface";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import {
-  ArrowUpRightIcon,
-  ClusterTopologyDiagram,
-} from "./cluster-topology-diagram";
+import { ClusterTopologyDiagram } from "./cluster-topology-diagram";
 import { BRAND_SPECIMEN_PORTFOLIO } from "./portfolio-fixture";
 import {
   BADGE_STATUS_SPECIMENS,
   BRAND_RAMP,
   NESTED_GEOMETRY_EXAMPLES,
-  PROJECT_STATUS_LABELS,
-  PROJECT_STATUS_TONES,
   SPECIMEN_NAV_ITEMS,
   STATUS_SWATCHES,
   SURFACE_ELEVATIONS,
