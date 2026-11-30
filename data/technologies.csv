@@ -5,12 +5,12 @@ python,Python
 linux,Linux
 kubernetes,Kubernetes
 docker,Docker
-argo,ArgoCD
+argo-workflows,Argo CD
 c,C
 css,CSS
 html,HTML
-java,Java
 javascript,JavaScript
+java,Java
 bash,Bash
 flutter,Flutter
 nextjs,Next.js

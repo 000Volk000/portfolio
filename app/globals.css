@@ -207,7 +207,7 @@ body {
 }
 
 .carousel-track {
-  animation: carousel-marquee 26s linear infinite;
+  animation: carousel-marquee 100s linear infinite;
   will-change: transform;
 }
 
