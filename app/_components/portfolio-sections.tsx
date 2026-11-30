@@ -90,7 +90,7 @@ export function PortfolioSections({
       <section
         id="proyectos"
         aria-labelledby="proyectos-heading"
-        className="flex flex-col gap-8"
+        className="flex scroll-mt-36 flex-col gap-8 sm:scroll-mt-28"
       >
         <SectionHeader
           eyebrow="01 · Proyectos"
@@ -128,7 +128,7 @@ export function PortfolioSections({
       <section
         id="actividades"
         aria-labelledby="actividades-heading"
-        className="flex flex-col gap-8"
+        className="flex scroll-mt-36 flex-col gap-8 sm:scroll-mt-28"
       >
         <SectionHeader
           eyebrow="02 · Actividades"
@@ -167,7 +167,7 @@ export function PortfolioSections({
       <section
         id="trayectoria"
         aria-labelledby="trayectoria-heading"
-        className="flex flex-col gap-8"
+        className="flex scroll-mt-36 flex-col gap-8 sm:scroll-mt-28"
       >
         <SectionHeader
           eyebrow="03 · Trayectoria"
