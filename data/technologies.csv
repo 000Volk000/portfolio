@@ -5,4 +5,24 @@ python,Python
 linux,Linux
 kubernetes,Kubernetes
 docker,Docker
-argo-workflows,Argo Workflows
+argo,ArgoCD
+c,C
+css,CSS
+html,HTML
+java,Java
+javascript,JavaScript
+bash,Bash
+flutter,Flutter
+nextjs,Next.js
+react,React
+tailwindcss,Tailwind CSS
+inkscape,Inkscape
+figma,Figma
+gimp,GIMP
+git,Git
+github,GitHub
+github-actions,GitHub Actions
+notion,Notion
+pihole,Pi-hole
+raspberry-pi,Raspberry Pi
+rancher,Rancher
