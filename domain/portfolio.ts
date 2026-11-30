@@ -20,9 +20,9 @@ export type TechnologyId = string;
 export type MilestoneId = string;
 export type ActivityId = string;
 export type ProjectId = string;
-/** ISO 8601 calendar period bound (`YYYY`, `YYYY-MM`, or `YYYY-MM-DD`). */
+/** Spanish-format calendar period bound (`YYYY`, `MM-YYYY`, or `DD-MM-YYYY`). */
 export type IsoYearMonth = string;
-/** Closing period bound: an ISO calendar date (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`) or `"ongoing"`. */
+/** Closing period bound: a Spanish-format date (`YYYY`, `MM-YYYY`, `DD-MM-YYYY`) or `"ongoing"`. */
 export type PeriodEnd = IsoYearMonth | "ongoing";
 
 /**
@@ -135,8 +135,8 @@ function deepFreeze<T extends object>(value: T): T {
   return Object.freeze(value);
 }
 
-const ISO_PERIOD_PATTERN =
-  /^(\d{4})(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?)?$/;
+const PERIOD_PATTERN =
+  /^(?:(?:(0[1-9]|[12]\d|3[01])-)?(0[1-9]|1[0-2])-)?(\d{4})$/;
 
 function daysInMonth(year: number, month: number): number {
   if (month === 2) {
@@ -150,13 +150,13 @@ function parseDateBound(
   raw: IsoYearMonth,
   bound: "start" | "end",
 ): number | null {
-  const match = ISO_PERIOD_PATTERN.exec(raw.trim());
+  const match = PERIOD_PATTERN.exec(raw.trim());
   if (!match) return null;
 
-  const year = Number(match[1]);
+  const year = Number(match[3]);
   const month = match[2] ? Number(match[2]) : bound === "start" ? 1 : 12;
   const maxDay = daysInMonth(year, month);
-  const day = match[3] ? Number(match[3]) : bound === "start" ? 1 : maxDay;
+  const day = match[1] ? Number(match[1]) : bound === "start" ? 1 : maxDay;
   if (day > maxDay) return null;
 
   return year * 10000 + month * 100 + day;
@@ -252,11 +252,11 @@ function validatePeriodAndOrder(
     for (const failure of parsed.failures) {
       if (failure === "invalid-start") {
         errors.push(
-          `${entityLabel} "${id}" requires a valid ISO startDate (YYYY, YYYY-MM, or YYYY-MM-DD).`,
+          `${entityLabel} "${id}" requires a valid startDate (YYYY, MM-YYYY, or DD-MM-YYYY).`,
         );
       } else if (failure === "invalid-end") {
         errors.push(
-          `${entityLabel} "${id}" endDate must be "ongoing" or a valid ISO date (YYYY, YYYY-MM, or YYYY-MM-DD).`,
+          `${entityLabel} "${id}" endDate must be "ongoing" or a valid date (YYYY, MM-YYYY, or DD-MM-YYYY).`,
         );
       } else {
         errors.push(
@@ -449,7 +449,9 @@ export function createPortfolio(input: Portfolio): PortfolioValidationResult {
       errors.push(`Activity "${activity.id}" requires a non-empty summary.`);
     }
     if (typeof activity.featured !== "boolean") {
-      errors.push(`Activity "${activity.id}" requires a boolean featured flag.`);
+      errors.push(
+        `Activity "${activity.id}" requires a boolean featured flag.`,
+      );
     }
     if (activity.id.trim()) {
       if (activityIds.has(activity.id)) {
@@ -525,9 +527,7 @@ export function createPortfolio(input: Portfolio): PortfolioValidationResult {
       );
     }
     if (typeof project.featured !== "boolean") {
-      errors.push(
-        `Project "${project.id}" requires a boolean featured flag.`,
-      );
+      errors.push(`Project "${project.id}" requires a boolean featured flag.`);
     }
     if (
       project.diagram !== undefined &&
@@ -811,10 +811,7 @@ function parseCsvTable<TColumn extends string>(
 
   for (let colIdx = 0; colIdx < header.length; colIdx += 1) {
     const colName = header[colIdx]!;
-    if (
-      !expectedSet.has(colName) ||
-      indexByColumn.has(colName as TColumn)
-    ) {
+    if (!expectedSet.has(colName) || indexByColumn.has(colName as TColumn)) {
       errors.push(
         `${tableName} CSV header must contain exact unique columns: ${expectedColumns.join(", ")}.`,
       );

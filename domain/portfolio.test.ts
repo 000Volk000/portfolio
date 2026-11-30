@@ -31,7 +31,7 @@ const VALID_PORTFOLIO_INPUT: Portfolio = {
         title: "Coordinación de infraestructura y talleres",
         organization: "Aula de Software Libre · UCO",
         category: "community",
-        startDate: "2023-09",
+        startDate: "09-2023",
         endDate: "ongoing",
         summary:
           "Despliegue declarativo de servicios libres para la comunidad universitaria.",
@@ -45,7 +45,7 @@ const VALID_PORTFOLIO_INPUT: Portfolio = {
       title: "Talleres prácticos de Linux y autoalojamiento",
       role: "Coordinador",
       organization: "Aula de Software Libre · UCO",
-      startDate: "2023-09",
+      startDate: "09-2023",
       endDate: "ongoing",
       summary:
         "Organización de sesiones formativas sobre Linux, contenedores y servicios libres.",
@@ -525,8 +525,8 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
 
   test("formats Spanish display periods for single-point dates, ongoing spans, and closed ISO ranges", () => {
     expect(formatPeriod("2026")).toBe("2026");
-    expect(formatPeriod("2023-09", "ongoing")).toBe("2023-09 — presente");
-    expect(formatPeriod("2024-09", "2025-06")).toBe("2024-09 — 2025-06");
+    expect(formatPeriod("09-2023", "ongoing")).toBe("09-2023 — presente");
+    expect(formatPeriod("09-2024", "06-2025")).toBe("09-2024 — 06-2025");
   });
 
   test("enforces Milestone categories, required organization, coherent calendar bounds, and reverse-chronological ordering across Projects, Activities, and Trajectory Milestones", () => {
@@ -539,7 +539,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
             title: "Investigación en sistemas distribuidos",
             organization: "Laboratorio de Sistemas",
             category: "experience",
-            startDate: "2024-09",
+            startDate: "09-2024",
             endDate: "ongoing",
             summary: "Operación de nodos bare-metal.",
             featured: true,
@@ -549,7 +549,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
             title: "Coordinación de infraestructura y talleres",
             organization: "Aula de Software Libre · UCO",
             category: "community",
-            startDate: "2023-09",
+            startDate: "09-2023",
             endDate: "ongoing",
             summary: "Despliegue declarativo de servicios libres.",
             featured: true,
@@ -559,8 +559,8 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
             title: "Estancia técnica intensiva",
             organization: "Centro de Cálculo",
             category: "experience",
-            startDate: "2025-06-01",
-            endDate: "2025-06-30",
+            startDate: "01-06-2025",
+            endDate: "30-06-2025",
             summary: "Automatización de redes en Linux.",
             featured: false,
           },
@@ -569,8 +569,8 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
             title: "Grado en Ingeniería Informática",
             organization: "Universidad de Córdoba (UCO)",
             category: "academic",
-            startDate: "2021-09",
-            endDate: "2025-06",
+            startDate: "09-2021",
+            endDate: "06-2025",
             summary: "Arquitectura de computadores y sistemas operativos.",
             featured: true,
           },
@@ -579,7 +579,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
             title: "Seminario de invierno",
             organization: "UCO",
             category: "academic",
-            startDate: "2024-02-29",
+            startDate: "29-02-2024",
             summary: "Jornada intensiva en año bisiesto.",
             featured: false,
           },
@@ -601,7 +601,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
     });
     expect(missingOrganizationResult.ok).toBe(false);
 
-    for (const badDate of ["", "   ", "2025-02-29", "2025-04-31", "2024 — presente"]) {
+    for (const badDate of ["", "   ", "29-02-2025", "31-04-2025", "2024 — presente"]) {
       expect(
         createPortfolio({
           ...VALID_PORTFOLIO_INPUT,
@@ -634,8 +634,8 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
           milestones: [
             {
               ...VALID_PORTFOLIO_INPUT.trajectory.milestones[0]!,
-              startDate: "2025-06",
-              endDate: "2021-09",
+              startDate: "06-2025",
+              endDate: "09-2021",
             },
           ],
         },
@@ -672,7 +672,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
               title: "Rol comunitario anterior",
               organization: "Aula de Software Libre · UCO",
               category: "community",
-              startDate: "2022-10",
+              startDate: "10-2022",
               endDate: "ongoing",
               summary: "Coordinación inicial.",
               featured: true,
@@ -682,7 +682,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
               title: "Rol comunitario más reciente",
               organization: "Aula de Software Libre · UCO",
               category: "community",
-              startDate: "2024-01",
+              startDate: "01-2024",
               endDate: "ongoing",
               summary: "Coordinación general.",
               featured: true,
@@ -702,8 +702,8 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
               title: "Etapa cerrada antigua",
               organization: "UCO",
               category: "academic",
-              startDate: "2021-09",
-              endDate: "2025-06",
+              startDate: "09-2021",
+              endDate: "06-2025",
               summary: "Etapa de cuatro cursos.",
               featured: true,
             },
@@ -712,8 +712,8 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
               title: "Etapa cerrada más reciente",
               organization: "Laboratorio",
               category: "experience",
-              startDate: "2025-06",
-              endDate: "2025-06",
+              startDate: "06-2025",
+              endDate: "06-2025",
               summary: "Estancia de cierre coincidente.",
               featured: true,
             },
@@ -722,8 +722,8 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
       }).ok,
     ).toBe(false);
 
-    // Explicit closing endDate ("2026" -> 2026-12-31) precedes single-point "2026-11-20",
-    // which precedes single-point coarse year "2026" (2026-01-01).
+    // Explicit closing endDate ("2026" -> 31-12-2026) precedes single-point "20-11-2026",
+    // which precedes single-point coarse year "2026" (01-01-2026).
     expect(
       createPortfolio({
         ...VALID_PORTFOLIO_INPUT,
@@ -733,7 +733,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
             title: "Ciclo anual 2026",
             role: "Organizador",
             organization: "ASL",
-            startDate: "2026-01",
+            startDate: "01-2026",
             endDate: "2026",
             summary: "Ciclo con cierre anual explícito.",
             featured: true,
@@ -743,7 +743,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
             title: "Ponencia de noviembre",
             role: "Ponente",
             organization: "ASL",
-            startDate: "2026-11-20",
+            startDate: "20-11-2026",
             summary: "Sesión con fecha puntual específica.",
             featured: true,
           },
@@ -778,7 +778,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
             title: "Ponencia de noviembre",
             role: "Ponente",
             organization: "ASL",
-            startDate: "2026-11-20",
+            startDate: "20-11-2026",
             summary: "Sesión con fecha puntual específica.",
             featured: true,
           },
@@ -797,11 +797,11 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
       technologies: "name,id\nRust,rust\nKubernetes,kubernetes\nLinux,linux\n\n",
       milestones: [
         "id,title,organization,category,startDate,endDate,summary,featured",
-        'uco-cs,"Grado en Ingeniería Informática","Universidad de Córdoba (UCO)",academic,2023-09,ongoing,"Algoritmia, sistemas y redes.",true',
+        'uco-cs,"Grado en Ingeniería Informática","Universidad de Córdoba (UCO)",academic,09-2023,ongoing,"Algoritmia, sistemas y redes.",true',
       ].join("\n"),
       activities: [
         "id,title,role,organization,startDate,endDate,summary,imageSrc,imageAlt,url,milestoneId,technologyIds,featured",
-        'talleres-asl,Talleres de Linux,Coordinador,Aula de Software Libre,2023-09,ongoing,"Talleres de ""Linux"", contenedores\ny redes.",/dario-asl.jpg,Darío en el Aula,https://www.uco.es/aulasoftwarelibre,uco-cs,linux|kubernetes,true',
+        'talleres-asl,Talleres de Linux,Coordinador,Aula de Software Libre,09-2023,ongoing,"Talleres de ""Linux"", contenedores\ny redes.",/dario-asl.jpg,Darío en el Aula,https://www.uco.es/aulasoftwarelibre,uco-cs,linux|kubernetes,true',
         "salmorejotech-2026,SalmorejoTech 2026,Coordinador general,SalmorejoTech,2026,,Coordinación integral del congreso.,,,https://salmorejo.tech/2026,,,false",
       ].join("\r\n"),
       projects: [
@@ -881,17 +881,17 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
       technologies: "id,name\nrust,Rust\nlinux,Linux\n",
       milestones: [
         "id,title,organization,category,startDate,endDate,summary,featured",
-        "closed-older,Etapa antigua,UCO,academic,2021-09,2023-06,Resumen 1.,false",
-        "ongoing-first-tie,Grado Informática,UCO,academic,2023-09,ongoing,Resumen 2.,true",
-        "closed-newer,Estancia verano,Laboratorio,experience,2024-06,2024-09,Resumen 3.,false",
-        "ongoing-second-tie,Coordinador ASL,ASL,community,2023-09,ongoing,Resumen 4.,true",
+        "closed-older,Etapa antigua,UCO,academic,09-2021,06-2023,Resumen 1.,false",
+        "ongoing-first-tie,Grado Informática,UCO,academic,09-2023,ongoing,Resumen 2.,true",
+        "closed-newer,Estancia verano,Laboratorio,experience,06-2024,09-2024,Resumen 3.,false",
+        "ongoing-second-tie,Coordinador ASL,ASL,community,09-2023,ongoing,Resumen 4.,true",
       ].join("\n"),
       activities: [
         "id,title,role,organization,startDate,endDate,summary,imageSrc,imageAlt,url,milestoneId,technologyIds,featured",
-        "secretaria-2025,Secretaría,Secretario,ASL,2024-09,2025-06,Gestión académica.,,,https://www.uco.es/aulasoftwarelibre,ongoing-second-tie,linux,false",
+        "secretaria-2025,Secretaría,Secretario,ASL,09-2024,06-2025,Gestión académica.,,,https://www.uco.es/aulasoftwarelibre,ongoing-second-tie,linux,false",
         "salmorejo-2026,SalmorejoTech 2026,Coordinador general,SalmorejoTech,2026,,Congreso tecnológico.,,,https://salmorejo.tech/2026,,,true",
-        "charla-nov-2026,Charla de otoño,Ponente,ASL,2026-11-20,,Sesión puntual.,,,https://www.uco.es/aulasoftwarelibre,ongoing-second-tie,rust,true",
-        "talleres-ongoing,Talleres Linux,Coordinador,ASL,2023-09,ongoing,Talleres prácticos.,/dario-asl.jpg,Foto ASL,https://www.uco.es/aulasoftwarelibre,ongoing-second-tie,linux,true",
+        "charla-nov-2026,Charla de otoño,Ponente,ASL,20-11-2026,,Sesión puntual.,,,https://www.uco.es/aulasoftwarelibre,ongoing-second-tie,rust,true",
+        "talleres-ongoing,Talleres Linux,Coordinador,ASL,09-2023,ongoing,Talleres prácticos.,/dario-asl.jpg,Foto ASL,https://www.uco.es/aulasoftwarelibre,ongoing-second-tie,linux,true",
       ].join("\n"),
       projects: [
         "id,title,summary,status,startDate,endDate,technologyIds,milestoneId,repositoryUrl,documentationUrl,deploymentUrl,featured",
@@ -933,7 +933,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
       ].join("\n"),
       technologies: "id,name\nrust,Rust\n",
       milestones:
-        "id,title,organization,category,startDate,endDate,summary,featured\nuco,Grado,UCO,academic,2023-09,ongoing,Resumen.,true\n",
+        "id,title,organization,category,startDate,endDate,summary,featured\nuco,Grado,UCO,academic,09-2023,ongoing,Resumen.,true\n",
       activities:
         "id,title,role,organization,startDate,endDate,summary,imageSrc,imageAlt,url,milestoneId,technologyIds,featured\n",
       projects:

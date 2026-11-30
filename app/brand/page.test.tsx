@@ -422,10 +422,10 @@ describe("/brand living specimen (Seam 1)", () => {
 
     const milestoneArticles = scoped.getAllByRole("article");
     expect(milestoneArticles.length).toBeGreaterThanOrEqual(4);
-    expect(milestoneArticles[0]?.textContent).toMatch(/2023-02\s*—\s*presente/);
-    expect(milestoneArticles[1]?.textContent).toMatch(/2022-10\s*—\s*presente/);
-    expect(milestoneArticles[2]?.textContent).toMatch(/2021-09\s*—\s*2025-06/);
-    expect(milestoneArticles[3]?.textContent).toMatch(/2024-06\s*—\s*2025-05/);
+    expect(milestoneArticles[0]?.textContent).toMatch(/02-2023\s*—\s*presente/);
+    expect(milestoneArticles[1]?.textContent).toMatch(/10-2022\s*—\s*presente/);
+    expect(milestoneArticles[2]?.textContent).toMatch(/09-2021\s*—\s*06-2025/);
+    expect(milestoneArticles[3]?.textContent).toMatch(/06-2024\s*—\s*05-2025/);
 
     const ucoMilestone = scoped
       .getByRole("heading", { name: /Grado en Ingeniería Informática/i })
@@ -435,7 +435,7 @@ describe("/brand living specimen (Seam 1)", () => {
       within(ucoMilestone!).getByText(/Universidad de Córdoba \(UCO\)/i),
     ).toBeDefined();
     expect(
-      within(ucoMilestone!).getByText(/2021-09\s*—\s*2025-06/),
+      within(ucoMilestone!).getByText(/09-2021\s*—\s*06-2025/),
     ).toBeDefined();
 
     expect(scoped.getByText(/Aula de Software Libre · UCO/i)).toBeDefined();
@@ -492,7 +492,7 @@ describe("/brand living specimen (Seam 1)", () => {
     });
     expect(activityPhoto.getAttribute("src")).toContain("dario-asl.jpg");
     expect(
-      within(photographedCard!).getByText(/2023-09\s*—\s*presente/),
+      within(photographedCard!).getByText(/09-2023\s*—\s*presente/),
     ).toBeDefined();
     expect(within(photographedCard!).getByText("Kubernetes")).toBeDefined();
     expect(

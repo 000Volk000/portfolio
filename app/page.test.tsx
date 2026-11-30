@@ -77,28 +77,35 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       {
         id: "uco-ingenieria-informatica",
         category: "academic",
-        startDate: "2023-09",
+        startDate: "09-2023",
         endDate: "ongoing",
         featured: true,
       },
       {
         id: "aula-software-libre-coordinador",
         category: "community",
-        startDate: "2023-09",
+        startDate: "09-2023",
         endDate: "ongoing",
         featured: true,
       },
       {
         id: "aula-software-libre-secretario",
         category: "community",
-        startDate: "2024-09",
-        endDate: "2025-06",
+        startDate: "09-2024",
+        endDate: "09-2025",
+        featured: true,
+      },
+      {
+        id: "aula-software-libre-salmorejotech",
+        category: "community",
+        startDate: "09-2024",
+        endDate: "09-2025",
         featured: true,
       },
     ]);
     expect(
       portfolio.trajectory.milestones.some((m) =>
-        /SalmorejoTech/i.test(`${m.title} ${m.organization}`),
+        /SalmorejoTech 2026/i.test(`${m.title} ${m.organization}`),
       ),
     ).toBe(false);
 
@@ -288,7 +295,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
 
     const scoped = within(projectsSection);
     const cards = scoped.getAllByRole("article");
-    expect(cards).toHaveLength(3);
+    expect(cards).toHaveLength(4);
 
     const titles = cards.map(
       (card) => within(card).getByRole("heading", { level: 3 }).textContent,
@@ -405,11 +412,11 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     expect(
       aslScoped.getByText("Aula de Software Libre · Universidad de Córdoba"),
     ).toBeDefined();
-    expect(aslScoped.getAllByText("2023-09 — presente").length).toBeGreaterThan(
+    expect(aslScoped.getAllByText("09-2023 — presente").length).toBeGreaterThan(
       0,
     );
     expect(
-      aslScoped.getByText(/Hito: Coordinador del Aula de Software Libre/i),
+      aslScoped.getByText(/Hito: Coordinador en el Aula de Software Libre/i),
     ).toBeDefined();
     for (const techName of ["Linux", "Kubernetes", "Docker"]) {
       expect(aslScoped.getByText(techName)).toBeDefined();
@@ -473,7 +480,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     expect(trajectorySection.textContent).not.toMatch(
       /\bacademic\b|\bcommunity\b|\bexperience\b|\bMilestones\b/,
     );
-    expect(trajectorySection.textContent).not.toMatch(/SalmorejoTech/i);
+    expect(trajectorySection.textContent).not.toMatch(/SalmorejoTech 2026/i);
 
     const scoped = within(trajectorySection);
     const cards = scoped.getAllByRole("article");
@@ -484,23 +491,24 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     );
     expect(titles).toEqual([
       "Grado en Ingeniería Informática (Mención en Computación)",
-      "Coordinador del Aula de Software Libre",
+      "Coordinador en el Aula de Software Libre",
       "Secretario del Aula de Software Libre",
+      "Coordinador del SalmorejoTech VII",
     ]);
 
     const ucoScoped = within(cards[0]!);
     expect(ucoScoped.getByText("Formación académica")).toBeDefined();
     expect(ucoScoped.getByText("Universidad de Córdoba (UCO)")).toBeDefined();
-    expect(ucoScoped.getByText("2023-09 — presente")).toBeDefined();
+    expect(ucoScoped.getByText("09-2023 — presente")).toBeDefined();
 
     const aslCoordinatorScoped = within(cards[1]!);
     expect(aslCoordinatorScoped.getByText("Comunidad")).toBeDefined();
     expect(
       aslCoordinatorScoped.getByText(
-        "Aula de Software Libre · Universidad de Córdoba",
+        "Aula de Software Libre · UCO",
       ),
     ).toBeDefined();
-    expect(aslCoordinatorScoped.getByText("2023-09 — presente")).toBeDefined();
+    expect(aslCoordinatorScoped.getByText("09-2023 — presente")).toBeDefined();
 
     const aslSecretaryScoped = within(cards[2]!);
     expect(aslSecretaryScoped.getByText("Comunidad")).toBeDefined();
@@ -509,7 +517,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
         "Aula de Software Libre · Universidad de Córdoba",
       ),
     ).toBeDefined();
-    expect(aslSecretaryScoped.getByText("2024-09 — 2025-06")).toBeDefined();
+    expect(aslSecretaryScoped.getByText("09-2024 — 09-2025")).toBeDefined();
 
     for (const region of regions) {
       expect(
@@ -532,7 +540,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
             title: "Grado en Ingeniería Informática",
             organization: "Universidad de Córdoba (UCO)",
             category: "academic",
-            startDate: "2023-09",
+            startDate: "09-2023",
             endDate: "ongoing",
             summary: "Formación universitaria en computación y sistemas.",
             featured: true,
@@ -542,8 +550,8 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
             title: "Ingeniería de sistemas Linux",
             organization: "Laboratorio Universitario de Redes",
             category: "experience",
-            startDate: "2024-06",
-            endDate: "2025-05",
+            startDate: "06-2024",
+            endDate: "05-2025",
             summary:
               "Automatización de despliegue y operación de nodos Linux.",
             featured: false,
@@ -556,7 +564,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
           title: "Coordinación técnica continua",
           role: "Coordinador",
           organization: "Aula de Software Libre · UCO",
-          startDate: "2024-09",
+          startDate: "09-2024",
           endDate: "ongoing",
           summary: "Talleres semanales de software libre.",
           imageSrc: "/dario-asl.jpg",

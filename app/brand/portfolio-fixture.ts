@@ -29,7 +29,7 @@ const validatedSpecimenPortfolio = createPortfolio({
         title: "Infraestructura y organización técnica",
         organization: "SalmorejoTech",
         category: "community",
-        startDate: "2023-02",
+        startDate: "02-2023",
         endDate: "ongoing",
         summary:
           "Operación de plataforma web y soporte técnico para el congreso tecnológico anual en Córdoba.",
@@ -40,7 +40,7 @@ const validatedSpecimenPortfolio = createPortfolio({
         title: "Coordinación de infraestructura y talleres",
         organization: "Aula de Software Libre · UCO",
         category: "community",
-        startDate: "2022-10",
+        startDate: "10-2022",
         endDate: "ongoing",
         summary:
           "Administración de servicios libres universitarios y formación práctica en Linux y contenedores.",
@@ -51,8 +51,8 @@ const validatedSpecimenPortfolio = createPortfolio({
         title: "Grado en Ingeniería Informática",
         organization: "Universidad de Córdoba (UCO)",
         category: "academic",
-        startDate: "2021-09",
-        endDate: "2025-06",
+        startDate: "09-2021",
+        endDate: "06-2025",
         summary:
           "Especialización en arquitectura de computadores, redes y sistemas operativos POSIX.",
         featured: true,
@@ -62,8 +62,8 @@ const validatedSpecimenPortfolio = createPortfolio({
         title: "Ingeniería de sistemas e infraestructura Linux",
         organization: "Laboratorio de Sistemas y Redes",
         category: "experience",
-        startDate: "2024-06",
-        endDate: "2025-05",
+        startDate: "06-2024",
+        endDate: "05-2025",
         summary:
           "Automatización declarativa de servidores Linux, políticas de red e instrumentación de servicios en contenedores.",
         featured: true,
@@ -76,7 +76,7 @@ const validatedSpecimenPortfolio = createPortfolio({
       title: "Talleres prácticos de Linux y autoalojamiento",
       role: "Coordinador",
       organization: "Aula de Software Libre · UCO",
-      startDate: "2023-09",
+      startDate: "09-2023",
       endDate: "ongoing",
       summary:
         "Diseño e impartición de talleres prácticos sobre administración de Linux, contenedores y servicios libres autoalojados para la comunidad universitaria.",
@@ -104,8 +104,8 @@ const validatedSpecimenPortfolio = createPortfolio({
       title: "Jornadas técnicas de contenedores y redes en Linux",
       role: "Ponente y organizador",
       organization: "Aula de Software Libre · UCO",
-      startDate: "2024-09",
-      endDate: "2025-06",
+      startDate: "09-2024",
+      endDate: "06-2025",
       summary:
         "Ciclo de sesiones técnicas sobre aislamiento en espacio de usuario, políticas de red verificables con eBPF y despliegue declarativo.",
       milestoneId: "aula-software-libre",
