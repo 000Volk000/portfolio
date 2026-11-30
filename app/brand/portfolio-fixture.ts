@@ -25,17 +25,6 @@ const validatedSpecimenPortfolio = createPortfolio({
   trajectory: {
     milestones: [
       {
-        id: "salmorejotech",
-        title: "Infraestructura y organización técnica",
-        organization: "SalmorejoTech",
-        category: "community",
-        startDate: "02-2023",
-        endDate: "ongoing",
-        summary:
-          "Operación de plataforma web y soporte técnico para el congreso tecnológico anual en Córdoba.",
-        featured: true,
-      },
-      {
         id: "aula-software-libre",
         title: "Coordinación de infraestructura y talleres",
         organization: "Aula de Software Libre · UCO",
@@ -44,6 +33,17 @@ const validatedSpecimenPortfolio = createPortfolio({
         endDate: "ongoing",
         summary:
           "Administración de servicios libres universitarios y formación práctica en Linux y contenedores.",
+        featured: true,
+      },
+      {
+        id: "salmorejotech",
+        title: "Infraestructura y organización técnica",
+        organization: "SalmorejoTech",
+        category: "community",
+        startDate: "02-2023",
+        endDate: "ongoing",
+        summary:
+          "Operación de plataforma web y soporte técnico para el congreso tecnológico anual en Córdoba.",
         featured: true,
       },
       {
@@ -115,20 +115,6 @@ const validatedSpecimenPortfolio = createPortfolio({
   ],
   projects: [
     {
-      id: "k8s-lease-warden",
-      title: "k8s-lease-warden — Operador de concesiones",
-      summary:
-        "Controlador experimental en Rust para vigilar renovación de leases críticos y drenaje ordenado en nodos domésticos con energía acotada.",
-      status: "wip",
-      startDate: "2026",
-      endDate: "ongoing",
-      technologyIds: ["rust", "kubernetes"],
-      links: {
-        repositoryUrl: "https://github.com/000Volk000/k8s-lease-warden",
-      },
-      featured: true,
-    },
-    {
       id: "vukio-homelab",
       title: "Clúster Kubernetes bare-metal",
       summary:
@@ -147,6 +133,20 @@ const validatedSpecimenPortfolio = createPortfolio({
         alt: "Topología de red del clúster bare-metal: ingreso TLS hacia malla Cilium eBPF, plano Talos Linux y reconciliación FluxCD",
         caption:
           "Diagrama opcional sobre fondo claro con mezcla multiplicativa en modo claro y radio interior concéntrico (28px − 20px = 8px).",
+      },
+      featured: true,
+    },
+    {
+      id: "k8s-lease-warden",
+      title: "k8s-lease-warden — Operador de concesiones",
+      summary:
+        "Controlador experimental en Rust para vigilar renovación de leases críticos y drenaje ordenado en nodos domésticos con energía acotada.",
+      status: "wip",
+      startDate: "2026",
+      endDate: "ongoing",
+      technologyIds: ["rust", "kubernetes"],
+      links: {
+        repositoryUrl: "https://github.com/000Volk000/k8s-lease-warden",
       },
       featured: true,
     },

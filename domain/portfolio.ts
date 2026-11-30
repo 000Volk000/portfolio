@@ -270,7 +270,7 @@ function validatePeriodAndOrder(
   const current = parsed.period;
   if (previous !== null && compareReverseChronology(previous, current) > 0) {
     errors.push(
-      `${collectionLabel} must be ordered in reverse-chronological order ("ongoing" first by startDate descending, then by endDate ?? startDate descending): "${current.id}" cannot follow "${previous.id}".`,
+      `${collectionLabel} must be ordered in reverse-chronological order ("ongoing" first by startDate ascending, then by endDate ?? startDate descending, ties by startDate ascending): "${current.id}" cannot follow "${previous.id}".`,
     );
     return previous;
   }
