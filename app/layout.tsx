@@ -20,11 +20,12 @@ const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");i
 export const metadata: Metadata = {
   metadataBase: new URL("https://vukio.dev"),
   title: {
-    default: "Darío Martínez Kostyuk (Vukio) — Ingeniería de Sistemas y Software",
-    template: "%s | Darío Martínez Kostyuk (vukio.dev)",
+    default:
+      "Darío Martínez Kostyuk (Vukio) — Ingeniería Informática, Rust, Kubernetes y Linux",
+    template: "%s | Darío Martínez Kostyuk (Vukio)",
   },
   description:
-    "Portfolio de ingeniería de Darío Martínez Kostyuk (Vukio) en vukio.dev: Rust, Kubernetes, Linux e infraestructura autoalojada.",
+    "Portfolio de Darío Martínez Kostyuk (Vukio): Rust, Kubernetes, Linux e infraestructura.",
   alternates: {
     canonical: "/",
   },
@@ -35,9 +36,10 @@ export const metadata: Metadata = {
     locale: "es_ES",
     url: "https://vukio.dev",
     siteName: "Darío Martínez Kostyuk · vukio.dev",
-    title: "Darío Martínez Kostyuk (Vukio) — Ingeniería de Sistemas y Software",
+    title:
+      "Darío Martínez Kostyuk (Vukio) — Ingeniería Informática, Rust, Kubernetes y Linux",
     description:
-      "Portfolio de ingeniería de Darío Martínez Kostyuk (Vukio) en vukio.dev: Rust, Kubernetes, Linux e infraestructura autoalojada.",
+      "Portfolio de Darío Martínez Kostyuk (Vukio): Rust, Kubernetes, Linux e infraestructura.",
   },
 };
 

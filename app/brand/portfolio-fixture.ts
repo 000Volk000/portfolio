@@ -6,8 +6,8 @@ const validatedSpecimenPortfolio = createPortfolio({
     alias: "Vukio",
     domain: "vukio.dev",
     headline:
-      "Ingeniería de sistemas, Rust, Kubernetes, Linux e infraestructura autoalojada.",
-    bio: "Estudiante de Ingeniería Informática enfocado en aplicaciones multiplataforma y herramientas en Rust, autoalojamiento bare-metal con Kubernetes y desarrollo cloud-native.",
+      "Ingeniería Informática · Rust, Kubernetes, Linux y Self-hosting.",
+    bio: "Estudiante de Ingeniería Informática enfocado en aplicaciones multiplataforma y herramientas en Rust, self-hosting, Kubernetes y desarrollo cloud.",
     location: "Córdoba, España",
     cvUrl: "/darioMartinezKostyukCV.pdf",
     portraitSrc: "/dario-asl.jpg",
