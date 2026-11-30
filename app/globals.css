@@ -176,8 +176,10 @@
   --color-brand-900: var(--brand-900);
   --color-brand-950: var(--brand-950);
 
-  --font-sans: var(--font-red-hat-display), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-red-hat-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans:
+    var(--font-red-hat-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    var(--font-red-hat-mono), ui-monospace, SFMono-Regular, monospace;
 
   --ease-brand: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -207,6 +209,83 @@ body {
 .carousel-track {
   animation: carousel-marquee 26s linear infinite;
   will-change: transform;
+}
+
+/* Hueco: la altura crece/decrece (0fr ↔ 1fr) y cancela el gap mientras está cerrada */
+@keyframes space-in {
+  from {
+    grid-template-rows: 0fr;
+    margin-top: calc(var(--reveal-gap, 0px) * -1);
+    overflow: hidden;
+  }
+  to {
+    grid-template-rows: 1fr;
+    margin-top: 0;
+    overflow: hidden;
+  }
+}
+
+@keyframes space-out {
+  from {
+    grid-template-rows: 1fr;
+    margin-top: 0;
+    overflow: hidden;
+  }
+  to {
+    grid-template-rows: 0fr;
+    margin-top: calc(var(--reveal-gap, 0px) * -1);
+    overflow: hidden;
+  }
+}
+
+.reveal-space {
+  display: grid;
+}
+
+/* Abrir: primero el hueco (0.4s) */
+.reveal-space-in {
+  animation: space-in 0.4s var(--ease-brand) backwards;
+}
+
+/* Cerrar: el hueco espera a que termine el fade (0.3s) */
+.reveal-space-out {
+  animation: space-out 0.4s var(--ease-brand) 0.3s both;
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.98);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* El fade espera a que el hueco esté abierto (0.4s) + escalonado */
+.reveal-in {
+  animation: reveal-in 0.55s var(--ease-brand) both;
+  animation-delay: calc(0.4s + var(--reveal-delay, 0ms));
+}
+
+@keyframes reveal-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.98);
+    filter: blur(4px);
+  }
+}
+
+.reveal-out {
+  animation: reveal-out 0.3s var(--ease-brand) both;
 }
 
 .carousel-fade:hover .carousel-track,
@@ -294,7 +373,11 @@ body {
     display: none;
   }
   .hero-cube,
-  .carousel-track {
+  .carousel-track,
+  .reveal-in,
+  .reveal-out,
+  .reveal-space-in,
+  .reveal-space-out {
     animation: none;
   }
 }

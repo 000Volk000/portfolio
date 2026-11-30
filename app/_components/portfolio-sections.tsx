@@ -1,12 +1,87 @@
 "use client";
 
-import { useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { Button } from "@/components/ui/button";
 import { SectionHeader } from "@/components/ui/section-header";
 import type { Portfolio } from "@/domain/portfolio";
 import { ActivityCard } from "./activity-card";
 import { MilestoneCard } from "./milestone-card";
 import { ProjectCard } from "./project-card";
+
+const EXIT_DURATION_MS = 700;
+
+type Phase = "collapsed" | "expanded" | "collapsing";
+
+function useDisclosure() {
+  const [phase, setPhase] = useState<Phase>("collapsed");
+
+  useEffect(() => {
+    if (phase !== "collapsing") return;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const timer = setTimeout(
+      () => setPhase("collapsed"),
+      reduceMotion ? 0 : EXIT_DURATION_MS,
+    );
+    // Si se vuelve a abrir a mitad de la salida, se cancela el desmontaje
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  const toggle = useCallback(() => {
+    setPhase((current) => (current === "expanded" ? "collapsing" : "expanded"));
+  }, []);
+
+  return {
+    phase,
+    expanded: phase === "expanded",
+    showAll: phase !== "collapsed",
+    toggle,
+  };
+}
+
+function Reveal({
+  phase,
+  order,
+  children,
+}: {
+  readonly phase: "in" | "out" | null;
+  readonly order: number;
+  readonly children: ReactNode;
+}) {
+  const spaceClass =
+    phase === "in"
+      ? "reveal-space reveal-space-in"
+      : phase === "out"
+        ? "reveal-space reveal-space-out pointer-events-none"
+        : "";
+
+  const fadeClass =
+    phase === "in" ? "reveal-in" : phase === "out" ? "reveal-out" : "";
+
+  return (
+    <div className={spaceClass}>
+      <div
+        className={`h-full min-h-0 [&>*]:h-full ${fadeClass}`}
+        style={
+          phase === "in"
+            ? ({
+                "--reveal-delay": `${Math.min(order, 6) * 70}ms`,
+              } as CSSProperties)
+            : undefined
+        }
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 function DisclosureToggle({
   total,
@@ -56,9 +131,9 @@ export function PortfolioSections({
 }: {
   readonly portfolio: Portfolio;
 }) {
-  const [projectsExpanded, setProjectsExpanded] = useState(false);
-  const [activitiesExpanded, setActivitiesExpanded] = useState(false);
-  const [trajectoryExpanded, setTrajectoryExpanded] = useState(false);
+  const projectsDisclosure = useDisclosure();
+  const activitiesDisclosure = useDisclosure();
+  const trajectoryDisclosure = useDisclosure();
 
   const { technologies, projects, activities, trajectory } = portfolio;
   const technologyById = new Map(technologies.map((tech) => [tech.id, tech]));
@@ -66,24 +141,32 @@ export function PortfolioSections({
     trajectory.milestones.map((milestone) => [milestone.id, milestone]),
   );
 
-  const hasArchivedProjects = projects.some((project) => !project.featured);
-  const visibleProjects = projectsExpanded
+  const archivedProjects = projects.filter((project) => !project.featured);
+  const visibleProjects = projectsDisclosure.showAll
     ? projects
     : projects.filter((project) => project.featured);
 
-  const hasArchivedActivities = activities.some(
+  const archivedActivities = activities.filter(
     (activity) => !activity.featured,
   );
-  const visibleActivities = activitiesExpanded
+  const visibleActivities = activitiesDisclosure.showAll
     ? activities
     : activities.filter((activity) => activity.featured);
 
-  const hasArchivedMilestones = trajectory.milestones.some(
+  const archivedMilestones = trajectory.milestones.filter(
     (milestone) => !milestone.featured,
   );
-  const visibleMilestones = trajectoryExpanded
+  const visibleMilestones = trajectoryDisclosure.showAll
     ? trajectory.milestones
     : trajectory.milestones.filter((milestone) => milestone.featured);
+
+  const phaseFor = (
+    featured: boolean,
+    disclosure: ReturnType<typeof useDisclosure>,
+  ) => {
+    if (featured) return null;
+    return disclosure.phase === "collapsing" ? "out" : "in";
+  };
 
   return (
     <>
@@ -99,28 +182,36 @@ export function PortfolioSections({
           description="Aplicaciones multiplataforma e interfaces de terminal en Rust junto a laboratorios autoalojados sobre Kubernetes y Linux, con acceso directo a su código fuente y documentación."
         />
 
-        <div id="proyectos-list" className="grid gap-5 md:grid-cols-2">
+        <div
+          id="proyectos-list"
+          className="grid gap-5 [--reveal-gap:1.25rem] md:grid-cols-2"
+        >
           {visibleProjects.map((project) => (
-            <ProjectCard
+            <Reveal
               key={project.id}
-              project={project}
-              technologyById={technologyById}
-              linkedMilestone={
-                project.milestoneId
-                  ? milestoneById.get(project.milestoneId)
-                  : undefined
-              }
-            />
+              phase={phaseFor(project.featured, projectsDisclosure)}
+              order={archivedProjects.indexOf(project)}
+            >
+              <ProjectCard
+                project={project}
+                technologyById={technologyById}
+                linkedMilestone={
+                  project.milestoneId
+                    ? milestoneById.get(project.milestoneId)
+                    : undefined
+                }
+              />
+            </Reveal>
           ))}
         </div>
 
-        {hasArchivedProjects ? (
+        {archivedProjects.length > 0 ? (
           <DisclosureToggle
             total={projects.length}
-            expanded={projectsExpanded}
+            expanded={projectsDisclosure.expanded}
             controlsId="proyectos-list"
             headingId="proyectos-heading"
-            onToggle={() => setProjectsExpanded((prev) => !prev)}
+            onToggle={projectsDisclosure.toggle}
           />
         ) : null}
       </section>
@@ -137,29 +228,37 @@ export function PortfolioSections({
           description="Congresos tecnológicos, talleres universitarios e iniciativas de software libre documentados en orden cronológico inverso."
         />
 
-        <div id="actividades-list" className="flex flex-col gap-5">
+        <div
+          id="actividades-list"
+          className="flex flex-col gap-5 [--reveal-gap:1.25rem]"
+        >
           {visibleActivities.map((activity, visibleIndex) => (
-            <ActivityCard
+            <Reveal
               key={activity.id}
-              activity={activity}
-              index={visibleIndex}
-              technologyById={technologyById}
-              linkedMilestone={
-                activity.milestoneId
-                  ? milestoneById.get(activity.milestoneId)
-                  : undefined
-              }
-            />
+              phase={phaseFor(activity.featured, activitiesDisclosure)}
+              order={archivedActivities.indexOf(activity)}
+            >
+              <ActivityCard
+                activity={activity}
+                index={visibleIndex}
+                technologyById={technologyById}
+                linkedMilestone={
+                  activity.milestoneId
+                    ? milestoneById.get(activity.milestoneId)
+                    : undefined
+                }
+              />
+            </Reveal>
           ))}
         </div>
 
-        {hasArchivedActivities ? (
+        {archivedActivities.length > 0 ? (
           <DisclosureToggle
             total={activities.length}
-            expanded={activitiesExpanded}
+            expanded={activitiesDisclosure.expanded}
             controlsId="actividades-list"
             headingId="actividades-heading"
-            onToggle={() => setActivitiesExpanded((prev) => !prev)}
+            onToggle={activitiesDisclosure.toggle}
           />
         ) : null}
       </section>
@@ -176,19 +275,28 @@ export function PortfolioSections({
           description="Etapas sostenidas de formación universitaria, comunidad y experiencia vinculadas a cada proyecto y actividad."
         />
 
-        <div id="trayectoria-list" className="flex flex-col gap-4">
+        <div
+          id="trayectoria-list"
+          className="flex flex-col gap-4 [--reveal-gap:1rem]"
+        >
           {visibleMilestones.map((milestone) => (
-            <MilestoneCard key={milestone.id} milestone={milestone} />
+            <Reveal
+              key={milestone.id}
+              phase={phaseFor(milestone.featured, trajectoryDisclosure)}
+              order={archivedMilestones.indexOf(milestone)}
+            >
+              <MilestoneCard milestone={milestone} />
+            </Reveal>
           ))}
         </div>
 
-        {hasArchivedMilestones ? (
+        {archivedMilestones.length > 0 ? (
           <DisclosureToggle
             total={trajectory.milestones.length}
-            expanded={trajectoryExpanded}
+            expanded={trajectoryDisclosure.expanded}
             controlsId="trayectoria-list"
             headingId="trayectoria-heading"
-            onToggle={() => setTrajectoryExpanded((prev) => !prev)}
+            onToggle={trajectoryDisclosure.toggle}
           />
         ) : null}
       </section>
