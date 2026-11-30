@@ -232,10 +232,10 @@ function parsePeriodBounds(
 function compareReverseChronology(a: ParsedPeriod, b: ParsedPeriod): number {
   if (a.isOngoing && !b.isOngoing) return -1;
   if (!a.isOngoing && b.isOngoing) return 1;
-  if (a.isOngoing && b.isOngoing) return b.startBound - a.startBound;
+  if (a.isOngoing && b.isOngoing) return a.startBound - b.startBound;
 
   const endDiff = b.effectiveEndBound - a.effectiveEndBound;
-  return endDiff !== 0 ? endDiff : b.startBound - a.startBound;
+  return endDiff !== 0 ? endDiff : a.startBound - b.startBound;
 }
 
 function validatePeriodAndOrder(
