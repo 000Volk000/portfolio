@@ -177,9 +177,9 @@ export function PortfolioSections({
       >
         <SectionHeader
           eyebrow="01 · Proyectos"
-          title="Proyectos e infraestructura"
+          title="Proyectos personales"
           headingId="proyectos-heading"
-          description="Aplicaciones multiplataforma e interfaces de terminal en Rust junto a laboratorios autoalojados sobre Kubernetes y Linux, con acceso directo a su código fuente y documentación."
+          description="Aplicaciones multiplataforma, aplicaciones TUI, self-hosting de Kubernetes en Linux, entre otros proyectos personales."
         />
 
         <div
@@ -225,7 +225,7 @@ export function PortfolioSections({
           eyebrow="02 · Actividades"
           title="Actividades, talleres y eventos"
           headingId="actividades-heading"
-          description="Congresos tecnológicos, talleres universitarios e iniciativas de software libre documentados en orden cronológico inverso."
+          description="Congresos tecnológicos, talleres universitarios e iniciativas variadas."
         />
 
         <div
@@ -270,9 +270,9 @@ export function PortfolioSections({
       >
         <SectionHeader
           eyebrow="03 · Trayectoria"
-          title="Trayectoria académica y comunitaria"
+          title="Trayectoria académica y profesional"
           headingId="trayectoria-heading"
-          description="Etapas sostenidas de formación universitaria, comunidad y experiencia vinculadas a cada proyecto y actividad."
+          description="Etapas de formación universitaria, comunidad y experiencia profesional."
         />
 
         <div
