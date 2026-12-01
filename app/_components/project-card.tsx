@@ -35,23 +35,6 @@ export const PROJECT_STATUS_TONES: Record<ProjectStatus, BadgeTone> = {
   archived: "archived",
 };
 
-export function ArrowUpRightIcon() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      stroke="currentColor"
-      strokeWidth={1.65}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-3.5 shrink-0"
-    >
-      <path d="M4.5 11.5L11.5 4.5M6 4.5H11.5V10" />
-    </svg>
-  );
-}
-
 export interface ProjectCardProps {
   readonly project: Project;
   readonly technologyById: ReadonlyMap<TechnologyId, Technology>;
@@ -123,8 +106,7 @@ export function ProjectCard({
               rel="noopener noreferrer"
               className="px-3 py-2 text-xs"
             >
-              <span>{link.label}</span>
-              <ArrowUpRightIcon />
+              {link.label}
             </Button>
           ))}
         </div>

@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { PortfolioSections } from "@/app/_components/portfolio-sections";
-import { ArrowUpRightIcon } from "@/app/_components/project-card";
 import { TechnologyMarquee } from "@/app/_components/technology-marquee";
 import { Button } from "@/components/ui/button";
 import { HeroAtmosphere } from "@/components/ui/hero-atmosphere";
@@ -24,7 +23,7 @@ export default function Home() {
         <Navbar
           items={PORTFOLIO_NAV_ITEMS}
           cta={{
-            label: "Redes y contacto ↗",
+            label: "Redes y contacto",
             href: "https://linktree.vukio.dev",
             external: true,
           }}
@@ -97,8 +96,7 @@ export default function Home() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span>Ver CV (PDF · EN)</span>
-                  <ArrowUpRightIcon />
+                  Ver CV (PDF · EN)
                 </Button>
               </div>
             </div>

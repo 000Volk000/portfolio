@@ -3,7 +3,6 @@ import Image from "next/image";
 import { ActivityCard } from "@/app/_components/activity-card";
 import { MilestoneCard } from "@/app/_components/milestone-card";
 import {
-  ArrowUpRightIcon,
   PROJECT_STATUS_LABELS,
   PROJECT_STATUS_TONES,
   ProjectCard,
@@ -55,7 +54,7 @@ export default function BrandSpecimenPage() {
         <Navbar
           items={SPECIMEN_NAV_ITEMS}
           cta={{
-            label: "Redes y contacto ↗",
+            label: "Redes y contacto",
             href: "https://linktree.vukio.dev",
             external: true,
           }}
@@ -402,10 +401,7 @@ export default function BrandSpecimenPage() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <Button variant="primary-radial">
-                  <span>Primario radial</span>
-                  <ArrowUpRightIcon />
-                </Button>
+                <Button variant="primary-radial">Primario radial</Button>
                 <Button variant="secondary">Acción secundaria</Button>
                 <Button variant="ghost">Acción fantasma</Button>
               </div>

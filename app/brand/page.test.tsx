@@ -233,7 +233,7 @@ describe("/brand living specimen (Seam 1)", () => {
       scoped.getByRole("button", { name: /Alternar modo oscuro/i }),
     ).toBeDefined();
 
-    const cta = scoped.getByRole("link", { name: /Redes y contacto ↗/i });
+    const cta = scoped.getByRole("link", { name: /^Redes y contacto$/i });
     expect(cta.getAttribute("href")).toBe("https://linktree.vukio.dev");
 
     const allLinks = Array.from(container.querySelectorAll("a"));

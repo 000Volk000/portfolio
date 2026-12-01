@@ -119,7 +119,7 @@ Derived perceptually from the foundational greens of `linktree.vukio.dev` (`oklc
   - **Hero card falling cubes (`components/ui/hero-atmosphere.tsx`)**: Adapts `linktree.vukio.dev`'s signature falling squares (`.hero-cube`, `--hero-cube-fill`, `--hero-cube-border` in `oklch(... / alpha)`), rotating and softening into rounded forms strictly inside the opening identity card (`<header>`).
   - Both layers unmount and disable completely under `prefers-reduced-motion: reduce`.
 - **Exclusive radial CTA & channel delegation ([ADR 0001](./adr/0001-delegate-channels-to-linktree.md))**:
-  - The expanding circular center-fill hover (`Button` `variant="primary-radial"`) is reserved exclusively for the primary `Navbar` CTA (`Redes y contacto ↗`) linking to `https://linktree.vukio.dev`.
+  - The expanding circular center-fill hover (`Button` `variant="primary-radial"`) is reserved exclusively for the primary `Navbar` CTA (`Redes y contacto`) linking to `https://linktree.vukio.dev`.
   - Personal social profiles and contact links (LinkedIn, personal GitHub profile, X, Bluesky, `mailto:`) are excluded from `Portfolio` and UI components.
   - Resource URLs belonging to `Vukio` (`cvUrl`), an `Activity` (`url`), or a specific `Project` (`repositoryUrl`, `documentationUrl`, `deploymentUrl`) link directly to that resource and are rejected by `createPortfolio` if routed through `linktree.vukio.dev` or `linktr.ee`.
 - **Keyboard & landmark semantics**: Every interactive control exposes a high-contrast `:focus-visible` outline (`--ring-focus`), explicit `type="button"` on non-submit buttons, `aria-pressed` on `ThemeToggle`, and named landmarks (`<nav>`, `<main>`, `<header>`, `<section aria-labelledby>`).

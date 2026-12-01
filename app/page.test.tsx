@@ -206,7 +206,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       scopedNav.getByRole("button", { name: /Alternar modo oscuro/i }),
     ).toBeDefined();
 
-    const cta = scopedNav.getByRole("link", { name: /Redes y contacto ↗/i });
+    const cta = scopedNav.getByRole("link", { name: /^Redes y contacto$/i });
     expect(cta.getAttribute("href")).toBe("https://linktree.vukio.dev");
 
     const allLinks = Array.from(container.querySelectorAll("a"));
@@ -267,6 +267,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     });
     expect(cvLink.getAttribute("href")).toBe("/darioMartinezKostyukCV.pdf");
     expect(cvLink.querySelector(".bg-accent-radial")).toBeNull();
+    expect(cvLink.querySelector("svg")).toBeNull();
 
     const marqueeFade = container.querySelector(".carousel-fade");
     expect(marqueeFade).not.toBeNull();
@@ -385,11 +386,13 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     ]) {
       expect(homelabScoped.getAllByText(techName).length).toBeGreaterThan(0);
     }
-    expect(
-      homelabScoped
-        .getByRole("link", { name: /Repositorio/i })
-        .getAttribute("href"),
-    ).toBe("https://github.com/000Volk000/k3sAndRpiSetup");
+    const homelabRepoLink = homelabScoped.getByRole("link", {
+      name: /Repositorio/i,
+    });
+    expect(homelabRepoLink.getAttribute("href")).toBe(
+      "https://github.com/000Volk000/k3sAndRpiSetup",
+    );
+    expect(homelabRepoLink.querySelector("svg")).toBeNull();
     expect(cards[0]!.querySelectorAll("img")).toHaveLength(0);
     const homelabDiagram = homelabScoped.getByRole("img", {
       name: /Arquitectura del laboratorio K3s bare-metal/i,
@@ -483,13 +486,13 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     for (const techName of ["Linux", "Kubernetes", "Docker"]) {
       expect(aslScoped.getByText(techName)).toBeDefined();
     }
-    expect(
-      aslScoped
-        .getByRole("link", {
-          name: "Ver actividad: Talleres de Linux y autoalojamiento",
-        })
-        .getAttribute("href"),
-    ).toBe("https://www.uco.es/aulasoftwarelibre");
+    const aslActivityLink = aslScoped.getByRole("link", {
+      name: "Ver actividad: Talleres de Linux y autoalojamiento",
+    });
+    expect(aslActivityLink.getAttribute("href")).toBe(
+      "https://www.uco.es/aulasoftwarelibre",
+    );
+    expect(aslActivityLink.querySelector("svg")).toBeNull();
 
     const salmorejoCard = cards[1]!;
     const salmorejoScoped = within(salmorejoCard);
