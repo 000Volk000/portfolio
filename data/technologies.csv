@@ -5,7 +5,7 @@ python,Python
 linux,Linux
 kubernetes,Kubernetes
 docker,Docker
-argo-workflows,Argo CD
+argo-workflows,Argo Workflows
 c,C
 css,CSS
 html,HTML
