@@ -3,51 +3,51 @@ export function HomelabArchitectureDiagram() {
     <svg
       role="img"
       aria-label="Arquitectura del laboratorio K3s bare-metal: entrada DNS y SSL, clúster K3s sobre Linux bare-metal y entrega continua con Argo Workflows"
-      viewBox="0 0 460 124"
+      viewBox="0 0 380 116"
       fill="none"
       className="block h-auto w-full mix-blend-multiply dark:mix-blend-normal"
     >
       <g aria-hidden="true">
         <rect
-          width="460"
-          height="124"
+          width="380"
+          height="116"
           className="fill-white dark:fill-surface-2"
         />
 
         <rect
-          x="16"
-          y="30"
-          width="124"
-          height="64"
+          x="12"
+          y="24"
+          width="104"
+          height="68"
           rx="8"
-          className="fill-surface-1 stroke-border-default dark:fill-surface-3"
+          className="fill-brand-50 stroke-border-strong dark:fill-surface-3 dark:stroke-border-default"
           strokeWidth={1.5}
         />
         <text
-          x="78"
-          y="56"
+          x="64"
+          y="53"
           textAnchor="middle"
-          className="fill-foreground font-mono text-[11px] font-medium"
+          className="fill-foreground font-mono text-[12px] font-medium"
         >
           Red y entrada
         </text>
         <text
-          x="78"
-          y="74"
+          x="64"
+          y="71"
           textAnchor="middle"
-          className="fill-muted font-mono text-[9.5px] font-normal"
+          className="fill-muted font-mono text-[10.5px] font-normal"
         >
-          DNS · Certificados SSL
+          DNS · SSL
         </text>
 
         <path
-          d="M140 62H165"
+          d="M116 58H134"
           className="stroke-border-strong"
           strokeWidth={1.5}
           strokeLinecap="round"
         />
         <path
-          d="M161 57.5L166 62L161 66.5"
+          d="M130 53.5L135 58L130 62.5"
           className="stroke-border-strong"
           strokeWidth={1.5}
           strokeLinecap="round"
@@ -55,47 +55,39 @@ export function HomelabArchitectureDiagram() {
         />
 
         <rect
-          x="168"
-          y="22"
-          width="124"
+          x="138"
+          y="18"
+          width="104"
           height="80"
           rx="8"
           className="fill-accent-soft stroke-border-strong"
           strokeWidth={1.5}
         />
         <text
-          x="230"
-          y="48"
+          x="190"
+          y="52"
           textAnchor="middle"
-          className="fill-foreground font-mono text-[11.5px] font-medium"
+          className="fill-foreground font-mono text-[12.5px] font-medium"
         >
           Clúster K3s
         </text>
         <text
-          x="230"
-          y="66"
+          x="190"
+          y="71"
           textAnchor="middle"
-          className="fill-accent font-mono text-[9.5px] font-normal"
+          className="fill-accent font-mono text-[10.5px] font-normal"
         >
-          Linux · Bare-metal
-        </text>
-        <text
-          x="230"
-          y="84"
-          textAnchor="middle"
-          className="fill-muted font-mono text-[9px] font-normal"
-        >
-          Contenedores Docker
+          Linux bare-metal
         </text>
 
         <path
-          d="M292 62H317"
+          d="M242 58H260"
           className="stroke-accent"
           strokeWidth={1.5}
           strokeLinecap="round"
         />
         <path
-          d="M313 57.5L318 62L313 66.5"
+          d="M256 53.5L261 58L256 62.5"
           className="stroke-accent"
           strokeWidth={1.5}
           strokeLinecap="round"
@@ -103,29 +95,29 @@ export function HomelabArchitectureDiagram() {
         />
 
         <rect
-          x="320"
-          y="30"
-          width="124"
-          height="64"
+          x="264"
+          y="24"
+          width="104"
+          height="68"
           rx="8"
-          className="fill-surface-1 stroke-border-default dark:fill-surface-3"
+          className="fill-brand-50 stroke-border-strong dark:fill-surface-3 dark:stroke-border-default"
           strokeWidth={1.5}
         />
         <text
-          x="382"
-          y="56"
+          x="316"
+          y="53"
           textAnchor="middle"
-          className="fill-foreground font-mono text-[11px] font-medium"
+          className="fill-foreground font-mono text-[12px] font-medium"
         >
-          Entrega continua
+          Entrega
         </text>
         <text
-          x="382"
-          y="74"
+          x="316"
+          y="71"
           textAnchor="middle"
-          className="fill-muted font-mono text-[9.5px] font-normal"
+          className="fill-muted font-mono text-[10.5px] font-normal"
         >
-          Argo Workflows
+          Argo · Docker
         </text>
       </g>
     </svg>

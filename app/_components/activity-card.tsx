@@ -78,7 +78,11 @@ export function ActivityCard({
       </div>
 
       {hasFooter ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
+        <div
+          className={`flex flex-wrap items-center gap-3 border-t border-border-subtle pt-4 ${
+            technologyIds.length > 0 ? "justify-between" : "justify-start"
+          }`}
+        >
           {technologyIds.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {technologyIds.map((techId) => {
@@ -88,9 +92,7 @@ export function ActivityCard({
                 );
               })}
             </div>
-          ) : (
-            <span />
-          )}
+          ) : null}
 
           {activity.url ? (
             <Button

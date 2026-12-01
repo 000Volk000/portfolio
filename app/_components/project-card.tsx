@@ -171,13 +171,15 @@ export function ProjectCard({
         elevation={1}
         radius={28}
         padding={20}
-        className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center"
+        className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-x-6 lg:gap-y-5"
       >
-        <div className="flex flex-col justify-between gap-5">
-          {headerAndCopy}
+        <div className="lg:col-start-1 lg:row-start-1">{headerAndCopy}</div>
+        <div className="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center">
+          {diagramBlock}
+        </div>
+        <div className="lg:col-start-1 lg:row-start-2 lg:self-end">
           {footerBlock}
         </div>
-        {diagramBlock}
       </Surface>
     );
   }
