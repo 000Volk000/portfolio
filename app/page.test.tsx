@@ -26,7 +26,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       portraitSrc: "/dario-asl.jpg",
     });
     expect(portfolio.vukio.bio).toMatch(/Rust/);
-    expect(portfolio.vukio.bio).toMatch(/bare-metal/i);
+    expect(portfolio.vukio.bio).toMatch(/K3s/);
     expect(portfolio.vukio.bio).toMatch(/infraestructura/i);
 
     expect(portfolio.technologies.map((tech) => tech.name)).toEqual([
@@ -36,7 +36,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       "Linux",
       "Kubernetes",
       "Docker",
-      "Argo Workflows",
+      "Argo CD",
       "C",
       "CSS",
       "HTML",
@@ -259,7 +259,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     expect(heroHeader!.textContent).toContain("vukio.dev");
     expect(scopedHero.getByText("Córdoba, España")).toBeDefined();
     expect(heroHeader!.textContent).toMatch(/Rust/);
-    expect(heroHeader!.textContent).toMatch(/bare-metal/i);
+    expect(heroHeader!.textContent).toMatch(/K3s/);
     expect(heroHeader!.textContent).toMatch(/cloud-native/i);
 
     const cvLink = scopedHero.getByRole("link", {
@@ -290,7 +290,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       "Linux",
       "Kubernetes",
       "Docker",
-      "Argo Workflows",
+      "Argo CD",
     ]);
 
     expect(
@@ -381,7 +381,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       "Kubernetes",
       "Linux",
       "Docker",
-      "Argo Workflows",
+      "Argo CD",
     ]) {
       expect(homelabScoped.getAllByText(techName).length).toBeGreaterThan(0);
     }
@@ -425,7 +425,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     render(<Home />);
 
     const activitiesSection = screen.getByRole("region", {
-      name: /Talleres, congresos y comunidad/i,
+      name: /Actividades, talleres y eventos/i,
     });
     expect(activitiesSection.getAttribute("id")).toBe("actividades");
     expect(activitiesSection.textContent).toContain("02 · Actividades");
@@ -536,7 +536,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     ).toBe(true);
 
     const trajectorySection = screen.getByRole("region", {
-      name: /Formación, comunidad y representación/i,
+      name: /Trayectoria académica y profesional/i,
     });
     expect(trajectorySection.getAttribute("id")).toBe("trayectoria");
     expect(trajectorySection.textContent).not.toMatch(
@@ -720,7 +720,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     fireEvent.click(
       projectsScoped.getByRole("button", {
         name: "Ver todo (2)",
-        description: "Proyectos e infraestructura",
+        description: "Proyectos personales",
       }),
     );
     expect(
@@ -737,7 +737,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     ).toEqual(["Plataforma declarativa K3s", "Prototipo histórico en C++"]);
 
     const activitiesScoped = within(
-      screen.getByRole("region", { name: /Talleres, congresos y comunidad/i }),
+      screen.getByRole("region", { name: /Actividades, talleres y eventos/i }),
     );
     const collapsedActivityCards = activitiesScoped.getAllByRole("article");
     expect(
@@ -754,7 +754,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     fireEvent.click(
       activitiesScoped.getByRole("button", {
         name: "Ver todo (3)",
-        description: "Talleres, congresos y comunidad",
+        description: "Actividades, talleres y eventos",
       }),
     );
     const expandedActivityCards = activitiesScoped.getAllByRole("article");
@@ -784,14 +784,14 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
 
     const trajectoryScoped = within(
       screen.getByRole("region", {
-        name: /Formación, comunidad y representación/i,
+        name: /Trayectoria académica y profesional/i,
       }),
     );
     expect(trajectoryScoped.getAllByRole("article")).toHaveLength(1);
     fireEvent.click(
       trajectoryScoped.getByRole("button", {
         name: "Ver todo (2)",
-        description: "Formación, comunidad y representación",
+        description: "Trayectoria académica y profesional",
       }),
     );
     expect(
@@ -830,7 +830,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
 
     render(<PortfolioSections portfolio={allFeaturedResult.portfolio} />);
     const allFeaturedActivities = within(
-      screen.getByRole("region", { name: /Talleres, congresos y comunidad/i }),
+      screen.getByRole("region", { name: /Actividades, talleres y eventos/i }),
     );
     expect(allFeaturedActivities.getAllByRole("article")).toHaveLength(3);
     expect(allFeaturedActivities.queryByRole("button")).toBeNull();
