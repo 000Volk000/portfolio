@@ -17,6 +17,7 @@ export interface ActivityCardProps {
   readonly index: number;
   readonly technologyById: ReadonlyMap<TechnologyId, Technology>;
   readonly linkedMilestone?: Milestone;
+  readonly showReserveFrame?: boolean;
 }
 
 export function ActivityCard({
@@ -24,10 +25,12 @@ export function ActivityCard({
   index,
   technologyById,
   linkedMilestone,
+  showReserveFrame = false,
 }: ActivityCardProps) {
   const mediaSide = index % 2 === 0 ? "left" : "right";
   const periodLabel = formatPeriod(activity.startDate, activity.endDate);
   const technologyIds = activity.technologyIds ?? [];
+  const hasMedia = Boolean(activity.imageSrc) || showReserveFrame;
   const gridColsClass =
     mediaSide === "left"
       ? "md:grid-cols-[minmax(0,9fr)_minmax(0,11fr)]"
@@ -35,6 +38,91 @@ export function ActivityCard({
   const mediaOrderClass = mediaSide === "left" ? "md:order-1" : "md:order-2";
   const copyOrderClass = mediaSide === "left" ? "md:order-2" : "md:order-1";
   const hasFooter = technologyIds.length > 0 || Boolean(activity.url);
+
+  const copyColumn = (
+    <div
+      className={`flex flex-col justify-between gap-4 ${hasMedia ? copyOrderClass : ""}`.trim()}
+    >
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Badge tone="mono">{activity.role}</Badge>
+          <span className="font-mono text-xs tabular-nums text-muted">
+            {periodLabel}
+          </span>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <h3
+            className="font-sans font-medium text-foreground"
+            style={{ fontSize: "var(--text-h3)", lineHeight: 1.25 }}
+          >
+            {activity.title}
+          </h3>
+          <p className="font-mono text-xs text-foreground-secondary">
+            {activity.organization}
+          </p>
+        </div>
+
+        <p
+          className="max-w-3xl text-sm text-foreground-secondary"
+          style={{ lineHeight: 1.6 }}
+        >
+          {activity.summary}
+        </p>
+
+        {linkedMilestone ? (
+          <p className="font-mono text-xs text-muted">
+            Hito: {linkedMilestone.title}
+          </p>
+        ) : null}
+      </div>
+
+      {hasFooter ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
+          {technologyIds.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {technologyIds.map((techId) => {
+                const tech = technologyById.get(techId);
+                return (
+                  <Badge key={techId}>{tech ? tech.name : techId}</Badge>
+                );
+              })}
+            </div>
+          ) : (
+            <span />
+          )}
+
+          {activity.url ? (
+            <Button
+              variant="secondary"
+              href={activity.url}
+              aria-label={`Ver actividad: ${activity.title}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-2 text-xs"
+            >
+              <span>Ver actividad</span>
+              <ArrowUpRightIcon />
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+
+  if (!hasMedia) {
+    return (
+      <Surface
+        as="article"
+        elevation={1}
+        radius={28}
+        padding={20}
+        data-media-side={mediaSide}
+      >
+        {copyColumn}
+      </Surface>
+    );
+  }
 
   return (
     <Surface
@@ -46,7 +134,7 @@ export function ActivityCard({
     >
       <div className={`grid grid-cols-1 gap-5 md:items-center ${gridColsClass}`}>
         <SurfaceInset
-          className={`relative aspect-[16/10] w-full overflow-hidden border border-border-default bg-surface-2 ${mediaOrderClass}`}
+          className={`relative aspect-[16/10] w-full overflow-hidden border border-border-subtle bg-surface-2 ${mediaOrderClass}`}
         >
           {activity.imageSrc ? (
             <Image
@@ -67,10 +155,10 @@ export function ActivityCard({
               }}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-semibold text-accent">
+                <span className="font-mono text-xs font-medium text-accent">
                   v_
                 </span>
-                <span className="font-mono text-xs text-muted">
+                <span className="font-mono text-xs tabular-nums text-muted">
                   {periodLabel}
                 </span>
               </div>
@@ -84,72 +172,7 @@ export function ActivityCard({
           )}
         </SurfaceInset>
 
-        <div className={`flex flex-col justify-between gap-4 ${copyOrderClass}`}>
-          <div className="flex flex-col gap-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge tone="emerald">{activity.role}</Badge>
-              <span className="font-mono text-xs text-muted">
-                {periodLabel}
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <h3
-                className="font-sans font-bold tracking-tight text-foreground"
-                style={{ fontSize: "var(--text-h3)", lineHeight: 1.25 }}
-              >
-                {activity.title}
-              </h3>
-              <p className="font-mono text-xs font-medium text-accent">
-                {activity.organization}
-              </p>
-            </div>
-
-            <p
-              className="text-sm text-foreground-secondary"
-              style={{ lineHeight: 1.6 }}
-            >
-              {activity.summary}
-            </p>
-
-            {linkedMilestone ? (
-              <p className="font-mono text-xs text-muted">
-                Hito: {linkedMilestone.title}
-              </p>
-            ) : null}
-          </div>
-
-          {hasFooter ? (
-            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border-subtle pt-3.5">
-              {technologyIds.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {technologyIds.map((techId) => {
-                    const tech = technologyById.get(techId);
-                    return (
-                      <Badge key={techId}>{tech ? tech.name : techId}</Badge>
-                    );
-                  })}
-                </div>
-              ) : (
-                <span />
-              )}
-
-              {activity.url ? (
-                <Button
-                  variant="secondary"
-                  href={activity.url}
-                  aria-label={`Ver actividad: ${activity.title}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1.5 text-xs"
-                >
-                  <span>Ver actividad</span>
-                  <ArrowUpRightIcon />
-                </Button>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
+        {copyColumn}
       </div>
     </Surface>
   );

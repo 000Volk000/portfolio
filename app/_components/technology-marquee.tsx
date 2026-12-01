@@ -9,10 +9,10 @@ export function TechnologyMarquee({
   return (
     <div className="carousel-fade overflow-hidden py-1">
       <div className="carousel-track flex w-max items-center">
-        <div className="flex shrink-0 items-center gap-2.5 pr-2.5">
+        <div className="flex shrink-0 items-center gap-2 pr-2">
           <ul
             aria-label="Tecnologías"
-            className="flex shrink-0 items-center gap-2.5"
+            className="flex shrink-0 items-center gap-2"
           >
             {technologies.map((tech) => (
               <li key={tech.id} className="shrink-0">
@@ -32,7 +32,7 @@ export function TechnologyMarquee({
         </div>
         <div
           aria-hidden="true"
-          className="flex shrink-0 items-center gap-2.5 pr-2.5"
+          className="flex shrink-0 items-center gap-2 pr-2"
         >
           {technologies.map((tech) => (
             <Badge key={`${tech.id}-clone-a`} className="shrink-0">

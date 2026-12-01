@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/badge";
 import { Surface } from "@/components/ui/surface";
 import {
   formatPeriod,
@@ -28,20 +27,22 @@ export function MilestoneCard({ milestone }: MilestoneCardProps) {
       className="flex flex-col gap-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Badge tone="emerald">
+        <span className="font-mono text-xs text-muted">
           {MILESTONE_CATEGORY_LABELS[milestone.category]}
-        </Badge>
-        <span className="font-mono text-xs text-muted">{periodLabel}</span>
+        </span>
+        <span className="font-mono text-xs tabular-nums text-muted">
+          {periodLabel}
+        </span>
       </div>
 
       <div className="flex flex-col gap-1">
         <h3
-          className="font-sans font-bold tracking-tight text-foreground"
+          className="font-sans font-medium text-foreground"
           style={{ fontSize: "var(--text-h3)", lineHeight: 1.25 }}
         >
           {milestone.title}
         </h3>
-        <p className="font-mono text-xs font-medium text-accent">
+        <p className="font-mono text-xs text-foreground-secondary">
           {milestone.organization}
         </p>
       </div>

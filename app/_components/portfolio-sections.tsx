@@ -11,10 +11,14 @@ import { Button } from "@/components/ui/button";
 import { SectionHeader } from "@/components/ui/section-header";
 import type { Portfolio } from "@/domain/portfolio";
 import { ActivityCard } from "./activity-card";
+import { HomelabArchitectureDiagram } from "./homelab-architecture-diagram";
 import { MilestoneCard } from "./milestone-card";
 import { ProjectCard } from "./project-card";
 
-const EXIT_DURATION_MS = 700;
+const EXIT_DURATION_MS = 180;
+const HOMELAB_PROJECT_ID = "k3s-bare-metal-homelab";
+const HOMELAB_DIAGRAM_CAPTION =
+  "Topología autoalojada: DNS y SSL → K3s sobre hierro Linux → Argo Workflows";
 
 type Phase = "collapsed" | "expanded" | "collapsing";
 
@@ -49,36 +53,33 @@ function useDisclosure() {
 function Reveal({
   phase,
   order,
+  className = "",
   children,
 }: {
   readonly phase: "in" | "out" | null;
   readonly order: number;
+  readonly className?: string;
   readonly children: ReactNode;
 }) {
-  const spaceClass =
+  const animationClass =
     phase === "in"
-      ? "reveal-space reveal-space-in"
+      ? "reveal-in"
       : phase === "out"
-        ? "reveal-space reveal-space-out pointer-events-none"
+        ? "reveal-out pointer-events-none"
         : "";
 
-  const fadeClass =
-    phase === "in" ? "reveal-in" : phase === "out" ? "reveal-out" : "";
-
   return (
-    <div className={spaceClass}>
-      <div
-        className={`h-full min-h-0 [&>*]:h-full ${fadeClass}`}
-        style={
-          phase === "in"
-            ? ({
-                "--reveal-delay": `${Math.min(order, 6) * 70}ms`,
-              } as CSSProperties)
-            : undefined
-        }
-      >
-        {children}
-      </div>
+    <div
+      className={`h-full min-h-0 [&>*]:h-full ${animationClass} ${className}`.trim()}
+      style={
+        phase === "in"
+          ? ({
+              "--reveal-delay": `${Math.min(order, 6) * 45}ms`,
+            } as CSSProperties)
+          : undefined
+      }
+    >
+      {children}
     </div>
   );
 }
@@ -97,7 +98,7 @@ function DisclosureToggle({
   readonly onToggle: () => void;
 }) {
   return (
-    <div className="flex justify-start pt-1">
+    <div className="flex justify-start">
       <Button
         type="button"
         variant="secondary"
@@ -106,16 +107,18 @@ function DisclosureToggle({
         aria-describedby={headingId}
         onClick={onToggle}
       >
-        <span>{expanded ? "Mostrar destacados" : `Ver todo (${total})`}</span>
+        <span className="tabular-nums">
+          {expanded ? "Mostrar destacados" : `Ver todo (${total})`}
+        </span>
         <svg
           viewBox="0 0 16 16"
           fill="none"
           aria-hidden="true"
           stroke="currentColor"
-          strokeWidth={1.85}
+          strokeWidth={1.65}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className={`size-3.5 shrink-0 transition-transform duration-300 ease-brand motion-reduce:transition-none ${
+          className={`size-3.5 shrink-0 transition-transform duration-150 ease-brand motion-reduce:transition-none ${
             expanded ? "rotate-180" : ""
           }`}
         >
@@ -177,32 +180,40 @@ export function PortfolioSections({
       >
         <SectionHeader
           eyebrow="01 · Proyectos"
-          title="Proyectos personales"
+          title="Proyectos e infraestructura"
           headingId="proyectos-heading"
-          description="Aplicaciones multiplataforma, aplicaciones TUI, self-hosting de Kubernetes en Linux, entre otros proyectos personales."
+          description="Infraestructura bare-metal sobre Kubernetes y herramientas escritas en Rust"
         />
 
-        <div
-          id="proyectos-list"
-          className="grid gap-5 [--reveal-gap:1.25rem] md:grid-cols-2"
-        >
-          {visibleProjects.map((project) => (
-            <Reveal
-              key={project.id}
-              phase={phaseFor(project.featured, projectsDisclosure)}
-              order={archivedProjects.indexOf(project)}
-            >
-              <ProjectCard
-                project={project}
-                technologyById={technologyById}
-                linkedMilestone={
-                  project.milestoneId
-                    ? milestoneById.get(project.milestoneId)
-                    : undefined
-                }
-              />
-            </Reveal>
-          ))}
+        <div id="proyectos-list" className="grid gap-5 md:grid-cols-2">
+          {visibleProjects.map((project) => {
+            const isHomelab = project.id === HOMELAB_PROJECT_ID;
+            return (
+              <Reveal
+                key={project.id}
+                phase={phaseFor(project.featured, projectsDisclosure)}
+                order={archivedProjects.indexOf(project)}
+                className={isHomelab ? "md:col-span-2" : ""}
+              >
+                <ProjectCard
+                  project={project}
+                  technologyById={technologyById}
+                  linkedMilestone={
+                    project.milestoneId
+                      ? milestoneById.get(project.milestoneId)
+                      : undefined
+                  }
+                  wide={isHomelab}
+                  diagramVisual={
+                    isHomelab ? <HomelabArchitectureDiagram /> : undefined
+                  }
+                  diagramCaption={
+                    isHomelab ? HOMELAB_DIAGRAM_CAPTION : undefined
+                  }
+                />
+              </Reveal>
+            );
+          })}
         </div>
 
         {archivedProjects.length > 0 ? (
@@ -223,15 +234,12 @@ export function PortfolioSections({
       >
         <SectionHeader
           eyebrow="02 · Actividades"
-          title="Actividades, talleres y eventos"
+          title="Talleres, congresos y comunidad"
           headingId="actividades-heading"
-          description="Congresos tecnológicos, talleres universitarios e iniciativas variadas."
+          description="Formación práctica en Linux y dirección de eventos tecnológicos en Córdoba"
         />
 
-        <div
-          id="actividades-list"
-          className="flex flex-col gap-5 [--reveal-gap:1.25rem]"
-        >
+        <div id="actividades-list" className="flex flex-col gap-5">
           {visibleActivities.map((activity, visibleIndex) => (
             <Reveal
               key={activity.id}
@@ -270,15 +278,12 @@ export function PortfolioSections({
       >
         <SectionHeader
           eyebrow="03 · Trayectoria"
-          title="Trayectoria académica y profesional"
+          title="Formación, comunidad y representación"
           headingId="trayectoria-heading"
-          description="Etapas de formación universitaria, comunidad y experiencia profesional."
+          description="Etapas académicas, software libre y representación estudiantil en la UCO"
         />
 
-        <div
-          id="trayectoria-list"
-          className="flex flex-col gap-4 [--reveal-gap:1rem]"
-        >
+        <div id="trayectoria-list" className="flex flex-col gap-4">
           {visibleMilestones.map((milestone) => (
             <Reveal
               key={milestone.id}

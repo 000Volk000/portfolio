@@ -541,6 +541,7 @@ export default function BrandSpecimenPage() {
                 key={project.id}
                 project={project}
                 technologyById={technologyById}
+                showStatusSlug
                 linkedMilestone={
                   project.milestoneId
                     ? milestoneById.get(project.milestoneId)
@@ -594,6 +595,7 @@ export default function BrandSpecimenPage() {
                 activity={activity}
                 index={index}
                 technologyById={technologyById}
+                showReserveFrame
                 linkedMilestone={
                   activity.milestoneId
                     ? milestoneById.get(activity.milestoneId)
