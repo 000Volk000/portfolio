@@ -69,13 +69,13 @@ export function Navbar({
   }, [open]);
 
   const brandLinkClassName =
-    "inline-flex shrink-0 items-center rounded-[10px] px-3 py-1 transition-opacity duration-150 ease-brand hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus motion-reduce:transition-none max-md:[&>*>*:not(:first-child)]:hidden";
+    "inline-flex shrink-0 items-center rounded-[10px] p-0.5 transition-opacity duration-150 ease-brand hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus motion-reduce:transition-none md:px-2.5 md:py-1 max-md:[&>*>*:not(:first-child)]:hidden";
 
   return (
     <nav
       ref={navRef}
       aria-label={navAriaLabel}
-      className={`relative flex flex-nowrap items-center justify-between gap-2 rounded-[18px] border border-border-subtle bg-glass p-2 backdrop-blur-md sm:gap-3 ${className}`.trim()}
+      className={`relative flex flex-nowrap items-center justify-between gap-2 rounded-[18px] border border-border-default bg-glass p-2 shadow-[0_4px_20px_oklch(0_0_0/0.04)] backdrop-blur-md dark:shadow-none sm:gap-3 ${className}`.trim()}
       {...props}
     >
       {brandHref.startsWith("/") ? (
@@ -144,7 +144,7 @@ export function Navbar({
       {open ? (
         <div
           id={menuId}
-          className="absolute inset-x-0 top-full z-50 mt-2 rounded-[18px] border border-border-default bg-glass p-2 backdrop-blur-xl md:hidden"
+          className="absolute inset-x-0 top-full z-50 mt-2 rounded-[18px] border border-border-default bg-surface-2 p-2 shadow-[0_8px_24px_oklch(0_0_0/0.08)] dark:shadow-none md:hidden"
         >
           <ul className="flex flex-col gap-1">
             {items.map((item) => (
