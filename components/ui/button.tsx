@@ -21,7 +21,7 @@ export type ButtonAsAnchorProps = ButtonSharedProps &
 export type ButtonProps = ButtonAsButtonProps | ButtonAsAnchorProps;
 
 const BASE_CLASSES =
-  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 font-sans text-sm font-semibold leading-none transition-[transform,background-color,color,border-color] duration-300 ease-brand active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus motion-reduce:transition-none motion-reduce:active:scale-100";
+  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 py-2 font-sans text-sm font-medium leading-none transition-[transform,background-color,color,border-color] duration-150 ease-brand active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus motion-reduce:transition-none motion-reduce:active:scale-100";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   "primary-radial":
@@ -46,7 +46,7 @@ export function Button(props: ButtonProps) {
       <>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[145%] -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-accent-radial transition-transform duration-500 ease-brand group-hover:scale-100 group-focus-visible:scale-100 motion-reduce:transition-none"
+          className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[145%] -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-accent-radial transition-transform duration-300 ease-brand group-hover:scale-100 group-focus-visible:scale-100 motion-reduce:transition-none"
         />
         <span className="relative z-10 inline-flex items-center gap-2">
           {children}

@@ -86,12 +86,12 @@ export function BrandMark({
 }: BrandMarkProps) {
   return (
     <span
-      className={`inline-flex items-center gap-2.5 font-sans font-bold tracking-tight text-foreground ${className}`.trim()}
+      className={`inline-flex items-center gap-2 font-sans font-semibold tracking-tight text-foreground ${className}`.trim()}
       {...props}
     >
       {showMonogram ? <BrandMonogram /> : null}
       <span>
-        vukio<span className="font-mono font-semibold text-accent">.dev</span>
+        vukio<span className="font-mono font-medium text-accent">.dev</span>
       </span>
     </span>
   );

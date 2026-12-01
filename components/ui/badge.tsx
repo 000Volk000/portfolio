@@ -8,7 +8,7 @@ export interface BadgeProps extends ComponentPropsWithoutRef<"span"> {
 }
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  mono: "border-border-default bg-surface-2 text-foreground-secondary",
+  mono: "border-border-subtle bg-surface-2 text-foreground-secondary",
   emerald: "border-border-default bg-accent-soft text-accent",
   live: "border-status-live-border bg-status-live-bg text-status-live-fg",
   wip: "border-status-wip-border bg-status-wip-bg text-status-wip-fg",
@@ -19,7 +19,7 @@ const TONE_CLASSES: Record<BadgeTone, string> = {
 const DOT_TONES = new Set<BadgeTone>(["live", "wip", "archived"]);
 
 /**
- * Domain-agnostic monospaced pill primitive for visual and operational tones.
+ * Domain-agnostic monospaced tag primitive for visual and operational tones.
  * Strictly monochrome within the hue ≈ 157° ramp plus semantic status tokens.
  */
 export function Badge({
@@ -30,7 +30,7 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium ${TONE_CLASSES[tone]} ${className}`.trim()}
+      className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 font-mono text-xs font-normal ${TONE_CLASSES[tone]} ${className}`.trim()}
       {...props}
     >
       {DOT_TONES.has(tone) ? (

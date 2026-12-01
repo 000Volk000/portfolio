@@ -22,16 +22,27 @@ export function SectionHeader({
   className = "",
   ...props
 }: SectionHeaderProps) {
+  const separatorIndex = eyebrow?.indexOf(" · ") ?? -1;
+
   return (
     <div className={`flex flex-col gap-2 ${className}`.trim()} {...props}>
       {eyebrow ? (
-        <span className="font-mono text-[length:var(--text-meta)] text-accent">
-          {eyebrow}
+        <span className="font-mono text-[length:var(--text-meta)] tabular-nums text-muted">
+          {separatorIndex > 0 ? (
+            <>
+              <span className="text-accent">
+                {eyebrow.slice(0, separatorIndex)}
+              </span>
+              <span>{eyebrow.slice(separatorIndex)}</span>
+            </>
+          ) : (
+            <span className="text-accent">{eyebrow}</span>
+          )}
         </span>
       ) : null}
       <h2
         id={headingId}
-        className="font-sans font-bold tracking-tight text-foreground"
+        className="font-sans font-medium tracking-[-0.02em] text-foreground"
         style={{ fontSize: "var(--text-h2)", lineHeight: 1.2 }}
       >
         {title}

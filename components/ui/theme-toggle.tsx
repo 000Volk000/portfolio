@@ -141,7 +141,7 @@ export function ThemeToggle({
       aria-pressed={isDark}
       suppressHydrationWarning
       onClick={handleToggle}
-      className={`inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border-default bg-surface-2 text-foreground transition-[transform,background-color,color,border-color] duration-300 ease-brand hover:border-border-strong hover:bg-surface-3 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus motion-reduce:transition-none motion-reduce:active:scale-100 ${className}`.trim()}
+      className={`inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-border-default bg-surface-2 text-foreground transition-[transform,background-color,color,border-color] duration-150 ease-brand hover:border-border-strong hover:bg-surface-3 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus motion-reduce:transition-none motion-reduce:active:scale-100 ${className}`.trim()}
       {...props}
     >
       <span className="relative inline-flex size-4 items-center justify-center">
@@ -150,7 +150,7 @@ export function ThemeToggle({
           fill="none"
           aria-hidden="true"
           stroke="currentColor"
-          strokeWidth={1.85}
+          strokeWidth={1.65}
           strokeLinecap="round"
           strokeLinejoin="round"
           className="theme-toggle-sun absolute inset-0 size-4 transition-[opacity,filter,transform] duration-300 ease-brand motion-reduce:transition-none"
@@ -163,7 +163,7 @@ export function ThemeToggle({
           fill="none"
           aria-hidden="true"
           stroke="currentColor"
-          strokeWidth={1.85}
+          strokeWidth={1.65}
           strokeLinecap="round"
           strokeLinejoin="round"
           className="theme-toggle-moon absolute inset-0 size-4 transition-[opacity,filter,transform] duration-300 ease-brand motion-reduce:transition-none"
