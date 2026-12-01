@@ -17,8 +17,6 @@ import { ProjectCard } from "./project-card";
 
 const EXIT_DURATION_MS = 180;
 const HOMELAB_PROJECT_ID = "k3s-bare-metal-homelab";
-const HOMELAB_DIAGRAM_CAPTION =
-  "Topología autoalojada: DNS y SSL → K3s sobre hierro Linux → Argo Workflows";
 
 type Phase = "collapsed" | "expanded" | "collapsing";
 
@@ -207,9 +205,6 @@ export function PortfolioSections({
                   wide={isHomelab}
                   diagramVisual={
                     isHomelab ? <HomelabArchitectureDiagram /> : undefined
-                  }
-                  diagramCaption={
-                    isHomelab ? HOMELAB_DIAGRAM_CAPTION : undefined
                   }
                 />
               </Reveal>
