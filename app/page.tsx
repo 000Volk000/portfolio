@@ -2,7 +2,6 @@ import Image from "next/image";
 import { PortfolioSections } from "@/app/_components/portfolio-sections";
 import { ArrowUpRightIcon } from "@/app/_components/project-card";
 import { TechnologyMarquee } from "@/app/_components/technology-marquee";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HeroAtmosphere } from "@/components/ui/hero-atmosphere";
 import { Navbar } from "@/components/ui/navbar";
@@ -21,7 +20,7 @@ export default function Home() {
 
   return (
     <div className="min-h-dvh text-foreground">
-      <div className="sticky top-0 z-40 mx-auto w-full max-w-5xl px-6 pt-4 sm:px-10 sm:pt-6">
+      <div className="sticky top-0 z-40 mx-auto w-full max-w-5xl px-6 pt-4 sm:px-8 sm:pt-6">
         <Navbar
           items={PORTFOLIO_NAV_ITEMS}
           cta={{
@@ -32,28 +31,21 @@ export default function Home() {
         />
       </div>
 
-      <main className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-6 py-12 sm:px-10 sm:py-16">
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-6 py-10 sm:gap-20 sm:px-8 sm:py-12">
         <header
           aria-labelledby="vukio-hero-heading"
-          className="relative isolate flex min-h-[32rem] flex-col justify-between gap-8 overflow-hidden rounded-[36px] border border-border-subtle bg-surface-1 p-5 sm:min-h-[36rem]"
+          className="relative isolate flex flex-col gap-8 overflow-hidden rounded-[28px] border border-border-subtle bg-surface-1 p-6 sm:p-8"
         >
           <HeroAtmosphere />
 
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
-            <Badge tone="emerald">
-              {vukio.alias} · {vukio.domain}
-            </Badge>
-            <Badge tone="mono">{vukio.location}</Badge>
-          </div>
-
-          <div className="relative z-10 flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+          <div className="relative z-10 flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
             <Surface
               elevation={2}
-              radius={32}
-              padding={8}
-              className="shrink-0 border-2 border-border-strong"
+              radius={24}
+              padding={4}
+              className="shrink-0"
             >
-              <SurfaceInset className="overflow-hidden border border-border-strong">
+              <SurfaceInset className="overflow-hidden border border-border-subtle">
                 <Image
                   src={vukio.portraitSrc}
                   alt={vukio.portraitAlt}
@@ -61,34 +53,44 @@ export default function Home() {
                   height={192}
                   preload
                   unoptimized={!vukio.portraitSrc.startsWith("/")}
-                  sizes="(max-width: 640px) 144px, 176px"
-                  className="block size-36 object-cover sm:size-44"
+                  sizes="(max-width: 640px) 144px, 160px"
+                  className="block size-36 object-cover sm:size-40"
                 />
               </SurfaceInset>
             </Surface>
 
             <div className="flex flex-1 flex-col gap-4">
-              <div className="flex flex-col gap-1.5">
-                <h1
-                  id="vukio-hero-heading"
-                  className="font-sans font-bold tracking-tight text-foreground"
-                  style={{ fontSize: "var(--text-display)", lineHeight: 1.08 }}
-                >
-                  {vukio.fullName}
-                </h1>
-                <p className="font-mono text-sm font-medium text-accent">
-                  {vukio.headline}
+              <div className="flex flex-col gap-2">
+                <p className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted">
+                  <span>
+                    {vukio.alias} · {vukio.domain}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{vukio.location}</span>
                 </p>
+
+                <div className="flex flex-col gap-1">
+                  <h1
+                    id="vukio-hero-heading"
+                    className="font-sans font-medium tracking-[-0.025em] text-foreground"
+                    style={{ fontSize: "var(--text-display)", lineHeight: 1.06 }}
+                  >
+                    {vukio.fullName}
+                  </h1>
+                  <p className="font-mono text-sm text-foreground-secondary">
+                    {vukio.headline}
+                  </p>
+                </div>
               </div>
 
               <p
-                className="max-w-3xl text-foreground-secondary"
-                style={{ fontSize: "var(--text-body-lg)", lineHeight: 1.6 }}
+                className="max-w-2xl text-foreground-secondary"
+                style={{ fontSize: "var(--text-body)", lineHeight: 1.6 }}
               >
                 {vukio.bio}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Button
                   variant="secondary"
                   href={vukio.cvUrl}
@@ -102,23 +104,16 @@ export default function Home() {
             </div>
           </div>
 
-          <Surface
-            elevation={2}
-            radius={16}
-            padding={12}
-            className="relative z-10 flex flex-col gap-2.5 bg-surface-2/80 backdrop-blur-md"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <span className="font-mono text-xs font-medium text-accent">
-                Tecnologías
-              </span>
+          <div className="relative z-10 flex flex-col gap-3 border-t border-border-subtle pt-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-xs text-muted">Tecnologías</span>
               <span className="font-mono text-xs text-muted">
                 Sistemas · Cloud-native · Software libre
               </span>
             </div>
 
             <TechnologyMarquee technologies={technologies} />
-          </Surface>
+          </div>
         </header>
 
         <PortfolioSections portfolio={portfolio} />
