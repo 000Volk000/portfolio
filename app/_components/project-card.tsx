@@ -12,19 +12,19 @@ import {
 } from "@/domain/portfolio";
 
 export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
-  "self-hosted": "Autoalojado · self-hosted",
-  "open-source": "Código abierto · open-source",
-  production: "En producción · production",
-  wip: "En desarrollo · wip",
-  archived: "Archivado · archived",
+  "self-hosted": "Self-hosted",
+  "open-source": "Open-source",
+  production: "On Production",
+  wip: "WIP",
+  archived: "Archived",
 };
 
 export const PROJECT_STATUS_DISPLAY_LABELS: Record<ProjectStatus, string> = {
-  "self-hosted": "Autoalojado",
-  "open-source": "Código abierto",
-  production: "En producción",
-  wip: "En desarrollo",
-  archived: "Archivado",
+  "self-hosted": "Self-hosted",
+  "open-source": "Open-source",
+  production: "On Production",
+  wip: "WIP",
+  archived: "Archived",
 };
 
 export const PROJECT_STATUS_TONES: Record<ProjectStatus, BadgeTone> = {
@@ -64,9 +64,7 @@ export function ProjectCard({
     project.links.deploymentUrl
       ? { label: "Despliegue", href: project.links.deploymentUrl }
       : null,
-  ].filter(
-    (entry): entry is { label: string; href: string } => entry !== null,
-  );
+  ].filter((entry): entry is { label: string; href: string } => entry !== null);
 
   const statusLabel = showStatusSlug
     ? PROJECT_STATUS_LABELS[project.status]
