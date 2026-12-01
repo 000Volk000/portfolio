@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import { PortfolioSections } from "@/app/_components/portfolio-sections";
 import { createPortfolio } from "@/domain/portfolio";
@@ -21,7 +27,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     });
     expect(portfolio.vukio.bio).toMatch(/Rust/);
     expect(portfolio.vukio.bio).toMatch(/bare-metal/i);
-    expect(portfolio.vukio.bio).toMatch(/cloud/i);
+    expect(portfolio.vukio.bio).toMatch(/infraestructura/i);
 
     expect(portfolio.technologies.map((tech) => tech.name)).toEqual([
       "Rust",
@@ -31,6 +37,26 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       "Kubernetes",
       "Docker",
       "Argo Workflows",
+      "C",
+      "CSS",
+      "HTML",
+      "JavaScript",
+      "Java",
+      "Bash",
+      "Flutter",
+      "Next.js",
+      "React",
+      "Tailwind CSS",
+      "Inkscape",
+      "Figma",
+      "GIMP",
+      "Git",
+      "GitHub",
+      "GitHub Actions",
+      "Notion",
+      "Pi-hole",
+      "Raspberry Pi",
+      "Rancher",
     ]);
 
     expect(portfolio.projects.map((project) => project.title)).toEqual([
@@ -86,6 +112,41 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
         category: "community",
         startDate: "09-2023",
         endDate: "ongoing",
+        featured: false,
+      },
+      {
+        id: "aula-software-libre-salmorejotech-viii",
+        category: "community",
+        startDate: "09-2026",
+        endDate: "ongoing",
+        featured: false,
+      },
+      {
+        id: "consejo-estudiantes-pleno",
+        category: "community",
+        startDate: "09-2026",
+        endDate: "ongoing",
+        featured: false,
+      },
+      {
+        id: "consejo-estudiantes-permanente",
+        category: "community",
+        startDate: "09-2026",
+        endDate: "ongoing",
+        featured: true,
+      },
+      {
+        id: "junta-escuela-uco",
+        category: "community",
+        startDate: "09-2026",
+        endDate: "ongoing",
+        featured: true,
+      },
+      {
+        id: "aula-software-libre-salmorejotech-vii",
+        category: "community",
+        startDate: "09-2025",
+        endDate: "09-2026",
         featured: true,
       },
       {
@@ -96,11 +157,18 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
         featured: true,
       },
       {
-        id: "aula-software-libre-salmorejotech",
+        id: "aula-software-libre-salmorejotech-vi",
         category: "community",
         startDate: "09-2024",
         endDate: "09-2025",
-        featured: true,
+        featured: false,
+      },
+      {
+        id: "aula-software-libre-salmorejotech-v",
+        category: "community",
+        startDate: "09-2023",
+        endDate: "09-2024",
+        featured: false,
       },
     ]);
     expect(
@@ -158,7 +226,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     }
   });
 
-  test("renders the Vukio opening hero with concentric 32px - 8px = 24px portrait frame, Spanish bio and technical interests, Córdoba, España badge, secondary Ver CV (PDF · EN) link, and edge-faded Technologies marquee", () => {
+  test("renders the Vukio opening hero with concentric 24px - 4px = 20px portrait frame, Spanish bio and technical interests, Córdoba, España metadata, secondary Ver CV (PDF · EN) link, and edge-faded Technologies marquee", () => {
     const { container } = render(<Home />);
 
     const heading = screen.getByRole("heading", {
@@ -178,14 +246,14 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     const portraitSurface = portraitInset!.parentElement as HTMLElement | null;
     expect(portraitSurface).not.toBeNull();
     expect(portraitSurface!.style.getPropertyValue("--surface-radius")).toBe(
-      "32px",
+      "24px",
     );
     expect(portraitSurface!.style.getPropertyValue("--surface-padding")).toBe(
-      "8px",
+      "4px",
     );
     expect(
       portraitSurface!.style.getPropertyValue("--surface-inner-radius"),
-    ).toBe("24px");
+    ).toBe("20px");
 
     expect(heroHeader!.textContent).toContain("Vukio");
     expect(heroHeader!.textContent).toContain("vukio.dev");
@@ -214,7 +282,8 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     const techItems = within(techList)
       .getAllByRole("listitem")
       .map((item) => item.textContent);
-    expect(techItems).toEqual([
+    expect(techItems).toHaveLength(27);
+    expect(techItems.slice(0, 7)).toEqual([
       "Rust",
       "C++",
       "Python",
@@ -284,7 +353,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     }
   });
 
-  test("renders 01 · Proyectos (#proyectos) with screenshot-free CSV Project cards in reverse chronological order, status badges, formatted periods, Milestone origin, Technologies, and direct repository links", () => {
+  test("renders 01 · Proyectos (#proyectos) with flagship K3s architecture diagram, CSV Project cards in reverse chronological order, clean Spanish status labels, formatted periods, Milestone origin, Technologies, and direct repository links", () => {
     render(<Home />);
 
     const projectsSection = screen.getByRole("region", {
@@ -295,7 +364,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
 
     const scoped = within(projectsSection);
     const cards = scoped.getAllByRole("article");
-    expect(cards).toHaveLength(4);
+    expect(cards).toHaveLength(3);
 
     const titles = cards.map(
       (card) => within(card).getByRole("heading", { level: 3 }).textContent,
@@ -303,9 +372,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     expect(titles).toEqual(["K3s Bare-Metal Homelab", "Zing", "V-inder"]);
 
     const homelabScoped = within(cards[0]!);
-    expect(
-      homelabScoped.getByText(/Autoalojado · self-hosted/i),
-    ).toBeDefined();
+    expect(homelabScoped.getByText("Autoalojado")).toBeDefined();
     expect(homelabScoped.getByText("2025 — presente")).toBeDefined();
     expect(
       homelabScoped.getByText(/Universidad de Córdoba \(UCO\)/i),
@@ -316,7 +383,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       "Docker",
       "Argo Workflows",
     ]) {
-      expect(homelabScoped.getByText(techName)).toBeDefined();
+      expect(homelabScoped.getAllByText(techName).length).toBeGreaterThan(0);
     }
     expect(
       homelabScoped
@@ -324,11 +391,13 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
         .getAttribute("href"),
     ).toBe("https://github.com/000Volk000/k3sAndRpiSetup");
     expect(cards[0]!.querySelectorAll("img")).toHaveLength(0);
+    const homelabDiagram = homelabScoped.getByRole("img", {
+      name: /Arquitectura del laboratorio K3s bare-metal/i,
+    });
+    expect(homelabDiagram.closest("figure")).not.toBeNull();
 
     const zingScoped = within(cards[1]!);
-    expect(
-      zingScoped.getByText(/Código abierto · open-source/i),
-    ).toBeDefined();
+    expect(zingScoped.getByText("Código abierto")).toBeDefined();
     expect(zingScoped.getByText("2025")).toBeDefined();
     expect(zingScoped.getByText("Rust")).toBeDefined();
     expect(
@@ -338,9 +407,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     ).toBe("https://github.com/000Volk000/zing");
 
     const vinderScoped = within(cards[2]!);
-    expect(
-      vinderScoped.getByText(/Código abierto · open-source/i),
-    ).toBeDefined();
+    expect(vinderScoped.getByText("Código abierto")).toBeDefined();
     expect(vinderScoped.getByText("2024")).toBeDefined();
     expect(vinderScoped.getByText("Rust")).toBeDefined();
     expect(
@@ -354,11 +421,11 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     ).toBeNull();
   });
 
-  test("renders 02 · Actividades (#actividades) with concentric 28px - 16px = 12px alternating Activity cards, photographed and botanical v_ reserve frames, and featured-first curation", () => {
+  test("renders 02 · Actividades (#actividades) with concentric 28px - 16px = 12px photographed card and clean editorial card without placeholder frame for SalmorejoTech 2026", () => {
     render(<Home />);
 
     const activitiesSection = screen.getByRole("region", {
-      name: /Actividades/i,
+      name: /Talleres, congresos y comunidad/i,
     });
     expect(activitiesSection.getAttribute("id")).toBe("actividades");
     expect(activitiesSection.textContent).toContain("02 · Actividades");
@@ -380,29 +447,24 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       }),
     ).toBeNull();
 
-    for (const [index, card] of cards.entries()) {
-      expect(card.style.getPropertyValue("--surface-radius")).toBe("28px");
-      expect(card.style.getPropertyValue("--surface-padding")).toBe("16px");
-      expect(card.style.getPropertyValue("--surface-inner-radius")).toBe(
-        "12px",
-      );
-      expect(card.getAttribute("data-media-side")).toBe(
-        index % 2 === 0 ? "left" : "right",
-      );
-
-      const mediaFrame = card.querySelector(".surface-inner");
-      const heading = within(card).getByRole("heading", { level: 3 });
-      expect(mediaFrame).not.toBeNull();
-      expect(mediaFrame!.className).toContain("aspect-[16/10]");
-      expect(
-        Boolean(
-          mediaFrame!.compareDocumentPosition(heading) &
-            Node.DOCUMENT_POSITION_FOLLOWING,
-        ),
-      ).toBe(true);
-    }
-
     const aslCard = cards[0]!;
+    expect(aslCard.style.getPropertyValue("--surface-radius")).toBe("28px");
+    expect(aslCard.style.getPropertyValue("--surface-padding")).toBe("16px");
+    expect(aslCard.style.getPropertyValue("--surface-inner-radius")).toBe(
+      "12px",
+    );
+    expect(aslCard.getAttribute("data-media-side")).toBe("left");
+    const aslMediaFrame = aslCard.querySelector(".surface-inner");
+    const aslHeading = within(aslCard).getByRole("heading", { level: 3 });
+    expect(aslMediaFrame).not.toBeNull();
+    expect(aslMediaFrame!.className).toContain("aspect-[16/10]");
+    expect(
+      Boolean(
+        aslMediaFrame!.compareDocumentPosition(aslHeading) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    ).toBe(true);
+
     const aslScoped = within(aslCard);
     const aslPhoto = aslScoped.getByRole("img", {
       name: /Darío Martínez Kostyuk en el Aula de Software Libre/i,
@@ -431,18 +493,18 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
 
     const salmorejoCard = cards[1]!;
     const salmorejoScoped = within(salmorejoCard);
-    expect(salmorejoCard.querySelectorAll("img")).toHaveLength(0);
-    const reserveInset = salmorejoCard.querySelector(".surface-inner");
-    expect(reserveInset).not.toBeNull();
-    expect(reserveInset!.querySelector("svg")).not.toBeNull();
-    expect(reserveInset!.textContent).toContain("v_");
-    expect(reserveInset!.textContent).toContain("2026");
-    expect(reserveInset!.textContent).not.toContain("presente");
-    expect(reserveInset!.textContent).toContain(
-      "Coordinador general · SalmorejoTech",
+    expect(salmorejoCard.style.getPropertyValue("--surface-radius")).toBe(
+      "28px",
     );
+    expect(salmorejoCard.style.getPropertyValue("--surface-padding")).toBe(
+      "20px",
+    );
+    expect(salmorejoCard.getAttribute("data-media-side")).toBe("right");
+    expect(salmorejoCard.querySelectorAll("img")).toHaveLength(0);
+    expect(salmorejoCard.querySelector(".surface-inner")).toBeNull();
     expect(salmorejoScoped.getByText("Coordinador general")).toBeDefined();
     expect(salmorejoScoped.getByText("SalmorejoTech")).toBeDefined();
+    expect(salmorejoScoped.getByText("2026")).toBeDefined();
     expect(salmorejoScoped.queryByText(/Hito:/i)).toBeNull();
     expect(
       salmorejoScoped
@@ -474,7 +536,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     ).toBe(true);
 
     const trajectorySection = screen.getByRole("region", {
-      name: /Trayectoria/i,
+      name: /Formación, comunidad y representación/i,
     });
     expect(trajectorySection.getAttribute("id")).toBe("trayectoria");
     expect(trajectorySection.textContent).not.toMatch(
@@ -484,16 +546,17 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
 
     const scoped = within(trajectorySection);
     const cards = scoped.getAllByRole("article");
-    expect(cards).toHaveLength(3);
+    expect(cards).toHaveLength(5);
 
     const titles = cards.map(
       (card) => within(card).getByRole("heading", { level: 3 }).textContent,
     );
     expect(titles).toEqual([
       "Grado en Ingeniería Informática (Mención en Computación)",
-      "Coordinador en el Aula de Software Libre",
-      "Secretario del Aula de Software Libre",
+      "Miembro del Permanente del Consejo de Estudiantes de la EPSC",
+      "Miembro de la Junta de Escuela de la EPSC",
       "Coordinador del SalmorejoTech VII",
+      "Secretario del Aula de Software Libre",
     ]);
 
     const ucoScoped = within(cards[0]!);
@@ -501,34 +564,36 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     expect(ucoScoped.getByText("Universidad de Córdoba (UCO)")).toBeDefined();
     expect(ucoScoped.getByText("09-2023 — presente")).toBeDefined();
 
-    const aslCoordinatorScoped = within(cards[1]!);
-    expect(aslCoordinatorScoped.getByText("Comunidad")).toBeDefined();
+    const salmorejoViiScoped = within(cards[3]!);
+    expect(salmorejoViiScoped.getByText("Comunidad")).toBeDefined();
     expect(
-      aslCoordinatorScoped.getByText(
-        "Aula de Software Libre · UCO",
-      ),
+      salmorejoViiScoped.getByText("Aula de Software Libre · UCO"),
     ).toBeDefined();
-    expect(aslCoordinatorScoped.getByText("09-2023 — presente")).toBeDefined();
+    expect(salmorejoViiScoped.getByText("09-2025 — 09-2026")).toBeDefined();
 
-    const aslSecretaryScoped = within(cards[2]!);
+    const aslSecretaryScoped = within(cards[4]!);
     expect(aslSecretaryScoped.getByText("Comunidad")).toBeDefined();
     expect(
-      aslSecretaryScoped.getByText(
-        "Aula de Software Libre · Universidad de Córdoba",
-      ),
+      aslSecretaryScoped.getByText("Aula de Software Libre · UCO"),
     ).toBeDefined();
     expect(aslSecretaryScoped.getByText("09-2024 — 09-2025")).toBeDefined();
 
-    for (const region of regions) {
-      expect(
-        within(region).queryByRole("button", {
-          name: /Ver todo|Mostrar destacados/i,
-        }),
-      ).toBeNull();
-    }
+    expect(
+      within(regions[0]!).queryByRole("button", {
+        name: /Ver todo|Mostrar destacados/i,
+      }),
+    ).toBeNull();
+    expect(
+      within(regions[1]!).queryByRole("button", {
+        name: /Ver todo|Mostrar destacados/i,
+      }),
+    ).toBeNull();
+    expect(
+      scoped.getByRole("button", { name: "Ver todo (10)" }),
+    ).toBeDefined();
   });
 
-  test("supports inline Ver todo (N) disclosure across all three sections, recomputes visible Activity alternation when a mid-sequence item expands, preserves ADR 0001 channel rules, and omits the toggle when all items are featured", () => {
+  test("supports inline Ver todo (N) disclosure across all three sections, recomputes visible Activity alternation when a mid-sequence item expands, preserves ADR 0001 channel rules, and omits the toggle when all items are featured", async () => {
     const base = loadPortfolio();
     const archiveResult = createPortfolio({
       vukio: base.vukio,
@@ -672,7 +737,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     ).toEqual(["Plataforma declarativa K3s", "Prototipo histórico en C++"]);
 
     const activitiesScoped = within(
-      screen.getByRole("region", { name: /Actividades/i }),
+      screen.getByRole("region", { name: /Talleres, congresos y comunidad/i }),
     );
     const collapsedActivityCards = activitiesScoped.getAllByRole("article");
     expect(
@@ -689,7 +754,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     fireEvent.click(
       activitiesScoped.getByRole("button", {
         name: "Ver todo (3)",
-        description: "Actividades, talleres y eventos",
+        description: "Talleres, congresos y comunidad",
       }),
     );
     const expandedActivityCards = activitiesScoped.getAllByRole("article");
@@ -709,20 +774,24 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     fireEvent.click(
       activitiesScoped.getByRole("button", { name: "Mostrar destacados" }),
     );
-    expect(
-      activitiesScoped
-        .getAllByRole("article")
-        .map((card) => card.getAttribute("data-media-side")),
-    ).toEqual(["left", "right"]);
+    await waitFor(() => {
+      expect(
+        activitiesScoped
+          .getAllByRole("article")
+          .map((card) => card.getAttribute("data-media-side")),
+      ).toEqual(["left", "right"]);
+    });
 
     const trajectoryScoped = within(
-      screen.getByRole("region", { name: /Trayectoria/i }),
+      screen.getByRole("region", {
+        name: /Formación, comunidad y representación/i,
+      }),
     );
     expect(trajectoryScoped.getAllByRole("article")).toHaveLength(1);
     fireEvent.click(
       trajectoryScoped.getByRole("button", {
         name: "Ver todo (2)",
-        description: "Trayectoria académica y comunitaria",
+        description: "Formación, comunidad y representación",
       }),
     );
     expect(
@@ -761,7 +830,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
 
     render(<PortfolioSections portfolio={allFeaturedResult.portfolio} />);
     const allFeaturedActivities = within(
-      screen.getByRole("region", { name: /Actividades/i }),
+      screen.getByRole("region", { name: /Talleres, congresos y comunidad/i }),
     );
     expect(allFeaturedActivities.getAllByRole("article")).toHaveLength(3);
     expect(allFeaturedActivities.queryByRole("button")).toBeNull();
