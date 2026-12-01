@@ -27,9 +27,10 @@ function useDisclosure() {
 
   useEffect(() => {
     if (phase !== "collapsing") return;
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reduceMotion =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        : true;
     const timer = setTimeout(
       () => setPhase("collapsed"),
       reduceMotion ? 0 : EXIT_DURATION_MS,
