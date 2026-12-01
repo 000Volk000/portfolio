@@ -57,17 +57,20 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       "Pi-hole",
       "Raspberry Pi",
       "Rancher",
+      "TUI",
+      "Dioxus",
+      "CI/CD",
     ]);
 
     expect(portfolio.projects.map((project) => project.title)).toEqual([
-      "K3s Bare-Metal Homelab",
-      "Zing",
+      "K3s on RaspberryPi Homelab",
       "V-inder",
+      "Zing",
     ]);
     expect(portfolio.projects.map((p) => p.links.repositoryUrl)).toEqual([
       "https://github.com/000Volk000/k3sAndRpiSetup",
-      "https://github.com/000Volk000/zing",
       "https://github.com/000Volk000/v_inder",
+      "https://github.com/000Volk000/zing",
     ]);
 
     expect(portfolio.activities).toHaveLength(2);
@@ -283,7 +286,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     const techItems = within(techList)
       .getAllByRole("listitem")
       .map((item) => item.textContent);
-    expect(techItems).toHaveLength(27);
+    expect(techItems).toHaveLength(30);
     expect(techItems.slice(0, 7)).toEqual([
       "Rust",
       "C++",
@@ -370,19 +373,18 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     const titles = cards.map(
       (card) => within(card).getByRole("heading", { level: 3 }).textContent,
     );
-    expect(titles).toEqual(["K3s Bare-Metal Homelab", "Zing", "V-inder"]);
+    expect(titles).toEqual(["K3s on RaspberryPi Homelab", "V-inder", "Zing"]);
 
     const homelabScoped = within(cards[0]!);
-    expect(homelabScoped.getByText("Autoalojado")).toBeDefined();
+    expect(homelabScoped.getByText("Self-hosted")).toBeDefined();
     expect(homelabScoped.getByText("2025 — presente")).toBeDefined();
-    expect(
-      homelabScoped.getByText(/Universidad de Córdoba \(UCO\)/i),
-    ).toBeDefined();
+    expect(homelabScoped.queryByText(/Origen:/i)).toBeNull();
     for (const techName of [
       "Kubernetes",
       "Linux",
       "Docker",
       "Argo CD",
+      "CI/CD",
     ]) {
       expect(homelabScoped.getAllByText(techName).length).toBeGreaterThan(0);
     }
@@ -395,29 +397,34 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
     expect(homelabRepoLink.querySelector("svg")).toBeNull();
     expect(cards[0]!.querySelectorAll("img")).toHaveLength(0);
     const homelabDiagram = homelabScoped.getByRole("img", {
-      name: /Arquitectura del laboratorio K3s bare-metal/i,
+      name: /Arquitectura del homelab K3s en Raspberry Pi 5/i,
     });
-    expect(homelabDiagram.closest("figure")).not.toBeNull();
+    const homelabFigure = homelabDiagram.closest("figure");
+    expect(homelabFigure).not.toBeNull();
+    expect(homelabFigure!.querySelector("figcaption")).toBeNull();
 
-    const zingScoped = within(cards[1]!);
-    expect(zingScoped.getByText("Código abierto")).toBeDefined();
-    expect(zingScoped.getByText("2025")).toBeDefined();
-    expect(zingScoped.getByText("Rust")).toBeDefined();
-    expect(
-      zingScoped
-        .getByRole("link", { name: /Repositorio/i })
-        .getAttribute("href"),
-    ).toBe("https://github.com/000Volk000/zing");
-
-    const vinderScoped = within(cards[2]!);
-    expect(vinderScoped.getByText("Código abierto")).toBeDefined();
-    expect(vinderScoped.getByText("2024")).toBeDefined();
+    const vinderScoped = within(cards[1]!);
+    expect(vinderScoped.getByText("Open-source")).toBeDefined();
+    expect(vinderScoped.getByText("2025 — presente")).toBeDefined();
     expect(vinderScoped.getByText("Rust")).toBeDefined();
+    expect(vinderScoped.getByText("Dioxus")).toBeDefined();
     expect(
       vinderScoped
         .getByRole("link", { name: /Repositorio/i })
         .getAttribute("href"),
     ).toBe("https://github.com/000Volk000/v_inder");
+
+    const zingScoped = within(cards[2]!);
+    expect(zingScoped.getByText("Open-source")).toBeDefined();
+    expect(zingScoped.getByText("2025")).toBeDefined();
+    expect(zingScoped.getByText("Rust")).toBeDefined();
+    expect(zingScoped.getByText("TUI")).toBeDefined();
+    expect(zingScoped.getByText("CI/CD")).toBeDefined();
+    expect(
+      zingScoped
+        .getByRole("link", { name: /Repositorio/i })
+        .getAttribute("href"),
+    ).toBe("https://github.com/000Volk000/zing");
 
     expect(
       scoped.queryByRole("button", { name: /Ver todo|Mostrar destacados/i }),
