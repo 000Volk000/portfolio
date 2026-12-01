@@ -52,8 +52,8 @@
   --border-default: oklch(0.26 0.052 157 / 0.14);
   --border-strong: oklch(0.344 0.066 157.2 / 0.32);
   --ring-focus: oklch(0.45 0.092 157.1 / 0.85);
-  --hero-cube-fill: oklch(0.556 0.109 157.1 / 0.12);
-  --hero-cube-border: oklch(0.45 0.092 157.1 / 0.1);
+  --hero-cube-fill: oklch(0.556 0.109 157.1 / 0.07);
+  --hero-cube-border: oklch(0.45 0.092 157.1 / 0.08);
 
   /* Semantic operational status tokens */
   --status-live-fg: oklch(0.38 0.088 157.1);
@@ -108,8 +108,8 @@
     --border-default: oklch(0.92 0.015 157 / 0.13);
     --border-strong: oklch(0.72 0.12 157.1 / 0.36);
     --ring-focus: oklch(0.72 0.12 157.1 / 0.85);
-    --hero-cube-fill: oklch(0.72 0.12 157.1 / 0.1);
-    --hero-cube-border: oklch(0.72 0.12 157.1 / 0.12);
+    --hero-cube-fill: oklch(0.72 0.12 157.1 / 0.06);
+    --hero-cube-border: oklch(0.72 0.12 157.1 / 0.09);
 
     --status-live-fg: oklch(0.78 0.12 157.1);
     --status-live-bg: oklch(0.72 0.12 157.1 / 0.14);
