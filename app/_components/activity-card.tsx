@@ -63,7 +63,7 @@ export function ActivityCard({
         </div>
 
         <p
-          className="max-w-3xl text-sm text-foreground-secondary"
+          className="max-w-3xl whitespace-pre-line text-sm text-foreground-secondary"
           style={{ lineHeight: 1.6 }}
         >
           {activity.summary}
