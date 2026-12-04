@@ -125,7 +125,7 @@ const validatedSpecimenPortfolio = createPortfolio({
       technologyIds: ["kubernetes", "talos-linux", "cilium", "fluxcd"],
       milestoneId: "aula-software-libre",
       links: {
-        repositoryUrl: "https://github.com/000Volk000/vukio-homelab",
+        repositoryUrl: "https://github.com/Vukio-dev/vukio-homelab",
         documentationUrl: "https://docs.vukio.dev/homelab",
         deploymentUrl: "https://status.vukio.dev",
       },
@@ -146,7 +146,7 @@ const validatedSpecimenPortfolio = createPortfolio({
       endDate: "ongoing",
       technologyIds: ["rust", "kubernetes"],
       links: {
-        repositoryUrl: "https://github.com/000Volk000/k8s-lease-warden",
+        repositoryUrl: "https://github.com/Vukio-dev/k8s-lease-warden",
       },
       featured: true,
     },
@@ -159,7 +159,7 @@ const validatedSpecimenPortfolio = createPortfolio({
       startDate: "2025",
       technologyIds: ["rust", "linux", "ebpf"],
       links: {
-        repositoryUrl: "https://github.com/000Volk000/ferrum-ctl",
+        repositoryUrl: "https://github.com/Vukio-dev/ferrum-ctl",
         documentationUrl: "https://docs.rs/ferrum-ctl",
       },
       featured: true,
@@ -190,7 +190,7 @@ const validatedSpecimenPortfolio = createPortfolio({
       technologyIds: ["linux"],
       milestoneId: "uco-ingenieria-informatica",
       links: {
-        repositoryUrl: "https://github.com/000Volk000/netlab-linux",
+        repositoryUrl: "https://github.com/Vukio-dev/netlab-linux",
       },
       featured: false,
     },

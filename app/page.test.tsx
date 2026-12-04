@@ -68,9 +68,9 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       "Zing",
     ]);
     expect(portfolio.projects.map((p) => p.links.repositoryUrl)).toEqual([
-      "https://github.com/000Volk000/k3sAndRpiSetup",
-      "https://github.com/000Volk000/v_inder",
-      "https://github.com/000Volk000/zing",
+      "https://github.com/Vukio-dev/k3sAndRpiSetup",
+      "https://github.com/Vukio-dev/v_inder",
+      "https://github.com/Vukio-dev/zing",
     ]);
 
     expect(portfolio.activities).toHaveLength(2);
@@ -392,7 +392,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       name: /Repositorio/i,
     });
     expect(homelabRepoLink.getAttribute("href")).toBe(
-      "https://github.com/000Volk000/k3sAndRpiSetup",
+      "https://github.com/Vukio-dev/k3sAndRpiSetup",
     );
     expect(homelabRepoLink.querySelector("svg")).toBeNull();
     expect(cards[0]!.querySelectorAll("img")).toHaveLength(0);
@@ -412,7 +412,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       vinderScoped
         .getByRole("link", { name: /Repositorio/i })
         .getAttribute("href"),
-    ).toBe("https://github.com/000Volk000/v_inder");
+    ).toBe("https://github.com/Vukio-dev/v_inder");
 
     const zingScoped = within(cards[2]!);
     expect(zingScoped.getByText("Open-source")).toBeDefined();
@@ -424,7 +424,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       zingScoped
         .getByRole("link", { name: /Repositorio/i })
         .getAttribute("href"),
-    ).toBe("https://github.com/000Volk000/zing");
+    ).toBe("https://github.com/Vukio-dev/zing");
 
     expect(
       scoped.queryByRole("button", { name: /Ver todo|Mostrar destacados/i }),
@@ -680,7 +680,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
           technologyIds: ["kubernetes", "linux"],
           milestoneId: "uco-grado",
           links: {
-            repositoryUrl: "https://github.com/000Volk000/k3s-platform",
+            repositoryUrl: "https://github.com/Vukio-dev/k3s-platform",
             documentationUrl: "https://docs.vukio.dev/k3s-platform",
             deploymentUrl: "https://status.vukio.dev",
           },
@@ -694,7 +694,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
           startDate: "2024",
           technologyIds: ["cpp"],
           links: {
-            repositoryUrl: "https://github.com/000Volk000/cpp-proto",
+            repositoryUrl: "https://github.com/Vukio-dev/cpp-proto",
           },
           featured: false,
         },
@@ -715,7 +715,7 @@ describe("/ production Portfolio route & CSV content tables (Seam 3)", () => {
       projectsScoped
         .getByRole("link", { name: "Repositorio de Plataforma declarativa K3s" })
         .getAttribute("href"),
-    ).toBe("https://github.com/000Volk000/k3s-platform");
+    ).toBe("https://github.com/Vukio-dev/k3s-platform");
     expect(
       projectsScoped
         .getByRole("link", { name: "Documentación de Plataforma declarativa K3s" })

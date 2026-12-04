@@ -80,7 +80,7 @@ const VALID_PORTFOLIO_INPUT: Portfolio = {
       technologyIds: ["kubernetes", "talos-linux"],
       milestoneId: "aula-software-libre",
       links: {
-        repositoryUrl: "https://github.com/000Volk000/vukio-homelab",
+        repositoryUrl: "https://github.com/Vukio-dev/vukio-homelab",
         documentationUrl: "https://docs.vukio.dev/homelab",
         deploymentUrl: "https://status.vukio.dev",
       },
@@ -94,7 +94,7 @@ const VALID_PORTFOLIO_INPUT: Portfolio = {
       startDate: "2025",
       technologyIds: ["rust"],
       links: {
-        repositoryUrl: "https://github.com/000Volk000/ferrum-ctl",
+        repositoryUrl: "https://github.com/Vukio-dev/ferrum-ctl",
       },
       featured: true,
     },
@@ -806,8 +806,8 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
       ].join("\r\n"),
       projects: [
         "id,title,summary,status,startDate,endDate,technologyIds,milestoneId,repositoryUrl,documentationUrl,deploymentUrl,featured",
-        "k3s-homelab,K3s Homelab,Clúster bare-metal autoalojado.,self-hosted,2025,ongoing,kubernetes|linux,uco-cs,https://github.com/000Volk000/k3sAndRpiSetup,,,true",
-        "zing,Zing,TUI en Rust para hilorama.,open-source,2025,,rust,,https://github.com/000Volk000/zing,,,false",
+        "k3s-homelab,K3s Homelab,Clúster bare-metal autoalojado.,self-hosted,2025,ongoing,kubernetes|linux,uco-cs,https://github.com/Vukio-dev/k3sAndRpiSetup,,,true",
+        "zing,Zing,TUI en Rust para hilorama.,open-source,2025,,rust,,https://github.com/Vukio-dev/zing,,,false",
       ].join("\n"),
     });
 
@@ -864,7 +864,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
       "linux",
     ]);
     expect(result.portfolio.projects[0]?.links).toEqual({
-      repositoryUrl: "https://github.com/000Volk000/k3sAndRpiSetup",
+      repositoryUrl: "https://github.com/Vukio-dev/k3sAndRpiSetup",
       documentationUrl: undefined,
       deploymentUrl: undefined,
     });
@@ -895,10 +895,10 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
       ].join("\n"),
       projects: [
         "id,title,summary,status,startDate,endDate,technologyIds,milestoneId,repositoryUrl,documentationUrl,deploymentUrl,featured",
-        "v-inder-2024,V-inder,App en Rust.,open-source,2024,,rust,,https://github.com/000Volk000/v_inder,,,true",
-        "zing-2025-first,Zing,TUI en Rust.,open-source,2025,,rust,,https://github.com/000Volk000/zing,,,true",
-        "homelab-ongoing,K3s Homelab,Clúster bare-metal.,self-hosted,2025,ongoing,linux,,https://github.com/000Volk000/k3sAndRpiSetup,,,true",
-        "cli-2025-second,Aux CLI,CLI auxiliar.,wip,2025,,rust,,https://github.com/000Volk000/aux-cli,,,false",
+        "v-inder-2024,V-inder,App en Rust.,open-source,2024,,rust,,https://github.com/Vukio-dev/v_inder,,,true",
+        "zing-2025-first,Zing,TUI en Rust.,open-source,2025,,rust,,https://github.com/Vukio-dev/zing,,,true",
+        "homelab-ongoing,K3s Homelab,Clúster bare-metal.,self-hosted,2025,ongoing,linux,,https://github.com/Vukio-dev/k3sAndRpiSetup,,,true",
+        "cli-2025-second,Aux CLI,CLI auxiliar.,wip,2025,,rust,,https://github.com/Vukio-dev/aux-cli,,,false",
       ].join("\n"),
     });
 
@@ -937,7 +937,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
       activities:
         "id,title,role,organization,startDate,endDate,summary,imageSrc,imageAlt,url,milestoneId,technologyIds,featured\n",
       projects:
-        "id,title,summary,status,startDate,endDate,technologyIds,milestoneId,repositoryUrl,documentationUrl,deploymentUrl,featured\nzing,Zing,TUI.,open-source,2025,,rust,,https://github.com/000Volk000/zing,,,true\n",
+        "id,title,summary,status,startDate,endDate,technologyIds,milestoneId,repositoryUrl,documentationUrl,deploymentUrl,featured\nzing,Zing,TUI.,open-source,2025,,rust,,https://github.com/Vukio-dev/zing,,,true\n",
     };
 
     expect(createPortfolioFromCsv(validBase).ok).toBe(true);
@@ -1001,7 +1001,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
           ...validBase,
           projects: [
             "id,title,summary,status,startDate,endDate,technologyIds,milestoneId,repositoryUrl,documentationUrl,deploymentUrl,featured",
-            `zing,Zing,TUI.,open-source,2025,,rust,,https://github.com/000Volk000/zing,,,${badFeatured}`,
+            `zing,Zing,TUI.,open-source,2025,,rust,,https://github.com/Vukio-dev/zing,,,${badFeatured}`,
           ].join("\n"),
         }).ok,
       ).toBe(false);
@@ -1014,7 +1014,7 @@ describe("Portfolio domain validator/constructor (Seam 2)", () => {
           ...validBase,
           projects: [
             "id,title,summary,status,startDate,endDate,technologyIds,milestoneId,repositoryUrl,documentationUrl,deploymentUrl,featured",
-            `zing,Zing,TUI.,open-source,2025,,${badPipe},,https://github.com/000Volk000/zing,,,true`,
+            `zing,Zing,TUI.,open-source,2025,,${badPipe},,https://github.com/Vukio-dev/zing,,,true`,
           ].join("\n"),
         }).ok,
       ).toBe(false);

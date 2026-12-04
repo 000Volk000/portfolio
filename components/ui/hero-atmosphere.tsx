@@ -11,7 +11,7 @@ interface HeroCubeSpec {
 }
 
 /**
- * Staggered falling cube specifications adapted from `000Volk000/linktree` (`.circles li`),
+ * Staggered falling cube specifications adapted from `Vukio-dev/linktree` (`.circles li`),
  * using negative delays so cubes are already mid-fall across the hero card on initial paint.
  */
 const HERO_CUBES: readonly HeroCubeSpec[] = [

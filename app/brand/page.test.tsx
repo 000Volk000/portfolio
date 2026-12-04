@@ -370,7 +370,7 @@ describe("/brand living specimen (Seam 1)", () => {
     const deployLink = homelabScoped.getByRole("link", { name: /Despliegue/i });
 
     expect(repoLink.getAttribute("href")).toBe(
-      "https://github.com/000Volk000/vukio-homelab",
+      "https://github.com/Vukio-dev/vukio-homelab",
     );
     expect(docsLink.getAttribute("href")).toBe(
       "https://docs.vukio.dev/homelab",

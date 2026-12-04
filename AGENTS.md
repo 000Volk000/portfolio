@@ -36,7 +36,7 @@ Follow these design rules in every UI built in this project:
 
 ### Issue tracker
 
-GitHub Issues in `000Volk000/portfolio` via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+GitHub Issues in `Vukio-dev/portfolio` via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
