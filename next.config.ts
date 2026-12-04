@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  output: "standalone",
   experimental: {
     agentFeedback: true,
     // Avoid persisting stale @tailwindcss/turbopack LRU outputs across git branch switches in dev.
