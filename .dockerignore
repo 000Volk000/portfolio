@@ -1,0 +1,11 @@
+.git
+.github
+.agents
+.next
+node_modules
+out
+coverage
+*.tsbuildinfo
+.env*
+Dockerfile
+README.md
